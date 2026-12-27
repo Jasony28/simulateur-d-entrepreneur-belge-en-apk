@@ -57,7 +57,7 @@ describe("sauvegarde", () => {
     const current = playBot(startGame("cleaning", { seed: 4 }), "2027-05-03", config);
     const without = (item: object, keys: readonly string[]): object =>
       Object.fromEntries(Object.entries(item).filter(([key]) => !keys.includes(key)));
-    const jobKeys = ["quantities", "dwellingAgeYears", "acceptance", "depositInvoiced", "fuelPriceAtSignature"];
+    const jobKeys = ["quantities", "dwellingAgeYears", "acceptance", "depositInvoiced", "fuelPriceAtSignature", "priceRatio", "reworkHours"];
     const old = {
       schemaVersion: 1,
       settings: DEFAULT_SETTINGS,
@@ -71,7 +71,10 @@ describe("sauvegarde", () => {
     const migrated = migrateSave(JSON.parse(JSON.stringify(old)) as typeof old) as unknown as SaveFile;
     expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     if (migrated.game === null) throw new Error("Partie perdue");
-    expect(migrated.game.contracts).toEqual(current.contracts);
+    // L'ancienne version ne connaissait ni le prix de référence ni les reprises : valeurs neutres.
+    expect(migrated.game.contracts).toEqual(
+      current.contracts.map((contract) => ({ ...contract, priceRatio: 1, reworkHours: null })),
+    );
     expect(migrated.game.employees).toEqual(current.employees);
     const later = playBot(migrated.game, "2027-09-30", config);
     expect(later.currentDate).toBe("2027-09-30");

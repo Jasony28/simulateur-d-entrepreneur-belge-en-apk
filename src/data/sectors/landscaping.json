@@ -39,7 +39,8 @@
     "yearEndBonusPaidBy": "sector_fund",
     "extraEmployerContributionRate": 0.13,
     "weatherUnemploymentAllowed": true,
-    "minimumPartTimeShare": 0.33
+    "minimumPartTimeShare": 0.33,
+    "marketWagePremium": 0
   },
   "seasonality": [
     0.45,
@@ -66,8 +67,8 @@
       "billing": "monthly_recurring",
       "durationDays": null,
       "marketPrice": {
-        "min": 235,
-        "max": 760
+        "min": 205,
+        "max": 670
       },
       "labourHours": {
         "min": 4.5,
@@ -87,20 +88,21 @@
         "max": 0.5
       },
       "monthlyActivity": [
-        0.16,
-        0.22,
-        0.76,
-        1.41,
-        1.73,
-        1.73,
-        1.41,
-        1.19,
-        1.41,
-        1.19,
-        0.65,
-        0.16
+        0.45,
+        0.49,
+        0.84,
+        1.27,
+        1.47,
+        1.47,
+        1.27,
+        1.12,
+        1.27,
+        1.12,
+        0.77,
+        0.45
       ],
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "co_ownership_grounds",
@@ -111,8 +113,8 @@
       "billing": "monthly_recurring",
       "durationDays": null,
       "marketPrice": {
-        "min": 475,
-        "max": 1520
+        "min": 420,
+        "max": 1340
       },
       "labourHours": {
         "min": 9,
@@ -132,20 +134,21 @@
         "max": 0.9
       },
       "monthlyActivity": [
-        0.32,
-        0.37,
-        0.85,
-        1.33,
-        1.54,
-        1.54,
-        1.33,
-        1.17,
-        1.33,
-        1.17,
-        0.74,
-        0.32
+        0.56,
+        0.59,
+        0.9,
+        1.21,
+        1.35,
+        1.35,
+        1.21,
+        1.11,
+        1.21,
+        1.11,
+        0.83,
+        0.56
       ],
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "municipal_grounds",
@@ -156,8 +159,8 @@
       "billing": "monthly_recurring",
       "durationDays": null,
       "marketPrice": {
-        "min": 2300,
-        "max": 5600
+        "min": 2025,
+        "max": 4930
       },
       "labourHours": {
         "min": 45,
@@ -180,20 +183,21 @@
         "max": 3
       },
       "monthlyActivity": [
-        0.42,
-        0.47,
-        0.89,
-        1.26,
-        1.47,
-        1.47,
-        1.26,
-        1.15,
-        1.26,
+        0.62,
+        0.66,
+        0.93,
+        1.17,
+        1.31,
+        1.31,
+        1.17,
         1.1,
-        0.84,
-        0.42
+        1.17,
+        1.06,
+        0.9,
+        0.62
       ],
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 90
     },
     {
       "id": "company_grounds",
@@ -204,8 +208,8 @@
       "billing": "monthly_recurring",
       "durationDays": null,
       "marketPrice": {
-        "min": 640,
-        "max": 2080
+        "min": 565,
+        "max": 1830
       },
       "labourHours": {
         "min": 12,
@@ -225,20 +229,21 @@
         "max": 1
       },
       "monthlyActivity": [
-        0.37,
-        0.42,
-        0.85,
-        1.33,
-        1.49,
-        1.49,
-        1.27,
-        1.17,
-        1.27,
-        1.17,
-        0.8,
-        0.37
+        0.59,
+        0.62,
+        0.9,
+        1.21,
+        1.32,
+        1.32,
+        1.18,
+        1.11,
+        1.18,
+        1.11,
+        0.87,
+        0.59
       ],
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "hedges_pruning",
@@ -250,8 +255,8 @@
       "billing": "one_off",
       "durationDays": 14,
       "marketPrice": {
-        "min": 450,
-        "max": 2250
+        "min": 395,
+        "max": 1980
       },
       "labourHours": {
         "min": 8,
@@ -271,7 +276,8 @@
         "max": 2.5
       },
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "garden_design",
@@ -282,8 +288,8 @@
       "billing": "one_off",
       "durationDays": 35,
       "marketPrice": {
-        "min": 3200,
-        "max": 15500
+        "min": 2815,
+        "max": 13640
       },
       "labourHours": {
         "min": 38,
@@ -306,7 +312,53 @@
         "max": 4
       },
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 120
+    },
+    {
+      "id": "snow_clearing",
+      "label": "Déneigement et salage",
+      "customerKinds": [
+        "association",
+        "business",
+        "public"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 380,
+        "max": 1150
+      },
+      "labourHours": {
+        "min": 6,
+        "max": 18
+      },
+      "materialShare": 0.12,
+      "requiredAssetTemplateIds": [
+        "mower_kit",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": [
+        3.3,
+        2.9,
+        1.2,
+        0.1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.2,
+        1.5,
+        2.8
+      ],
+      "siteValue": null,
+      "availableAfterDays": 0
     }
   ],
   "assets": [
@@ -544,7 +596,12 @@
             {
               "kind": "cost",
               "label": "Dépannage et réparation",
-              "amount": 820
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.045,
+                "min": 400,
+                "max": 3500
+              }
             }
           ]
         },
@@ -555,7 +612,12 @@
             {
               "kind": "cost",
               "label": "Réparation du véhicule",
-              "amount": 460
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.025,
+                "min": 240,
+                "max": 2000
+              }
             },
             {
               "kind": "reputation",
@@ -584,7 +646,12 @@
             {
               "kind": "cost",
               "label": "Outils remplacés",
-              "amount": 680
+              "amount": {
+                "basis": "equipment_value",
+                "share": 0.2,
+                "min": 250,
+                "max": 3000
+              }
             }
           ]
         },
@@ -595,7 +662,12 @@
             {
               "kind": "cost",
               "label": "Location d'outils",
-              "amount": 290
+              "amount": {
+                "basis": "equipment_value",
+                "share": 0.08,
+                "min": 110,
+                "max": 1200
+              }
             },
             {
               "kind": "reputation",
@@ -624,7 +696,12 @@
             {
               "kind": "cost",
               "label": "Remplacement de vitre",
-              "amount": 310
+              "amount": {
+                "basis": "monthly_revenue",
+                "share": 0.03,
+                "min": 120,
+                "max": 1500
+              }
             }
           ]
         },
@@ -648,13 +725,13 @@
     }
   ],
   "startingCapital": {
-    "recommended": 28000,
-    "minimum": 17000
+    "recommended": 32000,
+    "minimum": 19000
   },
   "market": {
     "opportunitiesPerMonth": 7,
     "maxOpenOpportunities": 6,
-    "startingOpportunities": 3,
+    "startingOpportunities": 4,
     "opportunityValidityDays": 14,
     "decisionDays": {
       "min": 1,
@@ -671,7 +748,7 @@
       "max": 8
     },
     "privatePaymentTermDays": 15,
-    "longPaymentTermShare": 0.25,
+    "longPaymentTermShare": 0.15,
     "maxPaymentDelayDays": 25,
     "worstDefaultRate": 0.03,
     "ownerDailyHours": 6,
@@ -679,10 +756,6 @@
     "priceIndexationShare": 0.8,
     "startingOverdraftLimit": 2500,
     "startingOwnerDraw": 1500,
-    "startingAssetTemplateIds": [
-      "mower_kit",
-      "van"
-    ],
     "fixedCosts": [
       {
         "label": "Assurances RC et loi",
@@ -748,6 +821,16 @@
       "Mireille T.",
       "Aylin C.",
       "Didier N."
+    ],
+    "startingAssets": [
+      {
+        "templateId": "mower_kit",
+        "financing": "owned"
+      },
+      {
+        "templateId": "van",
+        "financing": "leased"
+      }
     ]
   }
 }

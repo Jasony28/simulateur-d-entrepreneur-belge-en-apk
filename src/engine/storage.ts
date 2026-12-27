@@ -8,13 +8,13 @@ import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import type { AppSettings, GameState, SaveFile } from "../types/game";
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 type RawSave = Readonly<Record<string, unknown>>;
 export type Migration = (save: RawSave) => RawSave;
 
 /** Clé = version de départ ; la fonction rend une sauvegarde à la version suivante. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis, 3: addBalancing };
 
 const SAVE_KEY = "patron-be.save";
 const UNREADABLE_SAVE_KEY = "patron-be.save.unreadable";
@@ -113,6 +113,48 @@ function addCreditAndCrisis(save: RawSave): RawSave {
         isFrozen: false,
       })),
     },
+  };
+}
+
+/** Étape 5 vers 6 : prix de référence et reprises des contrats, encaissements mensuels. */
+function addBalancing(save: RawSave): RawSave {
+  const { game } = save;
+  if (!isRecord(game)) return save;
+  const records = (key: string): readonly RawSave[] => {
+    const list = game[key];
+    return Array.isArray(list) ? list.filter(isRecord) : [];
+  };
+  const finances = isRecord(game["finances"]) ? game["finances"] : {};
+  return {
+    ...save,
+    game: {
+      ...game,
+      finances: { ...finances, monthIncomeTax: 0 },
+      contracts: records("contracts").map((contract) => ({ ...contract, priceRatio: 1, reworkHours: null })),
+      // L'ancienne version ne gardait ni les paiements des clients à part, ni l'impôt du mois.
+      monthlyMetrics: records("monthlyMetrics").map((month) => ({
+        ...month,
+        collectedRevenue: month["cashIn"],
+        netResult: month["operatingResult"],
+      })),
+      events: records("events").map(migrateFixedAmounts),
+    },
+  };
+}
+
+/** Les choix encore ouverts portaient des montants fixes : ils gardent leur valeur. */
+function migrateFixedAmounts(event: RawSave): RawSave {
+  const scale = (effect: unknown): unknown =>
+    isRecord(effect) && typeof effect["amount"] === "number"
+      ? { ...effect, amount: { basis: "monthly_revenue", share: 0, min: effect["amount"], max: effect["amount"] } }
+      : effect;
+  const choices = Array.isArray(event["choices"]) ? event["choices"].filter(isRecord) : [];
+  return {
+    ...event,
+    choices: choices.map((choice) => ({
+      ...choice,
+      effects: Array.isArray(choice["effects"]) ? choice["effects"].map(scale) : [],
+    })),
   };
 }
 

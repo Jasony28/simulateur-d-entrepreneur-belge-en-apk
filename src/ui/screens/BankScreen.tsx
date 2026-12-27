@@ -6,6 +6,7 @@ import { useGameStore } from "../../store/gameStore";
 import { AmountInput, Button } from "../components/controls";
 import { CreditSection } from "../components/CreditSection";
 import { OverdueDebts, ReorganisationSection } from "../components/CrisisSections";
+import { FinanceSection } from "../charts/FinanceSection";
 import { HistoryButton } from "../components/History";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
 import { formatDate, formatDateWithYear, formatExactMoney, formatMoney } from "../format";
@@ -44,6 +45,7 @@ export function BankScreen() {
       <OverdueDebts />
       <ReorganisationSection />
       <CreditSection />
+      <FinanceSection />
 
       <Section title="Réserve à ne pas dépenser">
         <Row label="TVA à reverser" value={formatMoney(reserve.vat)} />

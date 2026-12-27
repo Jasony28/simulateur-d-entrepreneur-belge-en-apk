@@ -286,6 +286,8 @@ export interface JointCommitteeConfig {
   /** Cotisations patronales propres au secteur, en plus de la base légale. */
   readonly extraEmployerContributionRate: Rate;
   readonly weatherUnemploymentAllowed: boolean;
+  /** Ce que le marché paie au-dessus du barème : sans cela, personne ne postule. */
+  readonly marketWagePremium: Rate;
   /** Part minimale d'un temps plein autorisée pour un contrat à temps partiel. */
   readonly minimumPartTimeShare: Rate;
 }
@@ -344,7 +346,34 @@ export type SectorMechanic =
       readonly foreignShare: Rate;
       readonly countryCodes: readonly string[];
     }
-  | { readonly kind: "recurring_revenue"; readonly monthlyChurn: Rate }
+  | {
+      readonly kind: "recurring_revenue";
+      readonly monthlyChurn: Rate;
+      /** Hausse du taux de résiliation par 100 % de prix au-dessus du marché. */
+      readonly priceSensitivity: number;
+    }
+  /** Prospection et avant-vente, payées à la signature. */
+  | {
+      readonly kind: "customer_acquisition";
+      readonly oneOffShare: Rate;
+      /** En mensualités du contrat récurrent. */
+      readonly recurringMonths: number;
+    }
+  /** Bugs ou malfaçons : des heures en plus, non facturées, à la fin d'une mission. */
+  | {
+      readonly kind: "rework";
+      readonly probability: Rate;
+      /** Part des heures vendues à refaire. */
+      readonly hoursShare: Range;
+      readonly title: string;
+      readonly body: string;
+    }
+  /** Corps de métier sous-traités dans le prix d'une mission, en part de ce prix. */
+  | {
+      readonly kind: "specialist_trades";
+      readonly label: string;
+      readonly shares: readonly { readonly serviceId: string; readonly priceShare: Rate }[];
+    }
   | {
       readonly kind: "rd_withholding_exemption";
       readonly permitId: string;
@@ -400,6 +429,8 @@ export interface ServiceTemplate {
   readonly isImmovableWork: boolean;
   readonly isOutdoor: boolean;
   readonly requiredPermitIds: readonly string[];
+  /** Les clients ne confient ce travail qu'à une entreprise de cet âge, ou déjà équipée et en règle. */
+  readonly availableAfterDays: number;
   /** Kilomètres de la mission, ou par mois. Le véhicule est le premier matériel exigé. */
   readonly kilometres: Range | null;
   readonly wasteTonnes: Range | null;
@@ -443,7 +474,7 @@ export interface MarketConfig {
   readonly priceIndexationShare: Rate;
   readonly startingOverdraftLimit: Euros;
   readonly startingOwnerDraw: Euros;
-  readonly startingAssetTemplateIds: readonly string[];
+  readonly startingAssets: readonly { readonly templateId: string; readonly financing: Asset["financing"] }[];
   readonly fixedCosts: readonly FixedCost[];
   readonly customerNames: Readonly<Record<CustomerKind, readonly string[]>>;
   readonly workerNames: readonly string[];
@@ -676,6 +707,10 @@ export interface ClientContract {
   readonly hasIndexation: boolean;
   /** Prix du carburant à la signature si le contrat contient la clause ; sinon null. */
   readonly fuelPriceAtSignature: Euros | null;
+  /** Prix signé par rapport au marché ; 1 = prix du marché. */
+  readonly priceRatio: number;
+  /** Heures de reprise non facturées ; null tant que la mission n'a pas été livrée une première fois. */
+  readonly reworkHours: number | null;
 }
 
 export interface Permit {
@@ -886,6 +921,8 @@ export interface Finances {
   readonly daysInPaymentDefault: number;
   /** Charges du mois en cours, base du résultat mensuel. */
   readonly monthExpenses: Cents;
+  /** Impôt sur le bénéfice mis en réserve ce mois-ci ; négatif si l'estimation baisse. */
+  readonly monthIncomeTax: Cents;
   readonly fiscalYear: FiscalYearToDate;
   readonly closedFiscalYears: readonly FiscalYearResult[];
   readonly taxLossCarryForward: Cents;
@@ -896,6 +933,8 @@ export interface MonthlyMetrics {
   /** CA facturé HTVA, encaissé ou non. */
   readonly invoicedRevenue: Cents;
   readonly cashIn: Cents;
+  /** Paiements des clients, TVA comprise. */
+  readonly collectedRevenue: Cents;
   readonly cashOut: Cents;
   readonly closingBankBalance: Cents;
   readonly closingTaxReserve: Cents;
@@ -905,6 +944,8 @@ export interface MonthlyMetrics {
   readonly headcount: number;
   /** CA facturé moins charges du mois, avant impôt sur le bénéfice. */
   readonly operatingResult: Cents;
+  /** Résultat après l'impôt sur le bénéfice estimé pour le mois. */
+  readonly netResult: Cents;
 }
 
 // ---------------------------------------------------------------------------
@@ -950,14 +991,33 @@ export type EventKind =
   | "contribution_regularisation"
   | "sector_specific";
 
+/** Ce à quoi se mesure un montant : un petit indépendant ne paie pas la facture d'une PME. */
+export type AmountBasis =
+  /** Valeur à neuf du véhicule visé. */
+  | "vehicle_value"
+  /** Valeur à neuf de tout le matériel hors véhicules. */
+  | "equipment_value"
+  /** Prix HTVA du contrat visé, au mois si récurrent. */
+  | "contract_value"
+  | "invoice_value"
+  /** Chiffre d'affaires mensuel moyen des trois derniers mois. */
+  | "monthly_revenue";
+
+export interface ScaledAmount {
+  readonly basis: AmountBasis;
+  readonly share: Rate;
+  readonly min: Euros;
+  readonly max: Euros;
+}
+
 /** Montants en euros : les effets viennent des fichiers de données. */
 export type EventEffect =
-  | { readonly kind: "cost"; readonly label: string; readonly amount: Euros }
+  | { readonly kind: "cost"; readonly label: string; readonly amount: ScaledAmount }
   | {
       readonly kind: "liability";
       readonly liability: LiabilityKind;
       readonly label: string;
-      readonly amount: Euros;
+      readonly amount: ScaledAmount;
       readonly dueInDays: number;
     }
   | { readonly kind: "reputation"; readonly delta: number }
@@ -995,6 +1055,8 @@ export type EventRequirement =
   | "open_invoice"
   /** Un contrat en cours consomme beaucoup de fournitures. */
   | "material_purchases"
+  /** Une mission ponctuelle est en cours. */
+  | "running_mission"
   | "fuel";
 
 export interface EventChoice {
@@ -1056,6 +1118,8 @@ export interface VoicemailTrigger {
   /** Variantes possibles, ex. voice_banker_overdraft_01. */
   readonly audioIds: readonly string[];
   readonly cooldownDays: number;
+  /** Vrai si le message ne s'espace pas davantage pendant une crise. */
+  readonly isUrgent: boolean;
 }
 
 // ---------------------------------------------------------------------------

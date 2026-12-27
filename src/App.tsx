@@ -3,6 +3,7 @@ import { useGameStore } from "./store/gameStore";
 import { EventModal } from "./ui/components/EventModal";
 import { Hud } from "./ui/components/Hud";
 import { TabBar, type TabId } from "./ui/components/TabBar";
+import { modalStack } from "./ui/modals";
 import { BankScreen } from "./ui/screens/BankScreen";
 import { ContractsScreen } from "./ui/screens/ContractsScreen";
 import { DashboardScreen, TimeControls } from "./ui/screens/DashboardScreen";
@@ -32,6 +33,10 @@ function PlayScreen() {
     // Accolades nécessaires : scrollTo renvoie une promesse sur les versions récentes de Chrome.
     void scroller.current?.scrollTo(0, 0);
   }, [tab]);
+
+  const isHome = tab === "dashboard";
+  // Retour Android : revient d'abord à l'accueil, puis quitte le jeu.
+  useEffect(() => (isHome ? undefined : modalStack.open(() => setTab("dashboard"))), [isHome]);
 
   return (
     <div className="flex h-full flex-col bg-paper">

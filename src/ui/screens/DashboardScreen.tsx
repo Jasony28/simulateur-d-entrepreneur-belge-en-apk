@@ -1,6 +1,7 @@
 import { addDays } from "../../engine/calendar";
 import { openOpportunities, workload } from "../../engine/contracts";
-import { forecastCash, upcomingDeadlines } from "../../engine/forecast";
+import { forecastCash, upcomingDeadlines, winterCushion } from "../../engine/forecast";
+import { isAwaitingAnswer } from "../../engine/pacing";
 import { isBlocked } from "../../engine/simulation";
 import { voicemailFor } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
@@ -23,6 +24,7 @@ export function DashboardScreen() {
   const isOverloaded = weeklyCommittedHours > weeklyCapacityHours;
   const nextDeadline = upcomingDeadlines(game, config)[0];
   const forecast = forecastCash(game, config);
+  const cushion = winterCushion(game, config);
   const lastMonth = game.monthlyMetrics.at(-1);
 
   return (
@@ -71,6 +73,15 @@ export function DashboardScreen() {
           value={formatMoney(forecast.lowestBalance)}
           tone={forecast.risk === "high" ? "danger" : forecast.risk === "medium" ? "warn" : "normal"}
         />
+        {cushion !== null && (
+          <Row
+            label="À garder pour la basse saison"
+            detail={`Du ${formatDate(cushion.startsOn)} au ${formatDate(cushion.endsOn)}, avec l'équipe et les contrats actuels`}
+            value={formatMoney(cushion.need)}
+            valueDetail={cushion.missing > 0 ? `manque ${formatMoney(cushion.missing)}` : "couvert"}
+            tone={cushion.missing > 0 ? "warn" : "normal"}
+          />
+        )}
         {nextDeadline !== undefined && (
           <Row
             label="Prochaine échéance"
@@ -98,7 +109,7 @@ export function DashboardScreen() {
 function Alerts() {
   const { game } = useGame();
   const openEvent = useGameStore((state) => state.openEvent);
-  const isPending = (event: RandomEvent): boolean => event.choices.length > 0 && event.chosenOptionId === null;
+  const isPending = (event: RandomEvent): boolean => isAwaitingAnswer(game, event);
   const since = addDays(game.currentDate, -ALERT_DAYS);
   const alerts = [...game.events]
     .reverse()

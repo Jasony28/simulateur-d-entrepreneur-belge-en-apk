@@ -19,6 +19,7 @@ import {
 import { acceptanceProbability, sendQuote } from "./quotes";
 import { checkDrivingTime, inspectCompany, resolveEvent } from "./events";
 import {
+  mechanicOf,
   acquirePermit,
   applyChurn,
   directCosts,
@@ -108,7 +109,7 @@ describe("fichiers des secteurs", () => {
     }
     expect(sector.seasonality).toHaveLength(12);
     expect(sector.startingCapital.minimum).toBeLessThanOrEqual(sector.startingCapital.recommended);
-    expect(assetIds).toEqual(expect.arrayContaining([...sector.market.startingAssetTemplateIds]));
+    expect(assetIds).toEqual(expect.arrayContaining(sector.market.startingAssets.map(({ templateId }) => templateId)));
 
     for (const service of sector.services) {
       expect(assetIds).toEqual(expect.arrayContaining([...service.requiredAssetTemplateIds]));
@@ -132,7 +133,7 @@ describe("fichiers des secteurs", () => {
     const startServices = sector.services.filter(
       ({ requiredAssetTemplateIds, requiredPermitIds }) =>
         requiredPermitIds.length === 0 &&
-        requiredAssetTemplateIds.every((id) => sector.market.startingAssetTemplateIds.includes(id)),
+        requiredAssetTemplateIds.every((id) => sector.market.startingAssets.some(({ templateId }) => templateId === id)),
     );
     expect(startServices.length).toBeGreaterThanOrEqual(2);
   });
@@ -246,7 +247,7 @@ describe("espaces verts", () => {
     const { contract } = sign(rich("landscaping"), "landscaping", "garden_care");
     const running = { ...contract, startsOn: "2027-01-01" };
     expect(monthlyTargetHours(running, "2027-06-15", config)).toBeGreaterThan(
-      monthlyTargetHours(running, "2027-01-15", config) * 5,
+      monthlyTargetHours(running, "2027-01-15", config) * 2.5,
     );
   });
 
@@ -489,8 +490,9 @@ describe("agence web", () => {
 
   it("perd environ le taux de résiliation prévu, davantage si le service est mauvais", () => {
     const lostWith = (quality: number): number => 4000 - recurringRevenue(applyChurn(subscribed(4000, quality), config)).customers;
-    expect(lostWith(70) / 4000).toBeGreaterThan(0.015);
-    expect(lostWith(70) / 4000).toBeLessThan(0.035);
+    const expected = mechanicOf(config.sector, "recurring_revenue")?.monthlyChurn ?? 0;
+    expect(lostWith(70) / 4000).toBeGreaterThan(expected * 0.8);
+    expect(lostWith(70) / 4000).toBeLessThan(expected * 1.2);
     expect(lostWith(30)).toBeGreaterThan(lostWith(70) * 1.3);
     expect(recurringRevenue(applyChurn(subscribed(4000), config)).monthlyChurn).toBeGreaterThan(0);
   });

@@ -4,8 +4,9 @@ import { loanSchedule } from "./banking";
 import { computeDirectorPayslip, computePayrollRun, type PayrollRun } from "./belgianPayroll";
 import { computeVatReturn, peppolMonthlyCharge } from "./belgianTax";
 import { addDays, addMonths, monthEndOf, monthOf } from "./calendar";
+import { activityIn, serviceOf } from "./contracts";
 import { nextDoubleHolidayPay, researchExemption } from "./mechanics";
-import { sumCents } from "./money";
+import { sumCents, toCents } from "./money";
 import { ownerQuarterlyContribution } from "./simulation";
 import { grossAmount, isReceivable, type EngineConfig } from "./state";
 
@@ -143,4 +144,68 @@ export function forecastCash(state: GameState, config: EngineConfig, days = 45):
   const monthlyOutflow = -sumCents(outgoing.filter(({ on }) => on <= addDays(currentDate, 30)).map((m) => m.amount));
   const risk = lowestBalance < 0 ? "high" : lowestBalance < monthlyOutflow / 2 ? "medium" : "low";
   return { lowestBalance, lowestOn, risk };
+}
+
+/** Un mois dont la demande tombe sous ce niveau appartient à la basse saison. */
+const LOW_SEASON_DEMAND = 0.8;
+
+export interface WinterCushion {
+  /** Ce que les charges dépassent des contrats réguliers pendant la basse saison à venir. */
+  readonly need: Cents;
+  /** Ce qui manque aujourd'hui pour la couvrir ; 0 si la trésorerie disponible suffit. */
+  readonly missing: Cents;
+  readonly startsOn: IsoDate;
+  readonly endsOn: IsoDate;
+}
+
+/** Trésorerie à garder pour la basse saison ; null si l'activité des contrats ne dépend pas de la saison. */
+export function winterCushion(state: GameState, config: EngineConfig): WinterCushion | null {
+  const { sector } = config;
+  if (!sector.services.some(({ monthlyActivity }) => monthlyActivity !== null)) return null;
+  const isLow = (date: IsoDate): boolean => (sector.seasonality[monthOf(date) - 1] ?? 1) < LOW_SEASON_DEMAND;
+  const firstOfMonth = `${state.currentDate.slice(0, 7)}-01`;
+  const upcoming = Array.from({ length: 24 }, (_, index) => addMonths(firstOfMonth, index, 1));
+  const start = upcoming.findIndex(isLow);
+  if (start < 0) return null;
+  const length = upcoming.slice(start).findIndex((date) => !isLow(date));
+  const season = upcoming.slice(start, length < 0 ? undefined : start + length);
+
+  const recurring = state.contracts.filter(
+    ({ billing, status }) => billing === "monthly_recurring" && (status === "active" || status === "planned"),
+  );
+  const costs = monthlyCharges(state, config);
+  const need = Math.max(
+    0,
+    sumCents(
+      season.map((date) => {
+        const margins = recurring.map((contract) => {
+          const materialShare = serviceOf(contract.serviceTemplateId, config)?.materialShare ?? 0;
+          return contract.netPrice * activityIn(contract, monthOf(date), config) * (1 - materialShare);
+        });
+        return Math.round(costs - sumCents(margins));
+      }),
+    ),
+  );
+  return {
+    need,
+    missing: need === 0 ? 0 : Math.max(0, need - state.finances.availableCash),
+    startsOn: season[0] ?? firstOfMonth,
+    endsOn: monthEndOf(season.at(-1) ?? firstOfMonth),
+  };
+}
+
+/** Charges qui tombent chaque mois, même sans travail : équipe, dirigeant, matériel, assurances, crédits. */
+function monthlyCharges(state: GameState, config: EngineConfig): Cents {
+  const { law, sector } = config;
+  const assets = state.assets.map(
+    (asset) => asset.monthlyRunningCost + (asset.financing === "leased" ? asset.monthlyPayment : 0),
+  );
+  return (
+    currentMonthPayroll(state, config).employerCost +
+    state.company.ownerMonthlyDraw +
+    sumCents(assets) +
+    toCents(sector.market.fixedCosts.reduce((total, { monthlyNet }) => total + monthlyNet, 0)) +
+    Math.round(ownerQuarterlyContribution(state, state.currentDate, law) / 3) +
+    sumCents(state.loans.map((loan) => loanSchedule(loan)[0]?.payment ?? 0))
+  );
 }

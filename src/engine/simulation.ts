@@ -34,6 +34,7 @@ import { generateOpportunities, issueInvoices, performContractWork } from "./con
 import { announceRegularisations, chargeLateInterest, sendFormalNotices, settleDueLiabilities } from "./debts";
 import { checkDrivingTime, raiseScheduledEvents, rollRandomEvents } from "./events";
 import { assessFinancialHealth, progressReorganisation } from "./insolvency";
+import { isAwaitingAnswer } from "./pacing";
 import { applyChurn, renewPermits, researchExemption, updateFuelPrice } from "./mechanics";
 import { sumCents, toCents } from "./money";
 import { decideQuotes } from "./quotes";
@@ -128,10 +129,10 @@ export function advanceDays(state: GameState, days: number, config: EngineConfig
   return { state: current, daysElapsed: days, pausedBy: [] };
 }
 
-/** Vrai si la partie est terminée ou si un événement attend le choix du joueur. */
+/** Vrai si la partie est terminée ou si un événement critique attend le choix du joueur. */
 export function isBlocked(state: GameState): boolean {
   if (state.company.status === "bankrupt" || state.company.status === "closed") return true;
-  return state.events.some((event) => event.choices.length > 0 && event.chosenOptionId === null);
+  return state.events.some((event) => event.severity === "critical" && isAwaitingAnswer(state, event));
 }
 
 // ---------------------------------------------------------------------------
@@ -406,12 +407,18 @@ function assessIncomeTax(state: GameState, law: LawConfig, directorRemuneration:
   return { total, balanceDue: total - sumCents(fiscalYear.prepayments) };
 }
 
+const withMonthIncomeTax = (state: GameState, monthIncomeTax: Cents): GameState => ({
+  ...state,
+  finances: { ...state.finances, monthIncomeTax },
+});
+
 /** Met en réserve l'impôt estimé sur le bénéfice réalisé depuis janvier. */
 function accrueIncomeTax(state: GameState, law: LawConfig): GameState {
   const month = monthOf(state.currentDate);
   const annualisedRemuneration = Math.round((state.finances.fiscalYear.ownerRemuneration * 12) / month);
   const estimate = Math.max(0, assessIncomeTax(state, law, annualisedRemuneration).balanceDue);
-  return addAccruals(state, { incomeTax: estimate - state.finances.accruals.incomeTax });
+  const increase = estimate - state.finances.accruals.incomeTax;
+  return withMonthIncomeTax(addAccruals(state, { incomeTax: increase }), increase);
 }
 
 /** Clôture au 31 décembre : impôt définitif, régularisation des cotisations, pertes reportées. */
@@ -434,7 +441,10 @@ function closeFiscalYear(state: GameState, law: LawConfig): GameState {
   );
 
   const closed: GameState = {
-    ...addAccruals(state, { incomeTax: -finances.accruals.incomeTax }),
+    ...withMonthIncomeTax(
+      addAccruals(state, { incomeTax: -finances.accruals.incomeTax }),
+      incomeTax.balanceDue - finances.accruals.incomeTax,
+    ),
     company: {
       ...company,
       vatRegime: vatRegimeAfter(
@@ -498,6 +508,7 @@ export function closeMonth(state: GameState): GameState {
 
   const month = yearMonthOf(state.currentDate);
   const movements = state.ledger.filter((entry) => yearMonthOf(entry.date) === month).map((entry) => entry.amount);
+  const collected = state.ledger.filter(({ date, category }) => category === "customer_payment" && yearMonthOf(date) === month);
   const receivables = state.invoices.filter(isReceivable);
 
   const invoicedRevenue = revenueWhere(state, (invoice) => yearMonthOf(invoice.issuedOn) === month);
@@ -506,6 +517,7 @@ export function closeMonth(state: GameState): GameState {
     month,
     invoicedRevenue,
     cashIn: sumCents(movements.filter((amount) => amount > 0)),
+    collectedRevenue: sumCents(collected.map(({ amount }) => amount)),
     cashOut: -sumCents(movements.filter((amount) => amount < 0)),
     closingBankBalance: state.finances.bankBalance,
     closingTaxReserve: state.finances.taxReserve,
@@ -517,10 +529,11 @@ export function closeMonth(state: GameState): GameState {
         employee.startsOn <= state.currentDate && (employee.endsOn === null || employee.endsOn >= state.currentDate),
     ).length,
     operatingResult: invoicedRevenue - state.finances.monthExpenses,
+    netResult: invoicedRevenue - state.finances.monthExpenses - state.finances.monthIncomeTax,
   };
   return {
     ...state,
-    finances: { ...state.finances, monthExpenses: 0 },
+    finances: { ...state.finances, monthExpenses: 0, monthIncomeTax: 0 },
     monthlyMetrics: [...state.monthlyMetrics, metrics],
   };
 }
@@ -560,8 +573,7 @@ export function archiveOldRecords(state: GameState): GameState {
     ledger: state.ledger.filter(({ date }) => date >= cutoff),
     liabilities: state.liabilities.filter(({ status, dueOn }) => status !== "paid" || dueOn >= cutoff),
     events: state.events.filter(
-      ({ raisedOn, choices, chosenOptionId }) =>
-        raisedOn >= invoiceCutoff || (choices.length > 0 && chosenOptionId === null),
+      (event) => event.raisedOn >= invoiceCutoff || (event.severity === "critical" && isAwaitingAnswer(state, event)),
     ),
   };
 }

@@ -8,9 +8,10 @@ import { issueCreditNote } from "./collections";
 import { negotiatePaymentPlan } from "./debts";
 import { declareBankruptcy, openReorganisation } from "./insolvency";
 import { setPolicy, shockFuelPrice } from "./mechanics";
-import { applyRate, sumCents, toCents } from "./money";
+import { applyRate, sumCents } from "./money";
 import { negotiateQuote } from "./quotes";
 import { createDice } from "./random";
+import { scaledCents } from "./scaling";
 import { takeOverEmployee } from "./staffing";
 import { addLiability, buyOnCredit, changeReputation, raiseEvent, recordExpense, revenueWhere, type EngineConfig } from "./state";
 import { settleSubcontractor } from "./subcontractorPayment";
@@ -72,7 +73,7 @@ function applyEffect(
     case "cost":
       return buyOnCredit(
         state,
-        { label: effect.label, net: toCents(effect.amount), hasVat: true, dueOn: currentDate },
+        { label: effect.label, net: scaledCents(state, effect.amount, targetId, config), hasVat: true, dueOn: currentDate },
         config.law,
       );
     case "liability":
@@ -80,7 +81,7 @@ function applyEffect(
         state,
         effect.liability,
         effect.label,
-        toCents(effect.amount),
+        scaledCents(state, effect.amount, targetId, config),
         addDays(currentDate, effect.dueInDays),
       );
     case "reputation":

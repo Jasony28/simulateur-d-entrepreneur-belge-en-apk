@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useGameStore } from "../../store/gameStore";
+import { AudioInventory } from "../components/AudioInventory";
 import { Button } from "../components/controls";
 import { Row, Section, Sheet } from "../components/layout";
 import { formatPercent } from "../format";
@@ -18,6 +19,8 @@ export function SettingsScreen() {
         <Toggle label="Couper tous les sons" checked={audio.muted} onChange={(muted) => updateAudio({ muted })} />
         <Toggle label="Vibrations" checked={hapticsEnabled} onChange={setHaptics} />
       </Section>
+
+      <AudioInventory />
 
       <Section title="Partie">
         <p className="pb-3 text-[15px] text-muted" role="status">

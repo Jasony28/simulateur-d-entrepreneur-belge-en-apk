@@ -2,6 +2,7 @@
 import type {
   AssetTemplate,
   Cents,
+  ClientContract,
   EntityId,
   Euros,
   GameState,
@@ -235,6 +236,13 @@ const materialPriceFactor = ({ operations, currentDate }: GameState): number =>
     ? 1 + operations.materialShock.rate
     : 1;
 
+/** Prospection et avant-vente d'un contrat signé à ce prix, HTVA. */
+export function acquisitionCostOf(service: ServiceTemplate, netPrice: Cents, { sector }: EngineConfig): Cents {
+  const rule = mechanicOf(sector, "customer_acquisition");
+  if (rule === undefined) return 0;
+  return applyRate(netPrice, service.billing === "monthly_recurring" ? rule.recurringMonths : rule.oneOffShare);
+}
+
 /** Fournitures, carburant, Viapass, déchets et assurance pour `share` d'une mission facturée `net`. */
 export function directCosts(
   state: GameState,
@@ -248,8 +256,11 @@ export function directCosts(
   const road = roadCostsOf(state, service, quantities.kilometres * share, config);
   const waste = mechanicOf(sector, "green_waste");
   const decennial = mechanicOf(sector, "decennial_liability");
+  const trades = mechanicOf(sector, "specialist_trades");
+  const tradeShare = trades?.shares.find(({ serviceId }) => serviceId === service.id)?.priceShare ?? 0;
   const isInsured = decennial !== undefined && service.requiredPermitIds.includes(decennial.permitId);
   return [
+    { label: trades?.label ?? "", net: applyRate(net, tradeShare), hasVat: true },
     { label: "Fournitures", net: applyRate(net, service.materialShare * materialPriceFactor(state)), hasVat: true },
     { label: "Carburant", net: road.fuel, hasVat: true },
     {
@@ -386,6 +397,14 @@ export function recurringRevenue(state: GameState): RecurringRevenue {
 }
 
 /** Le dernier jour du mois, des clients récurrents partent ; un mauvais service en fait partir davantage. */
+export function churnRate({ quality, priceRatio }: ClientContract, rule: MechanicOf<"recurring_revenue">): Rate {
+  // Une baisse de qualité pèse plus qu'une bonne qualité ne protège.
+  const gap = NEUTRAL_QUALITY - quality;
+  const qualityFactor = Math.max(0.5, 1 + gap / (gap > 0 ? 15 : 60));
+  const priceFactor = 1 + Math.max(0, priceRatio - 1) * rule.priceSensitivity;
+  return Math.min(1, rule.monthlyChurn * qualityFactor * priceFactor);
+}
+
 export function applyChurn(state: GameState, { sector }: EngineConfig): GameState {
   const rule = mechanicOf(sector, "recurring_revenue");
   if (rule === undefined || !isMonthEnd(state.currentDate)) return state;
@@ -393,8 +412,7 @@ export function applyChurn(state: GameState, { sector }: EngineConfig): GameStat
   const lostIds = new Set<EntityId>();
   for (const contract of state.contracts) {
     if (contract.billing !== "monthly_recurring" || contract.status !== "active") continue;
-    const qualityFactor = Math.max(0.3, 1 + (NEUTRAL_QUALITY - contract.quality) / 50);
-    if (dice.roll() < rule.monthlyChurn * qualityFactor) lostIds.add(contract.id);
+    if (dice.roll() < churnRate(contract, rule)) lostIds.add(contract.id);
   }
   const rolled: GameState = { ...state, rngState: dice.state() };
   if (lostIds.size === 0) return rolled;

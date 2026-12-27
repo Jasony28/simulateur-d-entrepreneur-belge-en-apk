@@ -5,6 +5,7 @@ import { addDays, daysBetween, isBusinessDay, yearMonthOf } from "./calendar";
 import { applyEffects, raiseTemplateEvent, scheduleEvent } from "./eventTemplates";
 import { drivingTime, hasPermit, mechanicOf } from "./mechanics";
 import { toCents } from "./money";
+import { isHazardPostponed } from "./pacing";
 import { createDice } from "./random";
 import { isAtWork } from "./staffing";
 import { addLiability, isReceivable, refreshCashPosition, type EngineConfig } from "./state";
@@ -73,6 +74,13 @@ function possibleTargets(
       );
       return isExposed ? [NO_TARGET] : [];
     }
+    case "running_mission":
+      return state.contracts
+        .filter(({ status, billing }) => status === "active" && billing === "one_off")
+        .map(({ id, customerId }) => ({
+          id,
+          name: state.customers.find((customer) => customer.id === customerId)?.name ?? "Client",
+        }));
     case "fuel":
       return state.operations.fuelPrice === null ? [] : [NO_TARGET];
   }
@@ -97,7 +105,7 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
         : law.compliance.onssInspectionMonthlyProbability.value;
     const probability = template.dailyProbability ?? monthly / BUSINESS_DAYS_PER_MONTH;
     if (probability === 0 || dice.roll() >= probability || isCoolingDown(state, template)) continue;
-    if (isPrevented(state, template, config)) continue;
+    if (isPrevented(state, template, config) || isHazardPostponed(state, template.kind)) continue;
     const target = template.requires === null ? null : dice.pick(possibleTargets(state, template.requires, config));
     if (target === undefined) continue;
 

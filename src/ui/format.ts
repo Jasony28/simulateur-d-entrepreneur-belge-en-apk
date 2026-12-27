@@ -1,4 +1,4 @@
-import type { Cents, IsoDate, VatTreatment } from "../types/game";
+import type { Cents, IsoDate, VatTreatment, YearMonth } from "../types/game";
 
 const euros = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const exactEuros = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR" });
@@ -10,6 +10,14 @@ const shortDate = inUtc({ day: "numeric", month: "short" });
 const shortDateWithYear = inUtc({ day: "numeric", month: "short", year: "numeric" });
 
 const toDate = (date: IsoDate): Date => new Date(`${date}T00:00:00Z`);
+
+const monthOnly = inUtc({ month: "short" });
+const monthWithYear = inUtc({ month: "long", year: "numeric" });
+export const formatShortMonth = (month: YearMonth): string => monthOnly.format(toDate(`${month}-01`)).replace(".", "");
+export const formatMonth = (month: YearMonth): string => monthWithYear.format(toDate(`${month}-01`));
+/** Graduation d'axe : « 500 € », puis « 12 k€ », avec une espace insécable. */
+export const formatCompactEuros = (euros: number): string =>
+  Math.abs(euros) < 1000 ? `${euros}\u00a0€` : `${formatRate(euros / 1000)}\u00a0k€`;
 
 export const formatMoney = (cents: Cents): string => euros.format(Math.round(cents / 100) + 0);
 export const formatExactMoney = (cents: Cents): string => exactEuros.format(cents / 100);

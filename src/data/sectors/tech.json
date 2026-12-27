@@ -39,7 +39,8 @@
     "yearEndBonusPaidBy": "employer",
     "extraEmployerContributionRate": 0.03,
     "weatherUnemploymentAllowed": false,
-    "minimumPartTimeShare": 0.33
+    "minimumPartTimeShare": 0.33,
+    "marketWagePremium": 0.15
   },
   "seasonality": [
     1.05,
@@ -84,7 +85,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "custom_app",
@@ -115,7 +117,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "shop",
@@ -143,7 +146,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "maintenance",
@@ -173,7 +177,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "saas_business",
@@ -204,7 +209,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "saas_consumers",
@@ -235,7 +241,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     }
   ],
   "assets": [
@@ -294,10 +301,6 @@
   ],
   "mechanics": [
     {
-      "kind": "recurring_revenue",
-      "monthlyChurn": 0.025
-    },
-    {
       "kind": "eu_vat",
       "foreignShare": 0.3,
       "countryCodes": [
@@ -315,6 +318,26 @@
         "D"
       ],
       "researchTimeShare": 0.5
+    },
+    {
+      "kind": "recurring_revenue",
+      "monthlyChurn": 0.035,
+      "priceSensitivity": 6
+    },
+    {
+      "kind": "customer_acquisition",
+      "oneOffShare": 0.06,
+      "recurringMonths": 0.75
+    },
+    {
+      "kind": "rework",
+      "probability": 0.4,
+      "hoursShare": {
+        "min": 0.05,
+        "max": 0.25
+      },
+      "title": "Bugs après livraison",
+      "body": "le client signale des bugs couverts par la garantie."
     }
   ],
   "events": [
@@ -416,7 +439,12 @@
             {
               "kind": "cost",
               "label": "Analyse et notification",
-              "amount": 850
+              "amount": {
+                "basis": "monthly_revenue",
+                "share": 0.06,
+                "min": 350,
+                "max": 6000
+              }
             },
             {
               "kind": "reputation",
@@ -432,7 +460,12 @@
               "kind": "liability",
               "liability": "fine",
               "label": "Amende RGPD",
-              "amount": 6000,
+              "amount": {
+                "basis": "monthly_revenue",
+                "share": 0.5,
+                "min": 1500,
+                "max": 40000
+              },
               "dueInDays": 60
             },
             {
@@ -462,7 +495,12 @@
             {
               "kind": "cost",
               "label": "Intervention urgente",
-              "amount": 480
+              "amount": {
+                "basis": "monthly_revenue",
+                "share": 0.035,
+                "min": 180,
+                "max": 3000
+              }
             }
           ]
         },
@@ -486,11 +524,11 @@
     }
   ],
   "startingCapital": {
-    "recommended": 10000,
-    "minimum": 5000
+    "recommended": 15000,
+    "minimum": 6000
   },
   "market": {
-    "opportunitiesPerMonth": 6,
+    "opportunitiesPerMonth": 5,
     "maxOpenOpportunities": 6,
     "startingOpportunities": 3,
     "opportunityValidityDays": 14,
@@ -509,17 +547,14 @@
       "max": 8
     },
     "privatePaymentTermDays": 15,
-    "longPaymentTermShare": 0.35,
+    "longPaymentTermShare": 0.3,
     "maxPaymentDelayDays": 25,
     "worstDefaultRate": 0.03,
     "ownerDailyHours": 4.5,
-    "productiveShare": 0.65,
+    "productiveShare": 0.62,
     "priceIndexationShare": 0.6,
     "startingOverdraftLimit": 2500,
     "startingOwnerDraw": 1500,
-    "startingAssetTemplateIds": [
-      "workstation"
-    ],
     "fixedCosts": [
       {
         "label": "Assurance RC professionnelle",
@@ -533,7 +568,7 @@
       },
       {
         "label": "Bureau partagé et logiciels",
-        "monthlyNet": 230,
+        "monthlyNet": 420,
         "hasVat": true
       }
     ],
@@ -583,6 +618,12 @@
       "Mireille T.",
       "Aylin C.",
       "Didier N."
+    ],
+    "startingAssets": [
+      {
+        "templateId": "workstation",
+        "financing": "owned"
+      }
     ]
   }
 }

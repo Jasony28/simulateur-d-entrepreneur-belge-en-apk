@@ -8,7 +8,7 @@ import {
   openOpportunities,
   serviceOf,
 } from "../../engine/contracts";
-import { directCosts, exceedsFinancialCapacity, missingPermits } from "../../engine/mechanics";
+import { acquisitionCostOf, directCosts, exceedsFinancialCapacity, missingPermits } from "../../engine/mechanics";
 import { toCents } from "../../engine/money";
 import {
   acceptanceProbability,
@@ -138,6 +138,8 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
   const customer = game.customers.find(({ id }) => id === quote.customerId);
   const costs = directCosts(game, service, quote.marketPrice, quote.quantities, 1, config);
   const terms: QuoteTerms = { netPrice: toCents(price), vatTreatment: vatTreatment ?? quote.vatTreatment, depositRate, paymentTermDays, hasIndexation };
+  const isRecurringService = service.billing === "monthly_recurring";
+  const acquisition = acquisitionCostOf(service, toCents(price), config);
   const margin = marginOf(quote, terms.netPrice);
   const chosenMargin = MARGIN_CHOICES.find((choice) => priceForMargin(quote, choice) === terms.netPrice);
   const budget = quote.customerCounterOffer;
@@ -187,7 +189,7 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
       />
       {quote.quantities.kilometres > 0 && <Row label="Distance" value={`${formatNumber(quote.quantities.kilometres)} km${unit}`} />}
       {service.monthlyActivity !== null && (
-        <Row label="Prix et heures" detail="Moyenne sur l'année : plus en été, moins en hiver" value="Saisonniers" />
+        <Row label="Prix et heures" detail="Moyenne sur l'année. Le travail du mois suit la saison." value="Saisonniers" />
       )}
       {service.siteValue !== null && (
         <Row label="Chantier total" detail="Présences à enregistrer" value={formatMoney(toCents(service.siteValue))} />
@@ -255,6 +257,9 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
         <AmountInput label="Votre prix HTVA" value={price} step={service.billing === "monthly_recurring" ? 25 : 50} onChange={setPrice} />
         <div className="mt-2">
           <Row label="Marge si un salarié fait le travail" detail={margin < 0 ? "Vous travaillez à perte" : `${formatPercent(margin)} du prix`} value={formatMoney(toCents(price) - quote.estimatedCost)} tone={toCents(price) < quote.estimatedCost ? "danger" : "accent"} />
+          {isRecurringService && acquisition > 0 && (
+            <Row label="Prospection à la signature" detail="Payée une seule fois, HTVA" value={formatMoney(acquisition)} />
+          )}
           <Row label="Chance d'accord" value={formatPercent(acceptanceProbability(game, quote, terms, config))} />
         </div>
       </div>
@@ -291,7 +296,7 @@ function Contracts() {
                 <br />
                 {contract.status === "planned"
                   ? `Commence le ${formatDate(contract.startsOn)}`
-                  : `${formatNumber(contract.completedHours)} h sur ${formatNumber(contract.requiredHours)} h${isRecurring ? " ce mois-ci" : ""}`}
+                  : `${formatNumber(contract.completedHours)} h sur ${formatNumber(contract.requiredHours + (contract.reworkHours ?? 0))} h${isRecurring ? " ce mois-ci" : ""}${(contract.reworkHours ?? 0) > 0 ? ", reprises comprises" : ""}`}
                 {subcontract !== undefined && (
                   <>
                     <br />

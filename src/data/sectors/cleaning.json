@@ -40,7 +40,8 @@
     "yearEndBonusPaidBy": "sector_fund",
     "extraEmployerContributionRate": 0.11,
     "weatherUnemploymentAllowed": false,
-    "minimumPartTimeShare": 0.3
+    "minimumPartTimeShare": 0.3,
+    "marketWagePremium": 0
   },
   "seasonality": [
     0.85,
@@ -84,7 +85,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "large_offices",
@@ -113,7 +115,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "public_buildings",
@@ -142,7 +145,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "co_ownership",
@@ -170,7 +174,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "holiday_homes",
@@ -200,7 +205,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "windows",
@@ -229,7 +235,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "post_construction",
@@ -259,7 +266,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     }
   ],
   "assets": [
@@ -374,7 +382,12 @@
             {
               "kind": "cost",
               "label": "Dépannage et réparation",
-              "amount": 780
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.045,
+                "min": 400,
+                "max": 3500
+              }
             }
           ]
         },
@@ -385,7 +398,12 @@
             {
               "kind": "cost",
               "label": "Réparation du véhicule",
-              "amount": 420
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.025,
+                "min": 240,
+                "max": 2000
+              }
             },
             {
               "kind": "reputation",
@@ -475,7 +493,12 @@
               "kind": "liability",
               "liability": "fine",
               "label": "Indemnité pour refus de reprise",
-              "amount": 2800,
+              "amount": {
+                "basis": "contract_value",
+                "share": 1.5,
+                "min": 900,
+                "max": 8000
+              },
               "dueInDays": 30
             },
             {
@@ -505,7 +528,12 @@
             {
               "kind": "cost",
               "label": "Intervention de reprise",
-              "amount": 150
+              "amount": {
+                "basis": "invoice_value",
+                "share": 0.15,
+                "min": 50,
+                "max": 1500
+              }
             },
             {
               "kind": "reputation",
@@ -564,9 +592,6 @@
     "priceIndexationShare": 0.8,
     "startingOverdraftLimit": 2500,
     "startingOwnerDraw": 1500,
-    "startingAssetTemplateIds": [
-      "basic_kit"
-    ],
     "fixedCosts": [
       {
         "label": "Assurances RC et loi",
@@ -639,6 +664,12 @@
       "Mireille T.",
       "Aylin C.",
       "Didier N."
+    ],
+    "startingAssets": [
+      {
+        "templateId": "basic_kit",
+        "financing": "owned"
+      }
     ]
   },
   "permits": []

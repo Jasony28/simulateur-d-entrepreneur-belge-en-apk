@@ -39,7 +39,8 @@
     "yearEndBonusPaidBy": "sector_fund",
     "extraEmployerContributionRate": 0.2,
     "weatherUnemploymentAllowed": false,
-    "minimumPartTimeShare": 0.33
+    "minimumPartTimeShare": 0.33,
+    "marketWagePremium": 0
   },
   "seasonality": [
     0.85,
@@ -86,7 +87,8 @@
       },
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "express",
@@ -118,7 +120,8 @@
       },
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "regional_distribution",
@@ -151,7 +154,8 @@
       },
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 120
     },
     {
       "id": "full_loads",
@@ -184,7 +188,8 @@
       },
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 240
     },
     {
       "id": "removal",
@@ -218,7 +223,8 @@
       },
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 90
     }
   ],
   "assets": [
@@ -396,7 +402,12 @@
             {
               "kind": "cost",
               "label": "Dépannage et réparation",
-              "amount": 1450
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.045,
+                "min": 400,
+                "max": 3500
+              }
             }
           ]
         },
@@ -407,7 +418,12 @@
             {
               "kind": "cost",
               "label": "Réparation du véhicule",
-              "amount": 790
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.025,
+                "min": 240,
+                "max": 2000
+              }
             },
             {
               "kind": "reputation",
@@ -471,7 +487,12 @@
             {
               "kind": "cost",
               "label": "Marchandise endommagée",
-              "amount": 540
+              "amount": {
+                "basis": "monthly_revenue",
+                "share": 0.05,
+                "min": 150,
+                "max": 4000
+              }
             }
           ]
         },
@@ -501,7 +522,7 @@
   "market": {
     "opportunitiesPerMonth": 7,
     "maxOpenOpportunities": 6,
-    "startingOpportunities": 3,
+    "startingOpportunities": 4,
     "opportunityValidityDays": 14,
     "decisionDays": {
       "min": 1,
@@ -518,7 +539,7 @@
       "max": 8
     },
     "privatePaymentTermDays": 15,
-    "longPaymentTermShare": 0.65,
+    "longPaymentTermShare": 0.35,
     "maxPaymentDelayDays": 25,
     "worstDefaultRate": 0.03,
     "ownerDailyHours": 6,
@@ -526,9 +547,6 @@
     "priceIndexationShare": 0.8,
     "startingOverdraftLimit": 2500,
     "startingOwnerDraw": 1500,
-    "startingAssetTemplateIds": [
-      "small_van"
-    ],
     "fixedCosts": [
       {
         "label": "Assurances RC, CMR et loi",
@@ -583,6 +601,12 @@
       "Mireille T.",
       "Aylin C.",
       "Didier N."
+    ],
+    "startingAssets": [
+      {
+        "templateId": "small_van",
+        "financing": "leased"
+      }
     ]
   }
 }

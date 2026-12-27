@@ -73,6 +73,7 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
       availableCash: 0,
       daysInPaymentDefault: 0,
       monthExpenses: 0,
+      monthIncomeTax: 0,
       fiscalYear: emptyFiscalYear(law),
       closedFiscalYears: [],
       taxLossCarryForward: 0,

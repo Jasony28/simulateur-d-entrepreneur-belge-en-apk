@@ -1,13 +1,15 @@
+import { isAwaitingAnswer } from "../../engine/pacing";
+import { choiceCost } from "../../engine/scaling";
 import { voicemailFor, type Voicemail } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
-import { formatExactMoney, formatLongDate } from "../format";
+import { formatExactMoney, formatLongDate, formatMoney } from "../format";
 import { useGame } from "../useGame";
 import { Button } from "./controls";
 import { Sheet } from "./layout";
 
 /** Événement en tête de file : message vocal s'il en a un, puis explication et choix éventuel. */
 export function EventModal() {
-  const { game } = useGame();
+  const { game, config } = useGame();
   const eventId = useGameStore((state) => state.openEventIds[0]);
   const closeEvent = useGameStore((state) => state.closeEvent);
   const chooseOption = useGameStore((state) => state.chooseOption);
@@ -15,7 +17,7 @@ export function EventModal() {
   if (event === undefined) return null;
 
   const voicemail = voicemailFor(event, game.events);
-  const canChoose = event.choices.length > 0 && event.chosenOptionId === null;
+  const canChoose = isAwaitingAnswer(game, event);
 
   return (
     <Sheet
@@ -26,11 +28,15 @@ export function EventModal() {
       footer={
         canChoose ? (
           <div className="grid gap-2">
-            {event.choices.map((choice) => (
-              <Button key={choice.id} variant="secondary" onClick={() => chooseOption(event.id, choice.id)}>
-                {choice.label}
-              </Button>
-            ))}
+            {event.choices.map((choice) => {
+              const cost = choiceCost(game, choice, event.relatedEntityId, config);
+              return (
+                <Button key={choice.id} variant="secondary" onClick={() => chooseOption(event.id, choice.id)}>
+                  {choice.label}
+                  {cost > 0 && <span className="block text-sm font-normal text-muted">{formatMoney(cost)} HTVA</span>}
+                </Button>
+              );
+            })}
           </div>
         ) : (
           <Button className="w-full" onClick={closeEvent}>

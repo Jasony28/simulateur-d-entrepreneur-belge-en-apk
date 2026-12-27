@@ -42,7 +42,8 @@
     "yearEndBonusPaidBy": "sector_fund",
     "extraEmployerContributionRate": 0.24,
     "weatherUnemploymentAllowed": true,
-    "minimumPartTimeShare": 0.33
+    "minimumPartTimeShare": 0.33,
+    "marketWagePremium": 0
   },
   "seasonality": [
     0.7,
@@ -88,7 +89,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "bathroom",
@@ -106,7 +108,7 @@
         "min": 72,
         "max": 168
       },
-      "materialShare": 0.36,
+      "materialShare": 0.37,
       "requiredAssetTemplateIds": [
         "tools",
         "van"
@@ -117,7 +119,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "facade",
@@ -136,7 +139,7 @@
         "min": 66,
         "max": 235
       },
-      "materialShare": 0.28,
+      "materialShare": 0.29,
       "requiredAssetTemplateIds": [
         "tools",
         "van"
@@ -147,7 +150,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     },
     {
       "id": "roof",
@@ -166,7 +170,7 @@
         "min": 92,
         "max": 280
       },
-      "materialShare": 0.38,
+      "materialShare": 0.39,
       "requiredAssetTemplateIds": [
         "tools",
         "van",
@@ -180,7 +184,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 60
     },
     {
       "id": "extension",
@@ -198,7 +203,7 @@
         "min": 205,
         "max": 520
       },
-      "materialShare": 0.38,
+      "materialShare": 0.39,
       "requiredAssetTemplateIds": [
         "tools",
         "van",
@@ -212,7 +217,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 150
     },
     {
       "id": "large_site",
@@ -230,7 +236,7 @@
         "min": 125,
         "max": 470
       },
-      "materialShare": 0.3,
+      "materialShare": 0.31,
       "requiredAssetTemplateIds": [
         "tools",
         "van"
@@ -241,7 +247,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": 1200000
+      "siteValue": 1200000,
+      "availableAfterDays": 90
     },
     {
       "id": "building_upkeep",
@@ -260,7 +267,7 @@
         "min": 11,
         "max": 37
       },
-      "materialShare": 0.16,
+      "materialShare": 0.18,
       "requiredAssetTemplateIds": [
         "tools",
         "van"
@@ -271,7 +278,8 @@
       "kilometres": null,
       "wasteTonnes": null,
       "monthlyActivity": null,
-      "siteValue": null
+      "siteValue": null,
+      "availableAfterDays": 0
     }
   ],
   "assets": [
@@ -366,11 +374,6 @@
       "termDays": 8
     },
     {
-      "kind": "decennial_liability",
-      "permitId": "decennial_insurance",
-      "insuranceRate": 0.015
-    },
-    {
       "kind": "presence_registration",
       "eventTemplateId": "presence_missing"
     },
@@ -388,6 +391,47 @@
         "Electro Dumont"
       ],
       "eventTemplateId": "subcontractor_debt"
+    },
+    {
+      "kind": "decennial_liability",
+      "permitId": "decennial_insurance",
+      "insuranceRate": 0.025
+    },
+    {
+      "kind": "rework",
+      "probability": 0.25,
+      "hoursShare": {
+        "min": 0.05,
+        "max": 0.2
+      },
+      "title": "Malfaçon à reprendre",
+      "body": "une partie du travail est refusée à la réception."
+    },
+    {
+      "kind": "specialist_trades",
+      "label": "Corps de métier sous-traités",
+      "shares": [
+        {
+          "serviceId": "bathroom",
+          "priceShare": 0.05
+        },
+        {
+          "serviceId": "facade",
+          "priceShare": 0.03
+        },
+        {
+          "serviceId": "roof",
+          "priceShare": 0.03
+        },
+        {
+          "serviceId": "extension",
+          "priceShare": 0.08
+        },
+        {
+          "serviceId": "large_site",
+          "priceShare": 0.03
+        }
+      ]
     }
   ],
   "events": [
@@ -519,7 +563,12 @@
             {
               "kind": "cost",
               "label": "Dépannage et réparation",
-              "amount": 850
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.045,
+                "min": 400,
+                "max": 3500
+              }
             }
           ]
         },
@@ -530,7 +579,12 @@
             {
               "kind": "cost",
               "label": "Réparation du véhicule",
-              "amount": 470
+              "amount": {
+                "basis": "vehicle_value",
+                "share": 0.025,
+                "min": 240,
+                "max": 2000
+              }
             },
             {
               "kind": "reputation",
@@ -618,7 +672,7 @@
     {
       "severity": "critical",
       "cooldownDays": 75,
-      "requires": null,
+      "requires": "running_mission",
       "onRaise": [],
       "choices": [
         {
@@ -628,7 +682,12 @@
             {
               "kind": "cost",
               "label": "Travaux imprévus",
-              "amount": 620
+              "amount": {
+                "basis": "contract_value",
+                "share": 0.06,
+                "min": 150,
+                "max": 3500
+              }
             },
             {
               "kind": "reputation",
@@ -652,7 +711,47 @@
       "id": "hidden_defect",
       "kind": "sector_specific",
       "title": "Mauvaise surprise",
-      "body": "En ouvrant un mur, l'équipe découvre une canalisation à remplacer."
+      "body": "Chantier {cible} : en ouvrant un mur, l'équipe découvre une canalisation à remplacer."
+    },
+    {
+      "id": "specialist_absent",
+      "kind": "sector_specific",
+      "severity": "critical",
+      "title": "Sous-traitant absent",
+      "body": "L'électricien prévu sur le chantier {cible} ne vient pas. Sans lui, la suite attend.",
+      "dailyProbability": 0.003,
+      "cooldownDays": 90,
+      "requires": "running_mission",
+      "voicemailTriggerId": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "replace",
+          "label": "Trouver un remplaçant en urgence",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Sous-traitant de remplacement",
+              "amount": {
+                "basis": "contract_value",
+                "share": 0.05,
+                "min": 150,
+                "max": 2500
+              }
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "label": "Attendre son retour",
+          "effects": [
+            {
+              "kind": "reputation",
+              "delta": -5
+            }
+          ]
+        }
+      ]
     }
   ],
   "startingCapital": {
@@ -679,22 +778,18 @@
       "max": 14
     },
     "privatePaymentTermDays": 15,
-    "longPaymentTermShare": 0.25,
-    "maxPaymentDelayDays": 25,
+    "longPaymentTermShare": 0.35,
+    "maxPaymentDelayDays": 30,
     "worstDefaultRate": 0.03,
     "ownerDailyHours": 6,
-    "productiveShare": 0.85,
+    "productiveShare": 0.83,
     "priceIndexationShare": 0.8,
     "startingOverdraftLimit": 2500,
     "startingOwnerDraw": 1500,
-    "startingAssetTemplateIds": [
-      "tools",
-      "van"
-    ],
     "fixedCosts": [
       {
         "label": "Assurances RC et loi",
-        "monthlyNet": 210,
+        "monthlyNet": 340,
         "hasVat": false
       },
       {
@@ -753,6 +848,16 @@
       "Mireille T.",
       "Aylin C.",
       "Didier N."
+    ],
+    "startingAssets": [
+      {
+        "templateId": "tools",
+        "financing": "owned"
+      },
+      {
+        "templateId": "van",
+        "financing": "owned"
+      }
     ]
   }
 }

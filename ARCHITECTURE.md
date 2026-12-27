@@ -1,10 +1,12 @@
 # Architecture
 
-`✔` existe (étapes 1 à 5). `[n]` sera créé à l'étape n.
+`✔` existe.
 
 ```
 simulateur-d-entrepreneur-belge-en-apk/
 ├── ARCHITECTURE.md, ANDROID.md     ✔   structure ; construction de l'APK
+├── AUDIO_SETUP.md                  ✔   noms et format des 21 MP3 attendus
+├── TAUX_A_VERIFIER.md              ✔   paramètres légaux non confirmés, contrôlé par un test
 ├── package.json, tsconfig.json     ✔   TypeScript strict + Vitest
 ├── vite.config.ts, index.html      ✔
 ├── .github/workflows/build-apk.yml ✔   APK construit à chaque push sur main
@@ -57,6 +59,11 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── collections.ts          ✔   rappels, intérêts réclamés, factures perdues
     │   ├── debts.ts                ✔   dettes en retard, mises en demeure, plans d'apurement
     │   ├── insolvency.ts           ✔   PRJ, vote des créanciers, faillite, responsabilité
+    │   ├── scaling.ts              ✔   coût d'un aléa selon le véhicule, le contrat ou le chiffre d'affaires
+    │   ├── pacing.ts               ✔   espacement des alertes et des voix répétées
+    │   ├── charts.ts               ✔   séries et graduations des graphiques
+    │   ├── audioCheck.ts           ✔   contrôle des MP3 embarqués
+    │   ├── balance.test.ts         ✔   tests de l'étape 6, bornes d'équilibre
     │   ├── history.ts              ✔   journal des événements et décisions
     │   └── crisis.test.ts          ✔   tests de l'étape 5
     ├── platform/
@@ -69,7 +76,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     ├── ui/
     │   ├── components/             ✔   HUD, onglets, panneaux, message vocal
     │   ├── screens/                ✔   accueil, tableau de bord, contrats, équipe, banque, réglages
-    │   └── charts/                 [6] Recharts
+    │   └── charts/                 ✔   Recharts, chargé à la première ouverture de Banque
     ├── main.tsx, App.tsx           ✔
     └── index.css                   ✔   Tailwind, couleurs et safe-area
 ```
@@ -96,6 +103,11 @@ simulateur-d-entrepreneur-belge-en-apk/
 - Les frais de retard s'ajoutent avant la clôture du mois : ils appartiennent à la bonne année.
 - Une PRJ gèle les dettes par `isFrozen` ; les tranches d'un plan partagent un `planId`.
 - Les conditions de crédit de `banking.ts` sont commerciales, sans valeur légale.
+
+- Un coût d'événement est toujours un `ScaledAmount` : part d'une base, entre un minimum et un maximum.
+- Seul un événement `critical` arrête le temps ; un `warning` avec des choix attend dans les alertes.
+- Une urgence (découvert, ONSS, TVA, PRJ, dette envers l'État) n'est jamais espacée par `pacing.ts`.
+- `operatingResult` est avant impôt, `netResult` après l'impôt estimé du mois.
 
 ## Commandes
 

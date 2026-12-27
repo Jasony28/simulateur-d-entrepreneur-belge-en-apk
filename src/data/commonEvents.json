@@ -23,7 +23,12 @@
           {
             "kind": "cost",
             "label": "Reprise du travail",
-            "amount": 280
+            "amount": {
+              "basis": "invoice_value",
+              "share": 0.15,
+              "min": 60,
+              "max": 4000
+            }
           },
           {
             "kind": "payment_delay",
@@ -107,7 +112,12 @@
       {
         "kind": "cost",
         "label": "Frais d'expertise",
-        "amount": 600
+        "amount": {
+          "basis": "invoice_value",
+          "share": 0.1,
+          "min": 150,
+          "max": 2500
+        }
       },
       {
         "kind": "reputation",
@@ -135,7 +145,12 @@
           {
             "kind": "cost",
             "label": "Réparation en urgence",
-            "amount": 1900
+            "amount": {
+              "basis": "vehicle_value",
+              "share": 0.11,
+              "min": 650,
+              "max": 6500
+            }
           },
           {
             "kind": "vehicle_out_of_service",
@@ -150,7 +165,12 @@
           {
             "kind": "cost",
             "label": "Réparation du moteur",
-            "amount": 1100
+            "amount": {
+              "basis": "vehicle_value",
+              "share": 0.07,
+              "min": 400,
+              "max": 4200
+            }
           },
           {
             "kind": "vehicle_out_of_service",
@@ -165,7 +185,12 @@
           {
             "kind": "cost",
             "label": "Dépannage provisoire",
-            "amount": 350
+            "amount": {
+              "basis": "vehicle_value",
+              "share": 0.025,
+              "min": 180,
+              "max": 1500
+            }
           },
           {
             "kind": "vehicle_out_of_service",
@@ -203,7 +228,12 @@
       {
         "kind": "cost",
         "label": "Remplacement du moteur",
-        "amount": 2100
+        "amount": {
+          "basis": "vehicle_value",
+          "share": 0.12,
+          "min": 750,
+          "max": 7500
+        }
       },
       {
         "kind": "vehicle_out_of_service",
@@ -443,12 +473,17 @@
     "choices": [
       {
         "id": "accountant",
-        "label": "Confier le dossier au comptable, 480 €",
+        "label": "Confier le dossier au comptable",
         "effects": [
           {
             "kind": "cost",
             "label": "Assistance au contrôle TVA",
-            "amount": 480
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.03,
+              "min": 300,
+              "max": 1800
+            }
           },
           {
             "kind": "schedule",
@@ -502,12 +537,17 @@
     "choices": [
       {
         "id": "accountant",
-        "label": "Confier le dossier au comptable, 480 €",
+        "label": "Confier le dossier au comptable",
         "effects": [
           {
             "kind": "cost",
             "label": "Assistance au contrôle TVA",
-            "amount": 480
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.03,
+              "min": 300,
+              "max": 1800
+            }
           },
           {
             "kind": "schedule",

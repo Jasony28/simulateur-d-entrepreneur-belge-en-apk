@@ -2,6 +2,7 @@
 import type { Cents, GameState, LawConfig, Liability, LiabilityKind, Rate } from "../types/game";
 import { addDays, addMonths, daysBetween, isMonthEnd } from "./calendar";
 import { applyRate, toCents } from "./money";
+import { formalNoticeSeverity } from "./pacing";
 import {
   canPay,
   changeReputation,
@@ -222,7 +223,7 @@ export function sendFormalNotices(state: GameState, { law }: EngineConfig): Game
   const warned = isSupplier ? changeReputation(charged, -3) : charged;
   return raiseEvent(warned, {
     kind: "formal_notice",
-    severity: "critical",
+    severity: formalNoticeSeverity(state, isSupplier),
     title: "Mise en demeure",
     body: `${isSupplier ? "Un fournisseur" : "L'administration"} réclame : ${target.label}, ${Math.max(
       NOTICE_AFTER_DAYS,

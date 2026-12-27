@@ -11,10 +11,10 @@ import { REORGANISATION_PLAN_ID } from "./debts";
 import { frozenDebt, proposePlan } from "./insolvency";
 import { acquirePermit, missingPermits } from "./mechanics";
 import { sumCents, toCents } from "./money";
-import { sendQuote } from "./quotes";
+import { acceptCustomerOffer, sendQuote } from "./quotes";
 import { createNewGame } from "./newGame";
 import { advanceDay } from "./simulation";
-import { hireEmployee } from "./staffing";
+import { currentStaff, hireEmployee, isAtWork } from "./staffing";
 import { grossAmount, isReceivable, type EngineConfig } from "./state";
 
 export const configFor = (sectorId: SectorId): EngineConfig => ({ law, sector: sectors[sectorId] });
@@ -101,7 +101,10 @@ export function playBot(
       }
     }
     const isBusy = weeklyCommittedHours > weeklyCapacityHours * 0.8;
-    if (isBusy && state.employees.length < MAX_STAFF && state.finances.availableCash > CASH_TO_HIRE) {
+    // On n'engage que face à une équipe complète : un jour de pluie, ou avant l'arrivée du dernier engagé,
+    // la capacité du jour sous-estime l'équipe et le robot engagerait sans fin.
+    const isTeamComplete = currentStaff(state).every((employee) => isAtWork(employee, state.currentDate));
+    if (isBusy && isTeamComplete && state.employees.length < MAX_STAFF && state.finances.availableCash > CASH_TO_HIRE) {
       const vehicles = config.sector.assets.filter(({ kind, allowsSeveral }) => kind === "vehicle" && allowsSeveral);
       const cheapest = vehicles[0];
       if (cheapest !== undefined) state = acquireAsset(state, cheapest.id, "leased", config);
@@ -144,4 +147,26 @@ export function accountingGap(initial: GameState, until: string, config: EngineC
   const actual = finances.bankBalance + receivables + bookValue - unpaid - accrued - borrowed;
   const explained = initial.company.startingEquity + profits - taxes + drawn + forgiven - sumCents([...fines.values()]);
   return { gap: actual - explained, state };
+}
+
+const CARELESS_HIRES = 4;
+
+/** Joueur imprudent : équipe et matériel complets dès le premier jour, prix du client acceptés, aucun rappel. */
+export function playCareless(initial: GameState, until: string, config: EngineConfig): GameState {
+  const { jointCommittee, assets } = config.sector;
+  const wageCategoryCode = jointCommittee.wageCategories[0]?.code ?? "";
+  let state = assets.reduce((current, { id }) => acquireAsset(current, id, "leased", config), initial);
+  for (let count = 0; count < CARELESS_HIRES; count += 1) {
+    state = hireEmployee(state, { wageCategoryCode, workShare: 1, fileDimona: true }, config);
+  }
+  while (state.currentDate < until && state.company.status !== "bankrupt") {
+    state = answerEvents(state, config);
+    const { weeklyCapacityHours, weeklyCommittedHours } = workload(state, config);
+    const draft = openOpportunities(state).find(({ status }) => status === "draft");
+    if (draft !== undefined && weeklyCommittedHours < weeklyCapacityHours) {
+      state = acceptCustomerOffer(state, draft.id, config);
+    }
+    state = advanceDay(state, config);
+  }
+  return state;
 }

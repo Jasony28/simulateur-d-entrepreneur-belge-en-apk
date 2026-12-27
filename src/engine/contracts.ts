@@ -29,10 +29,11 @@ import {
   yearOf,
 } from "./calendar";
 import { raiseTemplateEvent } from "./eventTemplates";
-import { directCosts, fuelAdjustment, mechanicOf, missingPermits } from "./mechanics";
+import { acquisitionCostOf, directCosts, fuelAdjustment, mechanicOf, missingPermits } from "./mechanics";
 import { applyRate, sumCents, toCents } from "./money";
+import { contractLostSeverity } from "./pacing";
 import { createDice, type Dice } from "./random";
-import { isAtWork, wageCategoryOf } from "./staffing";
+import { isAtWork, marketGross, wageCategoryOf } from "./staffing";
 import {
   addAccruals,
   addLiability,
@@ -74,8 +75,8 @@ export const ongoingContracts = (state: GameState): readonly ClientContract[] =>
 /** Dote la nouvelle entreprise : matériel de base, découvert autorisé et premières demandes. */
 export function openForBusiness(state: GameState, config: EngineConfig): GameState {
   const { market } = config.sector;
-  const equipped = market.startingAssetTemplateIds.reduce(
-    (current, templateId) => acquireAsset(current, templateId, "owned", config),
+  const equipped = market.startingAssets.reduce(
+    (current, { templateId, financing }) => acquireAsset(current, templateId, financing, config),
     {
       ...state,
       company: { ...state.company, ownerMonthlyDraw: toCents(market.startingOwnerDraw) },
@@ -113,6 +114,10 @@ export function generateOpportunities(state: GameState, config: EngineConfig): G
 /** Vrai si l'entreprise a le matériel et les autorisations exigés. */
 export const isFeasible = (state: GameState, service: ServiceTemplate, config: EngineConfig): boolean =>
   missingAssets(state, service, config).length === 0 && missingPermits(state, service, config).length === 0;
+
+/** Une jeune entreprise reçoit d'abord des demandes à sa portée. */
+const isTrusted = (state: GameState, service: ServiceTemplate, config: EngineConfig): boolean =>
+  daysBetween(state.company.foundedOn, state.currentDate) >= service.availableAfterDays || isFeasible(state, service, config);
 
 const NEW_DWELLING_AGE = { min: 1, max: 9 };
 const OLD_DWELLING_EXTRA_AGE = { min: 0, max: 60 };
@@ -172,7 +177,7 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
   const service = dice.pick(
     onlyFeasible
       ? sector.services.filter((candidate) => isFeasible(state, candidate, config))
-      : sector.services,
+      : sector.services.filter((candidate) => isTrusted(state, candidate, config)),
   );
   const kind = service && dice.pick(service.customerKinds);
   if (service === undefined || kind === undefined) return state;
@@ -249,7 +254,7 @@ function estimatedCost(
   const category = jointCommittee.wageCategories[0];
   if (category === undefined) return 0;
   const monthly = fullTimeMonthlyGross(
-    { workerStatus: jointCommittee.workerStatus, grossRate: toCents(category.minimumGross) * state.wageIndexFactor },
+    { workerStatus: jointCommittee.workerStatus, grossRate: marketGross(category, jointCommittee) * state.wageIndexFactor },
     jointCommittee,
   );
   const contributions = socialContributions(
@@ -262,7 +267,9 @@ function estimatedCost(
   const productiveHours = jointCommittee.weeklyHours * WEEKS_PER_MONTH * market.productiveShare;
   const hourlyCost = (monthly + contributions.employer + contributions.annualHolidayContribution) / productiveHours;
   const direct = sumCents(directCosts(state, service, price, quantities, 1, config).map(({ net }) => net));
-  return Math.round(hourlyCost * labourHours) + direct;
+  // Pour un contrat récurrent, l'acquisition se paie une fois : elle n'entre pas dans le coût mensuel.
+  const acquisition = service.billing === "monthly_recurring" ? 0 : acquisitionCostOf(service, price, config);
+  return Math.round(hourlyCost * labourHours) + direct + acquisition;
 }
 
 // ---------------------------------------------------------------------------
@@ -313,6 +320,8 @@ export function winContract(state: GameState, quote: Quote, config: EngineConfig
     depositInvoiced: isRecurring ? 0 : applyRate(quote.netPrice, quote.depositRate),
     hasIndexation: quote.hasIndexation,
     fuelPriceAtSignature: quote.hasIndexation && canFollowFuel(state, quote, config) ? state.operations.fuelPrice : null,
+    priceRatio: quote.marketPrice > 0 ? quote.netPrice / quote.marketPrice : 1,
+    reworkHours: null,
   };
   const transfer = mechanicOf(config.sector, "staff_transfer");
   const hasTransfer =
@@ -341,7 +350,17 @@ export function winContract(state: GameState, quote: Quote, config: EngineConfig
     },
   );
   const depositTerm = mechanicOf(config.sector, "site_deposit")?.termDays ?? 0;
-  const signed = emitInvoice(won, contract, contract.depositInvoiced, depositTerm, config);
+  const prospected = buyOnCredit(
+    won,
+    {
+      label: "Prospection et avant-vente",
+      net: acquisitionCostOf(service, quote.netPrice, config),
+      hasVat: true,
+      dueOn: addDays(state.currentDate, config.law.invoicing.defaultPaymentTermDays.value),
+    },
+    config.law,
+  );
+  const signed = emitInvoice(prospected, contract, contract.depositInvoiced, depositTerm, config);
   if (!hasTransfer) return signed;
   return raiseTemplateEvent(signed, transfer.eventTemplateId, contract.id, customerName(state, quote.customerId), config);
 }
@@ -418,7 +437,7 @@ export function workload(state: GameState, config: EngineConfig): Workload {
       return (contract.requiredHours * activityIn(contract, monthOf(state.currentDate), config)) / WEEKS_PER_MONTH;
     }
     const weeksLeft = Math.max(1, daysBetween(state.currentDate, contract.endsOn ?? state.currentDate) / 7);
-    return (contract.requiredHours - contract.completedHours) / weeksLeft;
+    return hoursLeft(contract) / weeksLeft;
   };
   const recurring = own.filter(({ billing }) => billing === "monthly_recurring");
   const hoursInMonth = (month: number): number =>
@@ -441,7 +460,7 @@ export function workload(state: GameState, config: EngineConfig): Workload {
 }
 
 /** Coefficient saisonnier d'un contrat récurrent : presque rien à tondre en janvier. */
-const activityIn = (contract: ClientContract, month: number, config: EngineConfig): number =>
+export const activityIn = (contract: ClientContract, month: number, config: EngineConfig): number =>
   serviceOf(contract.serviceTemplateId, config)?.monthlyActivity?.[month - 1] ?? 1;
 
 const vehicleFor = (contract: ClientContract, config: EngineConfig): string | undefined =>
@@ -477,9 +496,13 @@ export function monthlyTargetHours(contract: ClientContract, date: IsoDate, conf
   );
 }
 
+/** Heures d'une mission encore à prester, reprises comprises. */
+const hoursLeft = ({ requiredHours, reworkHours, completedHours }: ClientContract): number =>
+  requiredHours + (reworkHours ?? 0) - completedHours;
+
 /** Heures à faire aujourd'hui : un retard est réparti sur les jours ouvrables restants. */
 function hoursNeededToday(contract: ClientContract, date: IsoDate, config: EngineConfig): number {
-  if (contract.billing !== "monthly_recurring") return contract.requiredHours - contract.completedHours;
+  if (contract.billing !== "monthly_recurring") return hoursLeft(contract);
   const remaining = monthlyTargetHours(contract, date, config) - contract.completedHours;
   return Math.max(0, remaining / businessDaysIn(date, monthEndOf(date), config.law));
 }
@@ -494,6 +517,9 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
   let outdoorCapacity = isWeatherStopped(state) ? capacity * (1 - config.sector.weatherSensitivity) : capacity;
   const fleetHours = dailyFleetHours(state, config);
   const fullCapacity = capacity;
+  const rework = mechanicOf(config.sector, "rework");
+  const dice = createDice(state.rngState);
+  const defective: ClientContract[] = [];
   const worked = new Map<string, ClientContract>();
   const running = state.contracts
     .filter((contract) => isOngoing(contract) && contract.startsOn <= currentDate)
@@ -515,16 +541,49 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
     if (vehicle !== undefined && vehicleHours !== undefined) fleetHours.set(vehicle, vehicleHours - hours);
     if (isOutdoor) outdoorCapacity -= hours;
     const completedHours = contract.completedHours + hours;
-    const isFinished =
-      contract.billing !== "monthly_recurring" && completedHours >= contract.requiredHours - 0.001;
+    const progressed: ClientContract = { ...contract, status: "active", completedHours };
+    const isDelivered = contract.billing !== "monthly_recurring" && hoursLeft(progressed) <= 0.001;
+    // À la première livraison, des défauts peuvent imposer des heures non facturées.
+    const isFirstDelivery = isDelivered && contract.reworkHours === null && rework !== undefined;
+    const reworkHours =
+      isFirstDelivery && dice.roll() < rework.probability
+        ? Math.ceil(contract.requiredHours * dice.between(rework.hoursShare))
+        : (contract.reworkHours ?? (isDelivered ? 0 : null));
+    const isFinished = isDelivered && reworkHours === (contract.reworkHours ?? 0);
+    if (isDelivered && !isFinished) defective.push(contract);
     worked.set(contract.id, {
-      ...contract,
-      status: "active",
-      completedHours,
+      ...progressed,
+      reworkHours,
       nextInvoiceOn: isFinished ? currentDate : contract.nextInvoiceOn,
     });
   }
-  return { ...state, contracts: state.contracts.map((contract) => worked.get(contract.id) ?? contract) };
+  const progressed: GameState = {
+    ...state,
+    rngState: dice.state(),
+    contracts: state.contracts.map((contract) => worked.get(contract.id) ?? contract),
+  };
+  return defective.reduce((current, contract) => reportDefect(current, contract, config), progressed);
+}
+
+/** Défauts à la livraison : fournitures à racheter et heures à votre charge. */
+function reportDefect(state: GameState, contract: ClientContract, config: EngineConfig): GameState {
+  const rework = mechanicOf(config.sector, "rework");
+  const hours = state.contracts.find(({ id }) => id === contract.id)?.reworkHours ?? 0;
+  if (rework === undefined) return state;
+  const materialShare = serviceOf(contract.serviceTemplateId, config)?.materialShare ?? 0;
+  const net = applyRate(contract.netPrice, (materialShare * hours) / contract.requiredHours);
+  const bought = buyOnCredit(
+    state,
+    { label: "Fournitures de reprise", net, hasVat: true, dueOn: state.currentDate },
+    config.law,
+  );
+  return raiseEvent(bought, {
+    kind: "sector_specific",
+    severity: "warning",
+    title: rework.title,
+    body: `${customerName(state, contract.customerId)} : ${rework.body} ${hours} heures à prester sans les facturer.`,
+    relatedEntityId: contract.id,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -689,7 +748,7 @@ function loseContract(state: GameState, contract: ClientContract, reason: string
   });
   return raiseEvent(ended, {
     kind: "contract_lost",
-    severity: "critical",
+    severity: contractLostSeverity(state),
     title: "Contrat perdu",
     body: `${customerName(state, contract.customerId)} met fin au contrat. ${reason}`,
     amount: contract.netPrice,

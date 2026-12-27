@@ -1,5 +1,5 @@
 /** Actions du joueur sur l'équipe : embauche, Dimona, licenciement. */
-import type { Employee, GameState, IsoDate, Rate, WageCategory } from "../types/game";
+import type { Employee, GameState, IsoDate, JointCommitteeConfig, Rate, WageCategory } from "../types/game";
 import {
   dimonaExposure,
   dismissalIndemnity,
@@ -24,6 +24,10 @@ export interface HireOptions {
 
 export const wageCategoryOf = (employee: Employee, { sector }: EngineConfig): WageCategory | undefined =>
   sector.jointCommittee.wageCategories.find(({ code }) => code === employee.wageCategoryCode);
+
+/** Salaire d'embauche en centimes : le barème, plus ce que le marché exige. */
+export const marketGross = ({ minimumGross }: WageCategory, { marketWagePremium }: JointCommitteeConfig): number =>
+  Math.round(toCents(minimumGross) * (1 + marketWagePremium));
 
 /** Travailleurs dont le contrat court encore, préavis et embauches à venir compris. */
 export const currentStaff = (state: GameState): readonly Employee[] =>
@@ -51,7 +55,7 @@ function buildEmployee(state: GameState, options: HireOptions, config: EngineCon
     name: name ?? category.label,
     workerStatus: jointCommittee.workerStatus,
     wageCategoryCode: category.code,
-    grossRate: Math.round(toCents(category.minimumGross) * state.wageIndexFactor),
+    grossRate: Math.round(marketGross(category, jointCommittee) * state.wageIndexFactor),
     workShare: options.workShare,
     startsOn: nextBusinessDay(addDays(state.currentDate, 1), config.law),
     endsOn: null,

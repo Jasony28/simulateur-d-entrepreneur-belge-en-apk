@@ -4,6 +4,7 @@ import { vatRate } from "./belgianTax";
 import { addDays, nextBusinessDay } from "./calendar";
 import { canFollowFuel, customerName, isFeasible, replaceQuote, roundPrice, serviceOf, winContract } from "./contracts";
 import { mechanicOf } from "./mechanics";
+import { counterOfferSeverity } from "./pacing";
 import { createDice } from "./random";
 import { changeReputation, raiseEvent, type EngineConfig } from "./state";
 
@@ -12,8 +13,10 @@ const TERM_PENALTY_PER_DAY = 0.004;
 const TERM_BONUS_PER_DAY = 0.002;
 const REVISION_CLAUSE_PENALTY = 0.03;
 /** Part des refus qui deviennent une contre-offre. */
-const COUNTER_OFFER_SHARE = 0.45;
+const COUNTER_OFFER_SHARE = 0.4;
 const MAX_ROUNDS = 2;
+/** Temps laissé pour répondre à une contre-offre qui n'interrompt pas la partie. */
+const COUNTER_OFFER_VALIDITY_DAYS = 10;
 /** Le client fait ce chemin depuis son budget vers votre prix. */
 const CUSTOMER_CONCESSION = 0.35;
 const GOODWILL = 0.15;
@@ -201,9 +204,11 @@ function raiseCounterOffer(state: GameState, quote: Quote): GameState {
     label,
     effects: [{ kind: "negotiate_quote" as const, answer: id }],
   });
-  return raiseEvent(replaceQuote(state, quote), {
+  const answerBy = addDays(state.currentDate, COUNTER_OFFER_VALIDITY_DAYS);
+  const validUntil = answerBy > quote.validUntil ? answerBy : quote.validUntil;
+  return raiseEvent(replaceQuote(state, { ...quote, validUntil }), {
     kind: "quote_counter_offer",
-    severity: "critical",
+    severity: counterOfferSeverity(state),
     title: "Contre-offre du client",
     body: isAboutTerm
       ? `${name} accepte votre prix, mais veut payer à ${quote.counterTermDays} jours au lieu de ${quote.paymentTermDays}.`

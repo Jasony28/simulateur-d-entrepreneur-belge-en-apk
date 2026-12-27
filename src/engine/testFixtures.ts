@@ -12,6 +12,7 @@ export const blueCollarCommittee: JointCommitteeConfig = {
   yearEndBonusPaidBy: "sector_fund",
   extraEmployerContributionRate: 0,
   weatherUnemploymentAllowed: true,
+  marketWagePremium: 0,
   minimumPartTimeShare: 0,
 };
 
@@ -58,7 +59,7 @@ export const testSector: SectorConfig = {
     priceIndexationShare: 0,
     startingOverdraftLimit: 0,
     startingOwnerDraw: 0,
-    startingAssetTemplateIds: [],
+    startingAssets: [],
     fixedCosts: [],
     customerNames: { private: [], business: [], public: [], association: [] },
     workerNames: [],
