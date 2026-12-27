@@ -35,6 +35,7 @@ export const testSector: SectorConfig = {
   weatherSensitivity: 0,
   services: [],
   assets: [],
+  permits: [],
   mechanics: [],
   events: [],
   startingCapital: { recommended: 0, minimum: 0 },
@@ -79,6 +80,7 @@ export const blueCollar: Employee = {
   skill: 50,
   morale: 50,
   absence: null,
+  weatherDays: [],
   holidayDaysLeft: 20,
   lastIndexedOn: null,
 };

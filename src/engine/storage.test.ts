@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { belgianLaw as law } from "../data/laws";
+import type { SaveFile } from "../types/game";
 import { createNewGame } from "./newGame";
 import {
   createAutosave,
@@ -10,6 +11,7 @@ import {
   writeSave,
   type KeyValueStore,
 } from "./storage";
+import { configFor, playBot, startGame } from "./testBot";
 
 function memoryStore() {
   const values = new Map<string, string>();
@@ -47,6 +49,31 @@ describe("sauvegarde", () => {
       expect((await loadSave(store)).status).toBe("unreadable");
       expect(values.get("patron-be.save.unreadable")).toBe(text);
     }
+  });
+
+  it("reprend et poursuit une partie de la version 0.3", () => {
+    const config = configFor("cleaning");
+    const current = playBot(startGame("cleaning", { seed: 4 }), "2027-05-03", config);
+    const without = (item: object, keys: readonly string[]): object =>
+      Object.fromEntries(Object.entries(item).filter(([key]) => !keys.includes(key)));
+    const jobKeys = ["quantities", "dwellingAgeYears", "acceptance", "depositInvoiced", "fuelPriceAtSignature"];
+    const old = {
+      schemaVersion: 1,
+      settings: DEFAULT_SETTINGS,
+      game: {
+        ...without(current, ["operations"]),
+        employees: current.employees.map((item) => without(item, ["weatherDays"])),
+        quotes: current.quotes.map((item) => without(item, jobKeys)),
+        contracts: current.contracts.map((item) => without(item, jobKeys)),
+      },
+    };
+    const migrated = migrateSave(JSON.parse(JSON.stringify(old)) as typeof old) as unknown as SaveFile;
+    expect(migrated.schemaVersion).toBe(2);
+    if (migrated.game === null) throw new Error("Partie perdue");
+    expect(migrated.game.contracts).toEqual(current.contracts);
+    expect(migrated.game.employees).toEqual(current.employees);
+    const later = playBot(migrated.game, "2027-09-30", config);
+    expect(later.finances.bankBalance).toBeGreaterThan(0);
   });
 
   it("enchaîne les migrations", () => {

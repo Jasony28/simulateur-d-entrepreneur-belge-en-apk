@@ -1,127 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { belgianLaw as law } from "../data/laws";
 import { sectors } from "../data/sectors";
-import type { GameState, LegalForm, SectorConfig } from "../types/game";
-import { acquireAsset, missingAssets } from "./assets";
+import type { GameState } from "../types/game";
+import { missingAssets } from "./assets";
 import { addDays, monthEndOf } from "./calendar";
-import {
-  acceptanceProbability,
-  acceptCustomerOffer,
-  openForBusiness,
-  openOpportunities,
-  sendQuote,
-  serviceOf,
-  workload,
-} from "./contracts";
-import { inspectDimona, resolveEvent } from "./events";
+import { acceptanceProbability, acceptCustomerOffer, openOpportunities, serviceOf } from "./contracts";
+import { inspectCompany } from "./events";
 import { forecastCash, upcomingDeadlines } from "./forecast";
 import { sumCents } from "./money";
-import { createNewGame } from "./newGame";
 import { advanceDay, advanceDays } from "./simulation";
 import { dismissEmployee, fileDimona, hireEmployee, previewDismissal } from "./staffing";
-import { grossAmount, isReceivable, reserveBreakdown, type EngineConfig } from "./state";
+import { answerEvents, configFor, startGame } from "./testBot";
 import { voicemailFor } from "./voicemail";
 
-const cleaning = sectors.cleaning as SectorConfig;
-const config: EngineConfig = { law, sector: cleaning };
+const { cleaning } = sectors;
+const config = configFor("cleaning");
 const agent = { wageCategoryCode: "1A", workShare: 0.5, fileDimona: true };
-
-const start = (seed: number, legalForm: LegalForm = "sole_proprietor", equity = 1_500_000): GameState =>
-  openForBusiness(
-    createNewGame(
-      {
-        companyName: "Test",
-        legalForm,
-        region: "wallonia",
-        sectorId: "cleaning",
-        startDate: "2027-01-04",
-        startingEquity: equity,
-        seed,
-      },
-      law,
-    ),
-    config,
-  );
-
-const answerEvents = (state: GameState): GameState =>
-  state.events
-    .filter((event) => event.choices.length > 0 && event.chosenOptionId === null)
-    .reduce((current, event) => resolveEvent(current, event.id, event.choices[0]?.id ?? "", config), state);
-
-/** Joueur prudent : un devis à la fois selon la capacité, petite équipe, pas de croissance sans trésorerie. */
-function playBot(initial: GameState, until: string, onDay: (state: GameState) => void = () => undefined): GameState {
-  let state = initial;
-  while (state.currentDate < until) {
-    state = answerEvents(state);
-    const { weeklyCapacityHours, weeklyCommittedHours } = workload(state, config);
-    const opportunities = openOpportunities(state);
-    const draft = opportunities.find(({ status }) => status === "draft");
-    const isWaiting = opportunities.some(({ status }) => status === "sent");
-    if (draft && !isWaiting && weeklyCommittedHours < weeklyCapacityHours * 0.85) {
-      state = sendQuote(state, draft.id, draft.marketPrice, config);
-    }
-    if (
-      weeklyCommittedHours > weeklyCapacityHours * 0.8 &&
-      state.employees.length < 6 &&
-      state.finances.availableCash > 600_000
-    ) {
-      state = hireEmployee(state, agent, config);
-    }
-    if (state.finances.availableCash > 800_000) {
-      for (const id of ["scrubber", "van"]) {
-        if (!state.assets.some(({ templateId }) => templateId === id)) state = acquireAsset(state, id, "leased", config);
-      }
-    }
-    state = advanceDay(state, config);
-    onDay(state);
-  }
-  return state;
-}
-
-describe("équilibre du secteur nettoyage", () => {
-  it.each<LegalForm>(["sole_proprietor", "srl"])("garde des comptes justes après trois ans (%s)", (legalForm) => {
-    const equity = 1_500_000;
-    // Les écritures anciennes sont archivées : on les relève au fil des jours.
-    let drawn = 0;
-    const finesDue = new Map<string, number>();
-    const state = playBot(start(3, legalForm, equity), "2029-12-31", (day) => {
-      for (const { date, category, amount } of day.ledger) {
-        if (date === day.currentDate && category === "owner_draw") drawn += amount;
-      }
-      for (const { id, kind, amount } of day.liabilities) if (kind === "fine") finesDue.set(id, amount);
-    });
-    const { finances } = state;
-    const { accruals } = finances;
-    const receivables = sumCents(state.invoices.filter(isReceivable).map(grossAmount));
-    const bookValue = sumCents(state.assets.map((asset) => (asset.financing === "owned" ? asset.bookValue : 0)));
-    const unpaid = sumCents(state.liabilities.filter(({ status }) => status !== "paid").map(({ amount }) => amount));
-    const accrued = sumCents(Object.values(accruals)) - 2 * accruals.deductibleVat;
-    const profits = sumCents(state.monthlyMetrics.map(({ operatingResult }) => operatingResult));
-    const taxes = sumCents(finances.closedFiscalYears.map(({ incomeTax }) => incomeTax));
-    // Une amende n'est pas une charge déductible : elle réduit la valeur sans passer par le résultat.
-    const fines = sumCents([...finesDue.values()]);
-
-    expect(finances.bankBalance + receivables + bookValue - unpaid - accrued).toBe(
-      equity + profits - taxes + drawn - fines,
-    );
-    expect(sumCents(Object.values(reserveBreakdown(state)))).toBe(finances.taxReserve);
-  });
-
-  it("est viable pour un joueur prudent, pas pour un joueur passif", () => {
-    const seeds = Array.from({ length: 12 }, (_, index) => index + 1);
-    const healthy = seeds.filter((seed) => {
-      const state = playBot(start(seed), "2028-12-31");
-      const hasNoDefault = state.finances.daysInPaymentDefault === 0;
-      const receivables = sumCents(state.invoices.filter(isReceivable).map(({ netAmount }) => netAmount));
-      const years = state.finances.closedFiscalYears.map(({ profitBeforeTax }) => profitBeforeTax);
-      return hasNoDefault && state.finances.availableCash + receivables > 0 && years.every((profit) => profit > 0);
-    });
-    expect(healthy.length).toBeGreaterThanOrEqual(10);
-
-    const passive = advanceDays(start(1), 400, config);
-    expect(passive.pausedBy.map(({ severity }) => severity)).toContain("critical");
-  });
-});
+const start = (seed: number): GameState => startGame("cleaning", { seed });
 
 describe("devis", () => {
   it("propose au départ des demandes réalisables avec le matériel de base", () => {
@@ -139,8 +33,8 @@ describe("devis", () => {
     const state = start(5);
     const quote = state.quotes[0];
     if (quote === undefined) throw new Error("aucune demande");
-    const cheap = acceptanceProbability(state, quote, quote.marketPrice * 0.9, config);
-    expect(cheap).toBeGreaterThan(acceptanceProbability(state, quote, quote.marketPrice * 1.2, config));
+    const cheap = acceptanceProbability(state, quote, { ...quote, netPrice: quote.marketPrice * 0.9 }, config);
+    expect(cheap).toBeGreaterThan(acceptanceProbability(state, quote, { ...quote, netPrice: quote.marketPrice * 1.2 }, config));
 
     const signed = acceptCustomerOffer(state, quote.id, config);
     expect(signed.contracts[0]).toMatchObject({ netPrice: quote.customerCounterOffer, status: "planned" });
@@ -151,8 +45,8 @@ describe("devis", () => {
   it("facture le mois presté avec la TVA dans la réserve", () => {
     let state = start(5);
     for (const quote of state.quotes) state = acceptCustomerOffer(state, quote.id, config);
-    state = answerEvents(state);
-    while (state.currentDate < "2027-02-28") state = advanceDay(answerEvents(state), config);
+    state = answerEvents(state, config);
+    while (state.currentDate < "2027-02-28") state = advanceDay(answerEvents(state, config), config);
     const recurring = state.contracts.find(({ billing }) => billing === "monthly_recurring");
     const invoices = state.invoices.filter(({ contractId }) => contractId === recurring?.id);
     expect(invoices.map(({ issuedOn }) => issuedOn)).toEqual(["2027-01-31", "2027-02-28"]);
@@ -174,7 +68,7 @@ describe("devis", () => {
       })),
     };
     state = overloaded;
-    for (let day = 0; day < 100; day += 1) state = advanceDay(answerEvents(state), config);
+    for (let day = 0; day < 100; day += 1) state = advanceDay(answerEvents(state, config), config);
     expect(state.events.some(({ kind }) => kind === "contract_lost")).toBe(true);
     expect(state.company.reputation).toBeLessThan(overloaded.company.reputation);
   });
@@ -186,13 +80,13 @@ describe("équipe et Dimona", () => {
 
   it("sanctionne l'oubli de Dimona, puis régularise", () => {
     const hired = advanceDays(hireEmployee(start(1), { ...agent, fileDimona: false }, config), 2, config).state;
-    const fined = inspectDimona(hired, inspection, 0, config);
+    const fined = inspectCompany(hired, inspection, 0, config);
     expect(fined.events.at(-1)).toMatchObject({ kind: "dimona_missing", amount: 667_409, severity: "critical" });
     expect(fined.liabilities.filter(({ kind }) => kind === "fine").map(({ amount }) => amount)).toEqual([300_000]);
-    expect(inspectDimona(fined, inspection, 0, config).events.at(-1)?.kind).toBe("social_inspection");
+    expect(inspectCompany(fined, inspection, 0, config).events.at(-1)?.kind).toBe("social_inspection");
 
     const declared = fileDimona(hired, hired.employees[0]?.id ?? "");
-    expect(inspectDimona(declared, inspection, 1, config).events.at(-1)?.kind).toBe("social_inspection");
+    expect(inspectCompany(declared, inspection, 1, config).events.at(-1)?.kind).toBe("social_inspection");
   });
 
   it("refuse un temps partiel sous le minimum et réserve le premier engagement au bon rang", () => {

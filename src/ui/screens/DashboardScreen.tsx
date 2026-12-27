@@ -7,6 +7,7 @@ import { useGameStore } from "../../store/gameStore";
 import type { RandomEvent } from "../../types/game";
 import { Button } from "../components/controls";
 import { Empty, Row, Section } from "../components/layout";
+import { SectorPanel } from "../components/SectorPanel";
 import { formatDate, formatMoney, formatNumber } from "../format";
 import { useGame } from "../useGame";
 
@@ -16,7 +17,7 @@ const MAX_ALERTS = 6;
 export function DashboardScreen() {
   const { game, config } = useGame();
   const summary = useGameStore((state) => state.summary);
-  const { weeklyCapacityHours, weeklyCommittedHours } = workload(game, config);
+  const { weeklyCapacityHours, weeklyCommittedHours, peakWeeklyHours } = workload(game, config);
   const isOverloaded = weeklyCommittedHours > weeklyCapacityHours;
   const nextDeadline = upcomingDeadlines(game, config)[0];
   const forecast = forecastCash(game, config);
@@ -47,6 +48,15 @@ export function DashboardScreen() {
           valueDetail={`sur ${formatNumber(weeklyCapacityHours)} h`}
           tone={isOverloaded ? "danger" : "normal"}
         />
+        {peakWeeklyHours > weeklyCommittedHours + 2 && (
+          <Row
+            label="En haute saison"
+            detail="Vos contrats réguliers, au mois le plus chargé"
+            value={`${formatNumber(peakWeeklyHours)} h`}
+            valueDetail="par semaine"
+            tone={peakWeeklyHours > weeklyCapacityHours ? "warn" : "normal"}
+          />
+        )}
         <Row label="Réputation" value={`${game.company.reputation} / 100`} />
         <Row
           label="Solde le plus bas d'ici 45 jours"
@@ -72,6 +82,8 @@ export function DashboardScreen() {
           />
         )}
       </Section>
+
+      <SectorPanel />
     </>
   );
 }

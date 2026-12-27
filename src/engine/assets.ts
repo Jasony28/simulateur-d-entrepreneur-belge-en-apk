@@ -1,6 +1,7 @@
 /** Matériel : achat, leasing, amortissement et entretien. */
 import type { Asset, AssetTemplate, Cents, GameState, ServiceTemplate } from "../types/game";
 import { addMonths, isMonthEnd } from "./calendar";
+import { exceedsFinancialCapacity } from "./mechanics";
 import { toCents } from "./money";
 import { buyOnCredit, canPay, recordExpense, refreshCashPosition, type EngineConfig } from "./state";
 import { vatOn } from "./belgianTax";
@@ -40,7 +41,7 @@ export function acquireAsset(
   config: EngineConfig,
 ): GameState {
   const template = config.sector.assets.find(({ id }) => id === templateId);
-  if (template === undefined) return state;
+  if (template === undefined || exceedsFinancialCapacity(state, template, config)) return state;
   const base = {
     id: `asset-${state.nextId}`,
     templateId,

@@ -62,6 +62,7 @@ function StatusTag({ employee }: { readonly employee: Employee }) {
   const { game } = useGame();
   if (employee.dimonaFiledOn === null) return <Tag tone="danger">Non déclaré</Tag>;
   if (employee.startsOn > game.currentDate) return <Tag tone="neutral">Arrive le {formatDate(employee.startsOn)}</Tag>;
+  if (employee.weatherDays.includes(game.currentDate)) return <Tag tone="warn">Chômage intempéries</Tag>;
   if (!isAtWork(employee, game.currentDate) && employee.absence !== null) {
     return <Tag tone="warn">Malade jusqu'au {formatDate(employee.absence.until)}</Tag>;
   }

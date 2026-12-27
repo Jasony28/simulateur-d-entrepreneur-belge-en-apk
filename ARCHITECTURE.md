@@ -1,6 +1,6 @@
 # Architecture
 
-`✔` existe (étapes 1 à 3). `[n]` sera créé à l'étape n.
+`✔` existe (étapes 1 à 4). `[n]` sera créé à l'étape n.
 
 ```
 simulateur-d-entrepreneur-belge-en-apk/
@@ -21,10 +21,10 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   │   └── index.ts            ✔   contrôle du JSON à la compilation
     │   ├── sectors/
     │   │   ├── cleaning.json       ✔   CP 121
-    │   │   ├── landscaping.json    [4]
-    │   │   ├── transport.json      [4]
-    │   │   ├── construction.json   [4]
-    │   │   ├── tech.json           [4]
+    │   │   ├── landscaping.json    ✔   CP 145.04
+    │   │   ├── transport.json      ✔   CP 140.03
+    │   │   ├── construction.json   ✔   CP 124
+    │   │   ├── tech.json           ✔   CP 200
     │   │   └── index.ts            ✔   contrôle du JSON, secteurs jouables
     │   └── audioManifest.ts        ✔   sons, transcriptions, déclencheurs
     ├── engine/                     fonctions pures, sans React (sauf audio.ts et storage.ts)
@@ -46,7 +46,11 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── eventTemplates.ts       ✔   effets des événements du JSON
     │   ├── forecast.ts             ✔   échéances et risque de découvert
     │   ├── voicemail.ts            ✔   message vocal d'un événement
-    │   ├── mechanics.ts            [4] règles propres aux secteurs
+    │   ├── mechanics.ts            ✔   démarches, coûts directs, carburant, conduite, MRR, R&D
+    │   ├── weather.ts              ✔   intempéries et chômage temporaire
+    │   ├── subcontracting.ts       ✔   sous-traitance d'une mission
+    │   ├── subcontractorPayment.ts ✔   paiement et retenue 30bis
+    │   ├── testBot.ts              ✔   joueur automatique des tests, hors de l'APK
     │   ├── quotes.ts               [5] négociation
     │   ├── banking.ts              [5] crédits et refus
     │   └── insolvency.ts           [5] PRJ et faillite
@@ -79,6 +83,9 @@ simulateur-d-entrepreneur-belge-en-apk/
 - `archiveOldRecords` retire chaque mois les vieilles écritures closes : la sauvegarde reste petite.
 - L'équilibrage du marché (prix, retards, demandes) est dans `market` du secteur : hypothèses de jeu.
 - Une mécanique sectorielle est choisie par son `kind`, jamais par le nom du secteur.
+- `permits` décrit les licences et assurances d'un secteur ; `requiredPermitIds` les exige pour un service.
+- `operations` dans l'état garde les choix du joueur, les démarches, la météo et le prix du carburant.
+- Changer la forme de l'état impose une nouvelle version de sauvegarde et sa migration dans `storage.ts`.
 
 ## Commandes
 

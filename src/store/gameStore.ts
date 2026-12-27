@@ -4,16 +4,18 @@ import type { SfxId, VoiceId } from "../data/audioManifest";
 import { acquireAsset } from "../engine/assets";
 import { createAudioEngine, type AudioEngine } from "../engine/audio";
 import { nextBusinessDay } from "../engine/calendar";
-import { acceptCustomerOffer, declineOpportunity, openForBusiness, sendQuote } from "../engine/contracts";
+import { acceptCustomerOffer, declineOpportunity, openForBusiness, sendQuote, type QuoteTerms } from "../engine/contracts";
 import { resolveEvent } from "../engine/events";
+import { acquirePermit, setPolicy } from "../engine/mechanics";
 import { createNewGame, type NewGameOptions } from "../engine/newGame";
 import { advanceDays } from "../engine/simulation";
 import { dismissEmployee, fileDimona, hireEmployee, type DismissalMode, type HireOptions } from "../engine/staffing";
 import { setOwnerDraw, type EngineConfig } from "../engine/state";
 import { createAutosave, createSaveFile, DEFAULT_SETTINGS, loadSave } from "../engine/storage";
+import { hireSubcontractor } from "../engine/subcontracting";
 import { voicemailFor } from "../engine/voicemail";
 import { vibrate, type HapticCue } from "../platform/haptics";
-import type { AppSettings, Asset, AudioSettings, Cents, GameState } from "../types/game";
+import type { AppSettings, Asset, AudioSettings, Cents, GameState, Policies, VatTreatment } from "../types/game";
 import { engineConfigFor } from "./engineConfig";
 import { feedbackFor, newCriticalEvents, summarise, type PeriodSummary } from "./feedback";
 
@@ -36,14 +38,17 @@ export interface GameStore {
   readonly saveNow: () => Promise<void>;
 
   readonly advance: (days: number) => void;
-  readonly sendQuote: (quoteId: string, netPrice: Cents) => void;
-  readonly acceptCustomerOffer: (quoteId: string) => void;
+  readonly sendQuote: (quoteId: string, terms: QuoteTerms) => void;
+  readonly acceptCustomerOffer: (quoteId: string, vatTreatment: VatTreatment) => void;
   readonly declineOpportunity: (quoteId: string) => void;
   readonly hire: (options: HireOptions) => void;
   readonly fileDimona: (employeeId: string) => void;
   readonly dismiss: (employeeId: string, mode: DismissalMode) => void;
   readonly acquireAsset: (templateId: string, financing: Asset["financing"]) => void;
   readonly setOwnerDraw: (amount: Cents) => void;
+  readonly setPolicy: (policy: keyof Policies, value: boolean) => void;
+  readonly acquirePermit: (permitId: string) => void;
+  readonly hireSubcontractor: (contractId: string) => void;
 
   readonly openEvent: (eventId: string) => void;
   readonly closeEvent: () => void;
@@ -164,8 +169,9 @@ export const useGameStore = create<GameStore>()((set, get) => {
       const after = get().game;
       if (before !== null && after !== null && before !== after) set({ summary: summarise(before, after) });
     },
-    sendQuote: (quoteId, netPrice) => apply((game, config) => sendQuote(game, quoteId, netPrice, config), true),
-    acceptCustomerOffer: (quoteId) => apply((game, config) => acceptCustomerOffer(game, quoteId, config)),
+    sendQuote: (quoteId, terms) => apply((game, config) => sendQuote(game, quoteId, terms, config), true),
+    acceptCustomerOffer: (quoteId, vatTreatment) =>
+      apply((game, config) => acceptCustomerOffer(game, quoteId, config, vatTreatment)),
     declineOpportunity: (quoteId) => apply((game) => declineOpportunity(game, quoteId), true),
     hire: (options) => apply((game, config) => hireEmployee(game, options, config), true),
     fileDimona: (employeeId) => apply((game) => fileDimona(game, employeeId), true),
@@ -173,6 +179,9 @@ export const useGameStore = create<GameStore>()((set, get) => {
     acquireAsset: (templateId, financing) =>
       apply((game, config) => acquireAsset(game, templateId, financing, config), true),
     setOwnerDraw: (amount) => apply((game) => setOwnerDraw(game, amount), true),
+    setPolicy: (policy, value) => apply((game) => setPolicy(game, policy, value), true),
+    acquirePermit: (permitId) => apply((game, config) => acquirePermit(game, permitId, config), true),
+    hireSubcontractor: (contractId) => apply((game, config) => hireSubcontractor(game, contractId, config), true),
 
     openEvent: (eventId) => {
       set({ openEventIds: [eventId] });

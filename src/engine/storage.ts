@@ -8,13 +8,13 @@ import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import type { AppSettings, GameState, SaveFile } from "../types/game";
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 type RawSave = Readonly<Record<string, unknown>>;
 export type Migration = (save: RawSave) => RawSave;
 
 /** Clé = version de départ ; la fonction rend une sauvegarde à la version suivante. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations };
 
 const SAVE_KEY = "patron-be.save";
 const UNREADABLE_SAVE_KEY = "patron-be.save.unreadable";
@@ -50,6 +50,32 @@ export const createSaveFile = (settings: AppSettings, game: GameState | null): S
 
 const isRecord = (value: unknown): value is RawSave =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Étape 3 vers 4 : règles sectorielles, quantités des contrats et jours d'intempéries. */
+function addSectorOperations(save: RawSave): RawSave {
+  const { game } = save;
+  if (!isRecord(game)) return save;
+  const extend = (list: unknown, defaults: (item: RawSave) => RawSave): unknown =>
+    Array.isArray(list) ? list.filter(isRecord).map((item) => ({ ...item, ...defaults(item) })) : [];
+  const job = { quantities: { kilometres: 0, wasteTonnes: 0 }, dwellingAgeYears: null };
+  return {
+    ...save,
+    game: {
+      ...game,
+      operations: {
+        policies: { weatherUnemployment: false, presenceRegistration: false, exceedDrivingTime: false, fuelClause: false },
+        permits: [],
+        subcontracts: [],
+        weatherUntil: null,
+        fuelPrice: null,
+      },
+      employees: extend(game["employees"], () => ({ weatherDays: [] })),
+      // Un devis déjà envoyé reçoit une chance moyenne : l'ancienne version ne la gardait pas.
+      quotes: extend(game["quotes"], ({ status }) => ({ ...job, acceptance: status === "sent" ? 0.5 : null })),
+      contracts: extend(game["contracts"], () => ({ ...job, depositInvoiced: 0, fuelPriceAtSignature: null })),
+    },
+  };
+}
 
 /** Applique les migrations une version à la fois. Lève une erreur si la sauvegarde est inutilisable. */
 export function migrateSave(

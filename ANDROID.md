@@ -4,9 +4,11 @@
 
 Chaque push sur `main` lance « Construire l'APK » (`.github/workflows/build-apk.yml`).
 
-1. Dans le navigateur du téléphone, connecté à GitHub : onglet **Actions**, dernière exécution verte.
-2. En bas de la page, section **Artifacts** : toucher `app-debug.apk`.
-3. Ouvrir le fichier téléchargé et autoriser l'installation depuis cette source.
+1. Sur le téléphone, ouvrir ce lien, toujours le même :
+   https://github.com/Jasony28/simulateur-d-entrepreneur-belge-en-apk/releases/download/apk/app-debug.apk
+2. Ouvrir le fichier téléchargé et autoriser l'installation depuis cette source.
+
+Le lien donne la dernière construction réussie de `main`. Installer par-dessus garde la partie.
 
 La clé de test est gardée dans le cache GitHub, effacé après 7 jours sans construction. Une nouvelle
 clé oblige à désinstaller l'ancienne version, ce qui efface la partie.

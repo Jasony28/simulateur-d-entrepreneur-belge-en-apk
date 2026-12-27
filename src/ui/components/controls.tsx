@@ -27,10 +27,39 @@ export function Button({ children, onClick, variant = "primary", disabled = fals
   );
 }
 
+interface ToggleProps {
+  readonly label: string;
+  readonly detail?: ReactNode;
+  readonly isOn: boolean;
+  readonly onChange: (isOn: boolean) => void;
+}
+
+export function Toggle({ label, detail, isOn, onChange }: ToggleProps) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isOn}
+      aria-label={label}
+      onClick={() => onChange(!isOn)}
+      className="flex min-h-12 w-full items-center justify-between gap-4 border-t border-line py-2.5 text-left first:border-t-0"
+    >
+      <span className="min-w-0">
+        <span className="block text-[15px] leading-snug font-semibold">{label}</span>
+        {detail !== undefined && <span className="block text-sm leading-snug text-muted">{detail}</span>}
+      </span>
+      <span aria-hidden className={`flex h-7 w-12 shrink-0 rounded-full p-0.5 ${isOn ? "justify-end bg-accent" : "bg-[#9fb0aa]"}`}>
+        <span className="size-6 rounded-full bg-white" />
+      </span>
+    </button>
+  );
+}
+
 interface SegmentedProps<T extends string> {
   readonly label: string;
   readonly options: readonly { readonly value: T; readonly label: string }[];
-  readonly value: T;
+  /** null tant que rien n'est choisi. */
+  readonly value: T | null;
   readonly onChange: (value: T) => void;
 }
 

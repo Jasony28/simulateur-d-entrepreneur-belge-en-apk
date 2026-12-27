@@ -2,21 +2,33 @@ import { useState } from "react";
 import { acquisitionCost, missingAssets } from "../../engine/assets";
 import {
   acceptanceProbability,
+  depositOptions,
   customerName,
   ongoingContracts,
   openOpportunities,
   serviceOf,
+  vatOptions,
+  type QuoteTerms,
 } from "../../engine/contracts";
+import { directCosts, exceedsFinancialCapacity, missingPermits } from "../../engine/mechanics";
 import { toCents } from "../../engine/money";
 import { grossAmount, isReceivable } from "../../engine/state";
+import { subcontractOf, subcontractPrice } from "../../engine/subcontracting";
 import { useGameStore } from "../../store/gameStore";
-import type { BillingModel, Quote } from "../../types/game";
-import { AmountInput, Button } from "../components/controls";
+import type { BillingModel, ClientContract, Quote, VatTreatment } from "../../types/game";
+import { AmountInput, Button, Segmented } from "../components/controls";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
-import { formatDate, formatMoney, formatNumber, formatPercent, vatLabels } from "../format";
+import { Permits } from "../components/SectorPanel";
+import { countryLabel, formatDate, formatMoney, formatNumber, formatPercent, vatLabels } from "../format";
 import { useGame } from "../useGame";
 
 const MAX_PAID_INVOICES = 10;
+
+const vatChoiceLabels: Partial<Readonly<Record<VatTreatment, string>>> = {
+  renovation_6: "6 %",
+  standard_21: "21 %",
+  reverse_charge: "Cocontractant",
+};
 
 const priceUnit = (billing: BillingModel | undefined): string => (billing === "monthly_recurring" ? "/mois" : "");
 
@@ -27,6 +39,7 @@ export function ContractsScreen() {
       <Contracts />
       <Invoices />
       <Equipment />
+      <Permits />
     </>
   );
 }
@@ -82,10 +95,17 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
   const { game, config } = useGame();
   const { sendQuote, acceptCustomerOffer, declineOpportunity } = useGameStore.getState();
   const [price, setPrice] = useState(Math.round(quote.marketPrice / 100));
+  const vatChoices = vatOptions(quote, config);
+  const depositChoices = depositOptions(quote, config);
+  const [vatTreatment, setVatTreatment] = useState<VatTreatment | null>(vatChoices.length === 1 ? quote.vatTreatment : null);
+  const [depositRate, setDepositRate] = useState(depositChoices[0] ?? 0);
   const service = serviceOf(quote.serviceTemplateId, config);
   if (service === undefined) return null;
   const unit = priceUnit(service.billing);
-  const missing = missingAssets(game, service, config);
+  const missing = [...missingAssets(game, service, config), ...missingPermits(game, service, config)];
+  const customer = game.customers.find(({ id }) => id === quote.customerId);
+  const costs = directCosts(game, service, quote.marketPrice, quote.quantities, 1, config);
+  const terms: QuoteTerms = { netPrice: toCents(price), vatTreatment: vatTreatment ?? quote.vatTreatment, depositRate };
   const budget = quote.customerCounterOffer;
   const answer = (action: () => void) => (): void => {
     action();
@@ -100,15 +120,19 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
       footer={
         missing.length > 0 ? (
           <p className="text-[15px] text-danger">
-            Matériel manquant : {missing.map(({ label }) => label.toLowerCase()).join(", ")}. Voir « Matériel » plus bas.
+            Il vous manque : {missing.map(({ label }) => label).join(", ")}. Voir plus bas dans cet écran.
           </p>
         ) : (
           <div className="grid gap-2">
-            <Button disabled={price <= 0} onClick={answer(() => sendQuote(quote.id, toCents(price)))}>
-              Envoyer mon devis à {formatMoney(toCents(price))}
+            <Button disabled={price <= 0 || vatTreatment === null} onClick={answer(() => sendQuote(quote.id, terms))}>
+              {vatTreatment === null ? "Choisissez d'abord la TVA" : `Envoyer mon devis à ${formatMoney(toCents(price))}`}
             </Button>
             {budget !== null && (
-              <Button variant="secondary" onClick={answer(() => acceptCustomerOffer(quote.id))}>
+              <Button
+                variant="secondary"
+                disabled={vatTreatment === null}
+                onClick={answer(() => acceptCustomerOffer(quote.id, terms.vatTreatment))}
+              >
                 Signer au budget du client, {formatMoney(budget)}
               </Button>
             )}
@@ -120,15 +144,61 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
       <Row label="Budget annoncé par le client" value={budget === null ? "Non précisé" : `${formatMoney(budget)}${unit}`} />
       <Row
         label="Coût estimé"
-        detail="Fait par un salarié, produits compris"
+        detail={
+          costs.length === 0
+            ? "Fait par un salarié"
+            : `Fait par un salarié, avec ${costs.map(({ label, net }) => `${label.toLowerCase()} ${formatMoney(net)}`).join(", ")}`
+        }
         value={`${formatMoney(quote.estimatedCost)}${unit}`}
       />
-      <Row label="Paiement" detail={vatLabels[quote.vatTreatment]} value={`${quote.paymentTermDays} jours`} />
+      {quote.quantities.kilometres > 0 && <Row label="Distance" value={`${formatNumber(quote.quantities.kilometres)} km${unit}`} />}
+      {service.monthlyActivity !== null && (
+        <Row label="Prix et heures" detail="Moyenne sur l'année : plus en été, moins en hiver" value="Saisonniers" />
+      )}
+      {service.siteValue !== null && (
+        <Row label="Chantier total" detail="Présences à enregistrer" value={formatMoney(toCents(service.siteValue))} />
+      )}
+      {customer !== undefined && customer.countryCode !== config.law.meta.country && (
+        <Row label="Pays du client" value={countryLabel(customer.countryCode)} />
+      )}
+      <Row
+        label="Paiement"
+        {...(vatChoices.length === 1 && { detail: vatLabels[quote.vatTreatment] })}
+        value={`${quote.paymentTermDays} jours`}
+      />
+      {vatChoices.length > 1 && customer !== undefined && (
+        <div className="mt-3">
+          <Segmented
+            label="Régime de TVA"
+            options={vatChoices.map((value) => ({ value, label: vatChoiceLabels[value] ?? vatLabels[value] }))}
+            value={vatTreatment}
+            onChange={setVatTreatment}
+          />
+          <p className="mt-1.5 text-sm text-muted">
+            {quote.dwellingAgeYears !== null
+              ? `Client particulier, logement de ${quote.dwellingAgeYears} ans.`
+              : `${customer.kind === "business" ? "Client professionnel" : "Copropriété ou association"}${
+                  customer.isVatRegistered ? ", assujetti à la TVA." : ", non assujetti à la TVA."
+                }`}{" "}
+            Un taux trop bas reste à votre charge, avec une amende.
+          </p>
+        </div>
+      )}
+      {depositChoices.length > 1 && (
+        <div className="mt-4">
+          <Segmented
+            label="Acompte à la signature"
+            options={depositChoices.map((rate) => ({ value: String(rate), label: rate === 0 ? "Aucun" : formatPercent(rate) }))}
+            value={String(depositRate)}
+            onChange={(value) => setDepositRate(Number(value))}
+          />
+        </div>
+      )}
       <div className="mt-4">
         <AmountInput label="Votre prix HTVA" value={price} step={service.billing === "monthly_recurring" ? 25 : 50} onChange={setPrice} />
         <div className="mt-2">
           <Row label="Marge si un salarié fait le travail" value={formatMoney(toCents(price) - quote.estimatedCost)} tone={toCents(price) < quote.estimatedCost ? "danger" : "accent"} />
-          <Row label="Chance d'accord" value={formatPercent(acceptanceProbability(game, quote, toCents(price), config))} />
+          <Row label="Chance d'accord" value={formatPercent(acceptanceProbability(game, quote, terms, config))} />
         </div>
       </div>
       <button
@@ -144,12 +214,16 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
 
 function Contracts() {
   const { game, config } = useGame();
+  const [subcontractingId, setSubcontractingId] = useState<string | null>(null);
   const contracts = ongoingContracts(game);
+  const selected = contracts.find(({ id }) => id === subcontractingId);
   return (
     <Section title="Contrats en cours" aside={contracts.length > 0 ? `${contracts.length}` : undefined}>
       {contracts.length === 0 && <Empty>Aucun contrat pour l'instant.</Empty>}
       {contracts.map((contract) => {
         const isRecurring = contract.billing === "monthly_recurring";
+        const subcontract = subcontractOf(game, contract.id);
+        const canSubcontract = subcontractPrice(game, contract, config) !== null;
         return (
           <Row
             key={contract.id}
@@ -161,6 +235,21 @@ function Contracts() {
                 {contract.status === "planned"
                   ? `Commence le ${formatDate(contract.startsOn)}`
                   : `${formatNumber(contract.completedHours)} h sur ${formatNumber(contract.requiredHours)} h${isRecurring ? " ce mois-ci" : ""}`}
+                {subcontract !== undefined && (
+                  <>
+                    <br />
+                    Confié à {subcontract.name}
+                  </>
+                )}
+                {canSubcontract && (
+                  <button
+                    type="button"
+                    onClick={() => setSubcontractingId(contract.id)}
+                    className="block min-h-11 font-semibold text-accent underline"
+                  >
+                    Sous-traiter
+                  </button>
+                )}
               </>
             }
             value={`${formatMoney(contract.netPrice)}${priceUnit(contract.billing)}`}
@@ -177,7 +266,40 @@ function Contracts() {
           />
         );
       })}
+      {selected !== undefined && <SubcontractSheet contract={selected} onClose={() => setSubcontractingId(null)} />}
     </Section>
+  );
+}
+
+function SubcontractSheet({ contract, onClose }: { readonly contract: ClientContract; readonly onClose: () => void }) {
+  const { game, config } = useGame();
+  const hireSubcontractor = useGameStore((state) => state.hireSubcontractor);
+  const price = subcontractPrice(game, contract, config);
+  if (price === null) return null;
+  return (
+    <Sheet
+      title="Sous-traiter la fin du chantier"
+      subtitle={customerName(game, contract.customerId)}
+      onClose={onClose}
+      footer={
+        <Button
+          className="w-full"
+          onClick={() => {
+            hireSubcontractor(contract.id);
+            onClose();
+          }}
+        >
+          Confier pour {formatMoney(price)}
+        </Button>
+      }
+    >
+      <Row label="Votre prix au client" value={formatMoney(contract.netPrice)} />
+      <Row label="Prix du sous-traitant" detail="HTVA, sans les matériaux" value={formatMoney(price)} />
+      <p className="mt-2 text-sm leading-relaxed text-muted">
+        Votre équipe se libère pour d'autres missions. À la facture, il faudra vérifier les dettes sociales et fiscales du
+        sous-traitant : l'article 30bis peut vous obliger à en retenir une part.
+      </p>
+    </Sheet>
   );
 }
 
@@ -231,12 +353,15 @@ function Equipment() {
   return (
     <Section title="Matériel" aside="Prix HTVA">
       {config.sector.assets.map((template) => {
-        const owned = game.assets.find(({ templateId }) => templateId === template.id);
+        const units = game.assets.filter(({ templateId }) => templateId === template.id);
+        const owned = template.allowsSeveral ? undefined : units[0];
         return (
           <Row
             key={template.id}
             label={template.label}
-            detail={`Entretien ${formatMoney(toCents(template.monthlyRunningCost))}/mois`}
+            detail={`Entretien ${formatMoney(toCents(template.monthlyRunningCost))}/mois${
+              template.allowsSeveral ? `. En service : ${units.length}` : ""
+            }`}
             value={
               owned !== undefined ? (
                 <span className="text-muted">
@@ -259,7 +384,11 @@ function Equipment() {
         <Sheet
           title={selected.label}
           onClose={() => setSelectedId(null)}
-          footer={
+          footer={exceedsFinancialCapacity(game, selected, config) ? (
+            <p className="text-[15px] text-danger">
+              Capacité financière insuffisante pour un camion de plus. Voir « Véhicules et route » sur le tableau de bord.
+            </p>
+          ) : (
             <div className="grid gap-2">
               <Button disabled={!acquisitionCost(game, selected, config).isAffordable} onClick={choose("owned")}>
                 Acheter, {formatMoney(acquisitionCost(game, selected, config).total)} TVAC
@@ -270,7 +399,7 @@ function Equipment() {
                 </Button>
               )}
             </div>
-          }
+          )}
         >
           <Row label="Prix d'achat HTVA" value={formatMoney(toCents(selected.purchasePrice))} />
           <Row label="Amortissement" value={`${selected.depreciationYears} ans`} />

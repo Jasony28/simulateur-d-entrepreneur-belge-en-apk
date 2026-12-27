@@ -60,6 +60,7 @@ function buildEmployee(state: GameState, options: HireOptions, config: EngineCon
     skill: 50,
     morale: 50,
     absence: null,
+    weatherDays: [],
     holidayDaysLeft: Math.round(config.law.holidays.annualDaysFullTime.value * options.workShare),
     lastIndexedOn: null,
   };
@@ -150,8 +151,8 @@ export function dismissEmployee(
   return refreshCashPosition(recordExpense(accrued, employerCost));
 }
 
-const isAbsentOn = ({ absence }: Employee, date: IsoDate): boolean =>
-  absence !== null && absence.from <= date && absence.until >= date;
+const isAbsentOn = ({ absence, weatherDays }: Employee, date: IsoDate): boolean =>
+  weatherDays.includes(date) || (absence !== null && absence.from <= date && absence.until >= date);
 
 /** En service et présent ce jour-là. */
 export const isAtWork = (employee: Employee, date: IsoDate): boolean =>

@@ -4,8 +4,6 @@
  * Une journée est une suite d'étapes `(state, config) => state` exécutées dans l'ordre de
  * DAY_PIPELINE. L'ordre compte : on encaisse les clients avant de payer les dettes, et la
  * réserve fiscale est recalculée après tous les mouvements.
- *
- * Étapes marquées [SQUELETTE] : elles rendent l'état inchangé et décrivent ce qui sera codé.
  */
 import type { Cents, GameState, Invoice, IsoDate, LawConfig, Liability, Loan, MonthlyMetrics, RandomEvent } from "../types/game";
 import { updateAssets } from "./assets";
@@ -32,7 +30,8 @@ import {
   yearOf,
 } from "./calendar";
 import { decideQuotes, generateOpportunities, issueInvoices, performContractWork } from "./contracts";
-import { rollRandomEvents } from "./events";
+import { checkDrivingTime, rollRandomEvents } from "./events";
+import { applyChurn, renewPermits, researchExemption, updateFuelPrice } from "./mechanics";
 import { sumCents, toCents } from "./money";
 import {
   addAccruals,
@@ -53,6 +52,9 @@ import {
   type EngineConfig,
 } from "./state";
 
+import { performSubcontractWork, receiveSubcontractorInvoices } from "./subcontracting";
+import { rollWeather } from "./weather";
+
 export type { EngineConfig } from "./state";
 
 export type DayStep = (state: GameState, config: EngineConfig) => GameState;
@@ -67,12 +69,18 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   generateOpportunities,
   decideQuotes,
   rollRandomEvents,
+  checkDrivingTime,
+  performSubcontractWork,
   performContractWork,
+  receiveSubcontractorInvoices,
   issueInvoices,
+  applyChurn,
+  updateFuelPrice,
   collectCustomerPayments,
   markOverdueInvoices,
   runPayroll,
   chargeFixedCosts,
+  renewPermits,
   updateAssets,
   payLoanInstalments,
   fileTaxReturns,
@@ -122,11 +130,6 @@ export function isBlocked(state: GameState): boolean {
 
 export function moveToNextDay(state: GameState): GameState {
   return { ...state, currentDate: addDays(state.currentDate, 1), dayNumber: state.dayNumber + 1 };
-}
-
-/** [SQUELETTE, étape 4] Tire la météo selon le mois ; sert aux secteurs extérieurs. */
-export function rollWeather(state: GameState, _config: EngineConfig): GameState {
-  return state;
 }
 
 /** Encaisse, TVA comprise, les factures que les clients règlent aujourd'hui. */
@@ -184,13 +187,16 @@ export function runPayroll(state: GameState, { law, sector }: EngineConfig): Gam
   if (!isMonthEnd(state.currentDate)) return state;
 
   const run = computePayrollRun(state.employees, state.currentDate, sector.jointCommittee, law);
-  let next = addLiability(state, "wages", "Salaires nets", run.netWages, state.currentDate);
+  // Le précompte est retenu au travailleur, mais une part reste à l'entreprise si elle fait de la recherche.
+  const exemption = researchExemption(state, run, { law, sector });
+  const cleared = { ...state, employees: state.employees.map((employee) => ({ ...employee, weatherDays: [] })) };
+  let next = addLiability(cleared, "wages", "Salaires nets", run.netWages, state.currentDate);
   next = addAccruals(next, {
-    withholdingTax: run.withholdingTax,
+    withholdingTax: run.withholdingTax - exemption,
     socialSecurity: run.socialSecurity,
     holidayContribution: run.annualHolidayContribution,
   });
-  next = recordExpense(next, run.employerCost);
+  next = recordExpense(next, run.employerCost - exemption);
   return indexWages(payOwner(next, law), { law, sector });
 }
 
@@ -628,11 +634,18 @@ export function archiveOldRecords(state: GameState): GameState {
   const quotes = state.quotes.filter(
     ({ status, createdOn }) => status === "draft" || status === "sent" || createdOn >= cutoff,
   );
+  const contractIds = new Set(contracts.map(({ id }) => id));
   const activeCustomerIds = new Set([...invoices, ...contracts, ...quotes].map(({ customerId }) => customerId));
   return {
     ...state,
     invoices,
     contracts,
+    operations: {
+      ...state.operations,
+      subcontracts: state.operations.subcontracts.filter(
+        ({ status, contractId }) => status !== "settled" || contractIds.has(contractId),
+      ),
+    },
     quotes,
     customers: state.customers.filter(({ id }) => activeCustomerIds.has(id)),
     ledger: state.ledger.filter(({ date }) => date >= cutoff),

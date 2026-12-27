@@ -159,16 +159,14 @@ function attendancePay(
 
     const { absence } = employee;
     const isAbsent = absence !== null && absence.from <= date && absence.until >= date;
+    const isWeatherStop =
+      employee.weatherDays.includes(date) || (isAbsent && absence.kind === "weather_unemployment");
     if (isAbsent && absence.kind === "sickness") {
       const day = daysBetween(absence.from, date) + 1;
       paidDays += sickPayRate(employee.workerStatus, day, monthsBetween(employee.startsOn, absence.from), law);
     } else if (isAbsent && absence.kind === "holiday" && employee.workerStatus === "blue_collar") {
       // Jours payés par la caisse de vacances, pas par l'employeur.
-    } else if (
-      isAbsent &&
-      absence.kind === "weather_unemployment" &&
-      canUseWeatherUnemployment(employee, jointCommittee)
-    ) {
+    } else if (isWeatherStop && canUseWeatherUnemployment(employee, jointCommittee)) {
       weatherDays += 1;
     } else {
       paidDays += 1;

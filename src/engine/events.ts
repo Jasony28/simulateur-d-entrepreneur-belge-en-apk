@@ -1,8 +1,10 @@
 /** Aléas du secteur, contrôle ONSS et décisions du joueur. */
-import type { EventRequirement, GameState, RandomEventTemplate } from "../types/game";
+import type { Cents, Euros, EventRequirement, GameState, RandomEventTemplate } from "../types/game";
 import { dimonaExposure, dimonaSanction } from "./belgianPayroll";
 import { addDays, daysBetween, isBusinessDay, yearMonthOf } from "./calendar";
 import { applyEffects, raiseTemplateEvent } from "./eventTemplates";
+import { drivingTime, hasPermit, mechanicOf } from "./mechanics";
+import { toCents } from "./money";
 import { createDice } from "./random";
 import { isAtWork } from "./staffing";
 import { addLiability, refreshCashPosition, type EngineConfig } from "./state";
@@ -61,20 +63,53 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
     const probability =
       template.dailyProbability ?? law.compliance.onssInspectionMonthlyProbability.value / BUSINESS_DAYS_PER_MONTH;
     if (probability === 0 || dice.roll() >= probability || isCoolingDown(state, template)) continue;
+    if (isPrevented(state, template, config)) continue;
     const target = template.requires === null ? null : dice.pick(possibleTargets(state, template.requires));
     if (target === undefined) continue;
 
     const severity = dice.roll();
     const rolled = { ...state, rngState: dice.state() };
     return template.kind === "social_inspection"
-      ? inspectDimona(rolled, template, severity, config)
+      ? inspectCompany(rolled, template, severity, config)
       : raiseTemplateEvent(rolled, template.id, target?.id ?? null, target?.name ?? "", config);
   }
   return { ...state, rngState: dice.state() };
 }
 
-/** Contrôle ONSS : sans irrégularité, simple visite ; sinon amende, cotisation et régularisation. */
-export function inspectDimona(
+const isPrevented = (state: GameState, template: RandomEventTemplate, { sector }: EngineConfig): boolean =>
+  sector.permits.some(({ id, preventsEventTemplateIds }) =>
+    preventsEventTemplateIds.includes(template.id) && hasPermit(state, id),
+  );
+
+/** Vrai si un grand chantier est en cours : les présences doivent alors être enregistrées. */
+export const needsPresenceRegistration = (state: GameState, { law, sector }: EngineConfig): boolean =>
+  mechanicOf(sector, "presence_registration") !== undefined &&
+  state.contracts.some(({ status, serviceTemplateId, netPrice }) => {
+    const siteValue = sector.services.find(({ id }) => id === serviceTemplateId)?.siteValue ?? 0;
+    const threshold = toCents(law.compliance.checkinatworkSiteThreshold.value);
+    return status === "active" && Math.max(netPrice, toCents(siteValue)) >= threshold;
+  });
+
+const fineBetween = (min: Euros, max: Euros, roll: number): Cents => toCents(min + (max - min) * roll ** 3);
+
+/** Un jour ouvrable avec dépassement toléré du temps de conduite, un contrôle routier est possible. */
+export function checkDrivingTime(state: GameState, config: EngineConfig): GameState {
+  const rule = mechanicOf(config.sector, "driving_time");
+  const isDriving = state.contracts.some(({ status }) => status === "active");
+  if (rule === undefined || !isDriving || !isBusinessDay(state.currentDate, config.law)) return state;
+  if (!drivingTime(state, config)?.isExceeded) return state;
+  const dice = createDice(state.rngState);
+  const isChecked = dice.roll() < rule.checkProbability;
+  const { tachographFineMin, tachographFineMax } = config.law.transport;
+  const fine = fineBetween(tachographFineMin.value, tachographFineMax.value, dice.roll());
+  const rolled = { ...state, rngState: dice.state() };
+  if (!isChecked) return rolled;
+  const fined = addLiability(rolled, "fine", "Amende tachygraphe", fine, addDays(state.currentDate, FINE_DUE_DAYS));
+  return raiseTemplateEvent(fined, rule.eventTemplateId, null, "", config, fine);
+}
+
+/** Contrôle ONSS : simple visite, amende de présences, ou sanction et régularisation Dimona. */
+export function inspectCompany(
   state: GameState,
   inspection: RandomEventTemplate,
   roll: number,
@@ -85,7 +120,13 @@ export function inspectDimona(
   const { undeclaredEmployeeIds } = dimonaExposure(state.employees, currentDate, law);
   const violation = sector.events.find(({ kind }) => kind === "dimona_missing");
   if (undeclaredEmployeeIds.length === 0 || violation === undefined) {
-    return raiseTemplateEvent(state, inspection.id, null, "", config);
+    const presence = mechanicOf(sector, "presence_registration");
+    const isUnregistered = needsPresenceRegistration(state, config) && !state.operations.policies.presenceRegistration;
+    if (presence === undefined || !isUnregistered) return raiseTemplateEvent(state, inspection.id, null, "", config);
+    const { presenceFineMin, presenceFineMax } = law.compliance;
+    const fine = fineBetween(presenceFineMin.value, presenceFineMax.value, roll);
+    const fined = addLiability(state, "fine", "Amende présences sur chantier", fine, addDays(currentDate, FINE_DUE_DAYS));
+    return raiseTemplateEvent(fined, presence.eventTemplateId, null, "", config, fine);
   }
 
   // Au cube : la plupart des amendes restent proches du minimum légal, les plus lourdes sont rares.

@@ -1,17 +1,23 @@
 /** Marché, devis, prestations et facturation. */
 import type {
+  BillingModel,
   Cents,
   ClientContract,
   Customer,
+  CustomerKind,
   GameState,
   Invoice,
   IsoDate,
+  JobQuantities,
+  LawConfig,
   Quote,
+  SectorConfig,
   ServiceTemplate,
+  VatTreatment,
 } from "../types/game";
 import { acquireAsset, missingAssets } from "./assets";
 import { fullTimeMonthlyGross, socialContributions } from "./belgianPayroll";
-import { determineVatTreatment, vatOn } from "./belgianTax";
+import { determineVatTreatment, vatOn, vatRate } from "./belgianTax";
 import {
   addDays,
   businessDaysIn,
@@ -24,16 +30,22 @@ import {
   yearOf,
 } from "./calendar";
 import { raiseTemplateEvent } from "./eventTemplates";
-import { toCents } from "./money";
-import { createDice } from "./random";
+import { directCosts, fuelAdjustment, mechanicOf, missingPermits } from "./mechanics";
+import { applyRate, sumCents, toCents } from "./money";
+import { createDice, type Dice } from "./random";
 import { isAtWork, wageCategoryOf } from "./staffing";
 import {
   addAccruals,
+  addLiability,
   buyOnCredit,
   changeReputation,
   raiseEvent,
+  recordExpense,
+  revenueWhere,
   type EngineConfig,
 } from "./state";
+import { subcontractOf } from "./subcontracting";
+import { isWeatherStopped } from "./weather";
 
 const BUSINESS_DAYS_PER_MONTH = 21;
 const BUSINESS_DAYS_PER_WEEK = 5;
@@ -71,7 +83,8 @@ export function openForBusiness(state: GameState, config: EngineConfig): GameSta
       finances: { ...state.finances, overdraftLimit: toCents(market.startingOverdraftLimit) },
     },
   );
-  let next = equipped;
+  const fuelPrice = mechanicOf(config.sector, "fuel_clause")?.startingFuelPrice ?? null;
+  let next: GameState = { ...equipped, operations: { ...equipped.operations, fuelPrice } };
   for (let index = 0; index < market.startingOpportunities; index += 1) next = addOpportunity(next, config, true);
   return next;
 }
@@ -98,13 +111,68 @@ export function generateOpportunities(state: GameState, config: EngineConfig): G
   return hasNewRequest ? addOpportunity(rolled, config, false) : rolled;
 }
 
+/** Vrai si l'entreprise a le matériel et les autorisations exigés. */
+const isFeasible = (state: GameState, service: ServiceTemplate, config: EngineConfig): boolean =>
+  missingAssets(state, service, config).length === 0 && missingPermits(state, service, config).length === 0;
+
+const NEW_DWELLING_AGE = { min: 1, max: 9 };
+const OLD_DWELLING_EXTRA_AGE = { min: 0, max: 60 };
+
+/** Âge du logement à rénover ; null hors rénovation chez un particulier. */
+function drawDwellingAge(dice: Dice, kind: CustomerKind, { law, sector }: EngineConfig): number | null {
+  const rule = mechanicOf(sector, "renovation_vat");
+  if (rule === undefined || kind !== "private") return null;
+  return dice.roll() < rule.oldDwellingShare
+    ? law.vat.renovationMinDwellingAgeYears.value + dice.integer(OLD_DWELLING_EXTRA_AGE)
+    : dice.integer(NEW_DWELLING_AGE);
+}
+
+function drawCountry(dice: Dice, kind: CustomerKind, service: ServiceTemplate, { law, sector }: EngineConfig): string {
+  const rule = mechanicOf(sector, "eu_vat");
+  const canBeForeign = (kind === "business" || kind === "private") && !service.isImmovableWork;
+  if (rule === undefined || !canBeForeign || dice.roll() >= rule.foreignShare) return law.meta.country;
+  return dice.pick(rule.countryCodes) ?? law.meta.country;
+}
+
+/** Régime de TVA que la loi impose pour cette vente, quel que soit le choix du joueur. */
+export function legalVatTreatment(
+  state: GameState,
+  customer: Customer,
+  service: ServiceTemplate,
+  dwellingAgeYears: number | null,
+  { law, sector }: EngineConfig,
+): VatTreatment {
+  const foreignConsumerIds = new Set(
+    state.customers
+      .filter(({ kind, countryCode }) => kind === "private" && countryCode !== law.meta.country)
+      .map(({ id }) => id),
+  );
+  const year = yearOf(state.currentDate);
+  return determineVatTreatment(
+    {
+      vatRegime: state.company.vatRegime,
+      customerKind: customer.kind,
+      isCustomerVatRegistered: customer.isVatRegistered,
+      customerCountryCode: customer.countryCode,
+      isImmovableWork: service.isImmovableWork,
+      isRenovationWork: mechanicOf(sector, "renovation_vat") !== undefined,
+      dwellingAgeYears,
+      annualEuConsumerSales: revenueWhere(
+        state,
+        ({ customerId, issuedOn }) => foreignConsumerIds.has(customerId) && yearOf(issuedOn) === year,
+      ),
+    },
+    law,
+  );
+}
+
 function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: boolean): GameState {
   const { sector, law } = config;
   const { market } = sector;
   const dice = createDice(state.rngState);
   const service = dice.pick(
     onlyFeasible
-      ? sector.services.filter((candidate) => missingAssets(state, candidate, config).length === 0)
+      ? sector.services.filter((candidate) => isFeasible(state, candidate, config))
       : sector.services,
   );
   const kind = service && dice.pick(service.customerKinds);
@@ -119,8 +187,13 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
     name: dice.pick(market.customerNames[kind]) ?? service.label,
     kind,
     isVatRegistered: kind === "business",
-    countryCode: law.meta.country,
+    countryCode: drawCountry(dice, kind, service, config),
     paymentReliability: dice.roll(),
+  };
+  const dwellingAgeYears = drawDwellingAge(dice, kind, config);
+  const quantities: JobQuantities = {
+    kilometres: service.kilometres === null ? 0 : Math.round(scale(service.kilometres)),
+    wasteTonnes: service.wasteTonnes === null ? 0 : Math.round(scale(service.wasteTonnes) * 10) / 10,
   };
   const isLongTerm = dice.roll() < market.longPaymentTermShare;
   const quote: Quote = {
@@ -133,21 +206,12 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
     netPrice: marketPrice,
     marketPrice,
     labourHours,
-    estimatedCost: estimatedCost(state, service, labourHours, marketPrice, config),
+    estimatedCost: estimatedCost(state, service, labourHours, marketPrice, quantities, config),
+    quantities,
+    dwellingAgeYears,
     decisionOn: null,
-    vatTreatment: determineVatTreatment(
-      {
-        vatRegime: state.company.vatRegime,
-        customerKind: kind,
-        isCustomerVatRegistered: customer.isVatRegistered,
-        customerCountryCode: customer.countryCode,
-        isImmovableWork: service.isImmovableWork,
-        isRenovationWork: sector.mechanics.some((mechanic) => mechanic.kind === "renovation_vat"),
-        dwellingAgeYears: null,
-        annualEuConsumerSales: 0,
-      },
-      law,
-    ),
+    acceptance: null,
+    vatTreatment: legalVatTreatment(state, customer, service, dwellingAgeYears, config),
     paymentTermDays:
       kind === "private"
         ? market.privatePaymentTermDays
@@ -168,14 +232,16 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
 /** Arrondi à 5 euros. */
 const roundPrice = (amount: number): Cents => Math.round(amount / 500) * 500;
 
-/** Coût de revient si le travail est fait par un salarié de base, sans réduction ONSS. */
+/** Coût de revient si le travail est fait par un salarié de base, sans réduction ONSS, coûts directs compris. */
 function estimatedCost(
   state: GameState,
   service: ServiceTemplate,
   labourHours: number,
   price: Cents,
-  { law, sector }: EngineConfig,
+  quantities: JobQuantities,
+  config: EngineConfig,
 ): Cents {
+  const { law, sector } = config;
   const { jointCommittee, market } = sector;
   const category = jointCommittee.wageCategories[0];
   if (category === undefined) return 0;
@@ -192,19 +258,49 @@ function estimatedCost(
   );
   const productiveHours = jointCommittee.weeklyHours * WEEKS_PER_MONTH * market.productiveShare;
   const hourlyCost = (monthly + contributions.employer + contributions.annualHolidayContribution) / productiveHours;
-  return Math.round(hourlyCost * labourHours + price * service.materialShare);
+  const direct = sumCents(directCosts(state, service, price, quantities, 1, config).map(({ net }) => net));
+  return Math.round(hourlyCost * labourHours) + direct;
 }
 
 // ---------------------------------------------------------------------------
 // Devis
 // ---------------------------------------------------------------------------
 
-/** Chance que le client signe à ce prix, entre 0 et 1. */
-export function acceptanceProbability(state: GameState, quote: Quote, netPrice: Cents, { sector }: EngineConfig): number {
+/** Ce que le joueur choisit avant d'envoyer son devis. */
+export type QuoteTerms = Pick<Quote, "netPrice" | "vatTreatment" | "depositRate">;
+
+/** Régimes de TVA proposés au joueur ; un seul quand le secteur ne laisse pas de choix. */
+export const vatOptions = (quote: Quote, { sector }: EngineConfig): readonly VatTreatment[] =>
+  mechanicOf(sector, "renovation_vat") === undefined || quote.vatTreatment === "franchise"
+    ? [quote.vatTreatment]
+    : ["renovation_6", "standard_21", "reverse_charge"];
+
+export const depositOptions = (quote: Quote, { sector }: EngineConfig): readonly number[] =>
+  serviceBilling(quote, sector) === "one_off" ? (mechanicOf(sector, "site_deposit")?.rates ?? [0]) : [0];
+
+const serviceBilling = ({ serviceTemplateId }: Quote, { services }: SectorConfig): BillingModel | undefined =>
+  services.find(({ id }) => id === serviceTemplateId)?.billing;
+
+/** La clause carburant ne vise que les clients professionnels et les missions avec des kilomètres. */
+const hasFuelClause = (state: GameState, quote: Quote, { sector }: EngineConfig): boolean =>
+  state.operations.policies.fuelClause &&
+  mechanicOf(sector, "fuel_clause") !== undefined &&
+  quote.quantities.kilometres > 0 &&
+  state.customers.find(({ id }) => id === quote.customerId)?.kind === "business";
+
+/** Chance que le client signe à ces conditions, entre 0 et 1. Il compare des prix TVA comprise. */
+export function acceptanceProbability(state: GameState, quote: Quote, terms: QuoteTerms, config: EngineConfig): number {
+  const { law, sector } = config;
   const { baseAcceptance, priceSensitivity } = sector.market;
   const reputationEffect = (state.company.reputation - 50) / 200;
-  const priceEffect = priceSensitivity * (netPrice / quote.marketPrice - 1);
-  return Math.min(0.98, Math.max(0.02, baseAcceptance + reputationEffect - priceEffect));
+  const vatEffect = (1 + vatRate(terms.vatTreatment, law)) / (1 + vatRate(quote.vatTreatment, law));
+  const priceEffect = priceSensitivity * ((terms.netPrice * vatEffect) / quote.marketPrice - 1);
+  const depositEffect = terms.depositRate * (mechanicOf(sector, "site_deposit")?.acceptancePenalty ?? 0);
+  const clauseEffect = hasFuelClause(state, quote, config)
+    ? (mechanicOf(sector, "fuel_clause")?.acceptancePenalty ?? 0)
+    : 0;
+  const probability = baseAcceptance + reputationEffect - priceEffect - depositEffect - clauseEffect;
+  return Math.min(0.98, Math.max(0.02, probability));
 }
 
 const replaceQuote = (state: GameState, quote: Quote): GameState => ({
@@ -212,18 +308,23 @@ const replaceQuote = (state: GameState, quote: Quote): GameState => ({
   quotes: state.quotes.map((existing) => (existing.id === quote.id ? quote : existing)),
 });
 
-/** Demande encore ouverte, sans réponse du joueur et réalisable avec le matériel en place. */
+/** Demande encore ouverte, sans réponse du joueur et réalisable avec les moyens en place. */
 function answerableQuote(state: GameState, quoteId: string, config: EngineConfig): Quote | null {
   const quote = state.quotes.find(({ id }) => id === quoteId);
   const service = quote && serviceOf(quote.serviceTemplateId, config);
   if (quote?.status !== "draft" || service === undefined) return null;
-  return missingAssets(state, service, config).length === 0 ? quote : null;
+  return isFeasible(state, service, config) ? quote : null;
 }
 
-/** Action du joueur : envoie un devis à son prix. Le client répond après quelques jours. */
-export function sendQuote(state: GameState, quoteId: string, netPrice: Cents, config: EngineConfig): GameState {
+/** Action du joueur : envoie un devis à ses conditions. Le client répond après quelques jours. */
+export function sendQuote(state: GameState, quoteId: string, terms: QuoteTerms, config: EngineConfig): GameState {
   const quote = answerableQuote(state, quoteId, config);
-  if (quote === null || netPrice <= 0) return state;
+  if (quote === null || terms.netPrice <= 0) return state;
+  const isOffered =
+    vatOptions(quote, config).includes(terms.vatTreatment) && depositOptions(quote, config).includes(terms.depositRate);
+  if (!isOffered) return state;
+  // Tiré maintenant : `quote.vatTreatment` garde encore le régime légal, base de la comparaison du client.
+  const probability = acceptanceProbability(state, quote, terms, config);
   const dice = createDice(state.rngState);
   const decisionOn = nextBusinessDay(
     addDays(state.currentDate, dice.integer(config.sector.market.decisionDays)),
@@ -232,15 +333,22 @@ export function sendQuote(state: GameState, quoteId: string, netPrice: Cents, co
   const validUntil = decisionOn > quote.validUntil ? decisionOn : quote.validUntil;
   return replaceQuote(
     { ...state, rngState: dice.state() },
-    { ...quote, status: "sent", netPrice, decisionOn, validUntil },
+    { ...quote, ...terms, status: "sent", decisionOn, validUntil, acceptance: probability },
   );
 }
 
 /** Action du joueur : accepte le budget du client, le contrat est signé aussitôt. */
-export function acceptCustomerOffer(state: GameState, quoteId: string, config: EngineConfig): GameState {
+export function acceptCustomerOffer(
+  state: GameState,
+  quoteId: string,
+  config: EngineConfig,
+  vatTreatment?: VatTreatment,
+): GameState {
   const quote = answerableQuote(state, quoteId, config);
   if (quote === null || quote.customerCounterOffer === null) return state;
-  return winContract(state, { ...quote, netPrice: quote.customerCounterOffer }, config);
+  const chosen = vatTreatment ?? quote.vatTreatment;
+  if (!vatOptions(quote, config).includes(chosen)) return state;
+  return winContract(state, { ...quote, netPrice: quote.customerCounterOffer, vatTreatment: chosen }, config);
 }
 
 export function declineOpportunity(state: GameState, quoteId: string): GameState {
@@ -254,7 +362,7 @@ export function decideQuotes(state: GameState, config: EngineConfig): GameState 
     .filter(({ status, decisionOn }) => status === "sent" && decisionOn !== null && decisionOn <= state.currentDate)
     .reduce((current, quote) => {
       const dice = createDice(current.rngState);
-      const isAccepted = dice.roll() < acceptanceProbability(current, quote, quote.netPrice, config);
+      const isAccepted = dice.roll() < (quote.acceptance ?? 0);
       const rolled = { ...current, rngState: dice.state() };
       if (isAccepted) return winContract(rolled, quote, config);
       return raiseEvent(replaceQuote(rolled, { ...quote, status: "rejected" }), {
@@ -270,10 +378,10 @@ export function decideQuotes(state: GameState, config: EngineConfig): GameState 
 export const customerName = (state: GameState, customerId: string): string =>
   state.customers.find(({ id }) => id === customerId)?.name ?? "Client";
 
-function winContract(state: GameState, quote: Quote, config: EngineConfig): GameState {
+export function winContract(state: GameState, quote: Quote, config: EngineConfig): GameState {
   const service = serviceOf(quote.serviceTemplateId, config);
   if (service === undefined) return state;
-  const { market, mechanics } = config.sector;
+  const { market } = config.sector;
   const dice = createDice(state.rngState);
   const startsOn = nextBusinessDay(addDays(state.currentDate, dice.integer(market.startDelayDays)), config.law);
   const isRecurring = service.billing === "monthly_recurring";
@@ -295,15 +403,19 @@ function winContract(state: GameState, quote: Quote, config: EngineConfig): Game
     completedHours: 0,
     quality: STARTING_QUALITY,
     nextInvoiceOn: isRecurring ? monthEndOf(startsOn) : null,
+    quantities: quote.quantities,
+    dwellingAgeYears: quote.dwellingAgeYears,
+    depositInvoiced: isRecurring ? 0 : applyRate(quote.netPrice, quote.depositRate),
+    fuelPriceAtSignature: hasFuelClause(state, quote, config) ? state.operations.fuelPrice : null,
   };
-  const transfer = mechanics.find((mechanic) => mechanic.kind === "staff_transfer");
+  const transfer = mechanicOf(config.sector, "staff_transfer");
   const hasTransfer =
     transfer !== undefined &&
     isRecurring &&
     quote.labourHours >= transfer.minimumMonthlyHours &&
     dice.roll() < transfer.probabilityOnContractWin;
 
-  const signed = raiseEvent(
+  const won = raiseEvent(
     {
       ...replaceQuote(state, { ...quote, status: "accepted" }),
       rngState: dice.state(),
@@ -320,6 +432,8 @@ function winContract(state: GameState, quote: Quote, config: EngineConfig): Game
       voicemailTriggerId: "client_quote_signed",
     },
   );
+  const depositTerm = mechanicOf(config.sector, "site_deposit")?.termDays ?? 0;
+  const signed = emitInvoice(won, contract, contract.depositInvoiced, depositTerm, config);
   if (!hasTransfer) return signed;
   return raiseTemplateEvent(signed, transfer.eventTemplateId, contract.id, customerName(state, quote.customerId), config);
 }
@@ -339,45 +453,108 @@ const teamBonus = (state: GameState, config: EngineConfig, date: IsoDate): numbe
 /** Heures que l'équipe présente et le dirigeant peuvent prester ce jour ouvrable. */
 export function dailyCapacityHours(state: GameState, date: IsoDate, config: EngineConfig): number {
   const { jointCommittee, market } = config.sector;
+  const bonus = 1 + teamBonus(state, config, date);
   const staffHours = state.employees
     .filter((employee) => isAtWork(employee, date))
-    .reduce(
-      (total, employee) =>
-        total +
+    .map(
+      (employee) =>
         (jointCommittee.weeklyHours / BUSINESS_DAYS_PER_WEEK) *
-          employee.workShare *
-          market.productiveShare *
-          (wageCategoryOf(employee, config)?.productivity ?? 1),
-      0,
+        employee.workShare *
+        market.productiveShare *
+        (wageCategoryOf(employee, config)?.productivity ?? 1) *
+        bonus,
     );
-  return market.ownerDailyHours + staffHours * (1 + teamBonus(state, config, date));
+  const everyone = [market.ownerDailyHours, ...staffHours];
+  const driving = mechanicOf(config.sector, "driving_time");
+  if (driving === undefined) return sumHours(everyone);
+
+  // Un véhicule par chauffeur : sans véhicule libre, le chauffeur ne produit rien.
+  const vehicles = state.assets.filter(({ kind }) => kind === "vehicle").length;
+  const drivers = everyone.sort((a, b) => b - a).slice(0, vehicles);
+  return sumHours(drivers) * (state.operations.policies.exceedDrivingTime ? 1 + driving.overtimeShare : 1);
 }
 
+const sumHours = (hours: readonly number[]): number => hours.reduce((total, value) => total + value, 0);
+
 export interface Workload {
+  readonly weeklyCapacityHours: number;
+  readonly weeklyCommittedHours: number;
+  /** Heures par semaine des contrats récurrents pendant leur mois le plus chargé. */
+  readonly peakWeeklyHours: number;
+  /** Heures par semaine pour chaque type de véhicule ; vide si le secteur ne lie pas chauffeur et véhicule. */
+  readonly fleet: readonly FleetLoad[];
+}
+
+export interface FleetLoad {
+  readonly assetTemplateId: string;
+  readonly label: string;
+  readonly count: number;
   readonly weeklyCapacityHours: number;
   readonly weeklyCommittedHours: number;
 }
 
 /** Charge hebdomadaire des contrats en cours face aux heures disponibles aujourd'hui. */
 export function workload(state: GameState, config: EngineConfig): Workload {
-  const committed = ongoingContracts(state).reduce((total, contract) => {
-    if (contract.billing === "monthly_recurring") return total + contract.requiredHours / WEEKS_PER_MONTH;
+  const own = ongoingContracts(state).filter(({ id }) => subcontractOf(state, id) === undefined);
+  const weeklyHours = (contract: ClientContract): number => {
+    if (contract.billing === "monthly_recurring") {
+      return (contract.requiredHours * activityIn(contract, monthOf(state.currentDate), config)) / WEEKS_PER_MONTH;
+    }
     const weeksLeft = Math.max(1, daysBetween(state.currentDate, contract.endsOn ?? state.currentDate) / 7);
-    return total + (contract.requiredHours - contract.completedHours) / weeksLeft;
-  }, 0);
+    return (contract.requiredHours - contract.completedHours) / weeksLeft;
+  };
+  const recurring = own.filter(({ billing }) => billing === "monthly_recurring");
+  const hoursInMonth = (month: number): number =>
+    sumHours(recurring.map((contract) => contract.requiredHours * activityIn(contract, month, config)));
+  const fleet = [...dailyFleetHours(state, config)].map(([assetTemplateId, dailyHours]): FleetLoad => ({
+    assetTemplateId,
+    label: config.sector.assets.find(({ id }) => id === assetTemplateId)?.label ?? "",
+    count: state.assets.filter(({ templateId }) => templateId === assetTemplateId).length,
+    weeklyCapacityHours: dailyHours * BUSINESS_DAYS_PER_WEEK,
+    weeklyCommittedHours: sumHours(
+      own.filter((contract) => vehicleFor(contract, config) === assetTemplateId).map(weeklyHours),
+    ),
+  }));
   return {
+    fleet,
+    peakWeeklyHours: Math.max(...Array.from({ length: 12 }, (_, index) => hoursInMonth(index + 1))) / WEEKS_PER_MONTH,
     weeklyCapacityHours: dailyCapacityHours(state, state.currentDate, config) * BUSINESS_DAYS_PER_WEEK,
-    weeklyCommittedHours: committed,
+    weeklyCommittedHours: sumHours(own.map(weeklyHours)),
   };
 }
 
-/** Heures à prester ce mois-ci : au prorata si le contrat récurrent commence en cours de mois. */
-function monthlyTargetHours(contract: ClientContract, date: IsoDate, { law }: EngineConfig): number {
+/** Coefficient saisonnier d'un contrat récurrent : presque rien à tondre en janvier. */
+const activityIn = (contract: ClientContract, month: number, config: EngineConfig): number =>
+  serviceOf(contract.serviceTemplateId, config)?.monthlyActivity?.[month - 1] ?? 1;
+
+const vehicleFor = (contract: ClientContract, config: EngineConfig): string | undefined =>
+  serviceOf(contract.serviceTemplateId, config)?.requiredAssetTemplateIds.find((required) =>
+    config.sector.assets.some(({ id, kind }) => id === required && kind === "vehicle"),
+  );
+
+/** Heures par jour que chaque type de véhicule peut rouler, avec un seul chauffeur par véhicule. */
+function dailyFleetHours(state: GameState, { sector }: EngineConfig): Map<string, number> {
+  const driving = mechanicOf(sector, "driving_time");
+  const fleet = new Map<string, number>();
+  if (driving === undefined) return fleet;
+  const factor = state.operations.policies.exceedDrivingTime ? 1 + driving.overtimeShare : 1;
+  const dailyHours =
+    (sector.jointCommittee.weeklyHours / BUSINESS_DAYS_PER_WEEK) * sector.market.productiveShare * factor;
+  for (const { kind, templateId } of state.assets) {
+    if (kind === "vehicle") fleet.set(templateId, (fleet.get(templateId) ?? 0) + dailyHours);
+  }
+  return fleet;
+}
+
+/** Heures à prester ce mois-ci, selon la saison et au prorata d'un début en cours de mois. */
+export function monthlyTargetHours(contract: ClientContract, date: IsoDate, config: EngineConfig): number {
+  const { law } = config;
   const monthStart = `${yearMonthOf(date)}-01`;
-  if (contract.startsOn <= monthStart) return contract.requiredHours;
+  const fullMonth = contract.requiredHours * activityIn(contract, monthOf(date), config);
+  if (contract.startsOn <= monthStart) return fullMonth;
   const monthEnd = monthEndOf(date);
   return (
-    (contract.requiredHours * businessDaysIn(contract.startsOn, monthEnd, law)) /
+    (fullMonth * businessDaysIn(contract.startsOn, monthEnd, law)) /
     businessDaysIn(monthStart, monthEnd, law)
   );
 }
@@ -395,13 +572,28 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
   if (!isBusinessDay(currentDate, config.law)) return state;
 
   let capacity = dailyCapacityHours(state, currentDate, config);
+  // Les intempéries limitent le travail extérieur ; l'intérieur continue avec l'équipe présente.
+  let outdoorCapacity = isWeatherStopped(state) ? capacity * (1 - config.sector.weatherSensitivity) : capacity;
+  const fleetHours = dailyFleetHours(state, config);
   const worked = new Map<string, ClientContract>();
   const running = state.contracts
     .filter((contract) => isOngoing(contract) && contract.startsOn <= currentDate)
     .sort((a, b) => (a.endsOn ?? "").localeCompare(b.endsOn ?? ""));
   for (const contract of running) {
-    const hours = Math.min(capacity, hoursNeededToday(contract, currentDate, config));
+    const isOutdoor = serviceOf(contract.serviceTemplateId, config)?.isOutdoor === true;
+    const vehicle = vehicleFor(contract, config);
+    const vehicleHours = vehicle === undefined ? undefined : fleetHours.get(vehicle);
+    const isSubcontracted = subcontractOf(state, contract.id) !== undefined;
+    const hours = isSubcontracted
+      ? 0
+      : Math.min(
+          isOutdoor ? Math.min(capacity, outdoorCapacity) : capacity,
+          vehicleHours ?? Infinity,
+          hoursNeededToday(contract, currentDate, config),
+        );
     capacity -= hours;
+    if (vehicle !== undefined && vehicleHours !== undefined) fleetHours.set(vehicle, vehicleHours - hours);
+    if (isOutdoor) outdoorCapacity -= hours;
     const completedHours = contract.completedHours + hours;
     const isFinished =
       contract.billing !== "monthly_recurring" && completedHours >= contract.requiredHours - 0.001;
@@ -431,27 +623,60 @@ export function issueInvoices(state: GameState, config: EngineConfig): GameState
     }
     const isAbandoned =
       contract.endsOn !== null && daysBetween(contract.endsOn, currentDate) > LATE_DAYS_BEFORE_CANCELLATION;
-    return isAbandoned ? loseContract(current, contract, "La mission a pris trop de retard.") : current;
+    return isAbandoned ? loseContract(current, contract, "La mission a pris trop de retard.", config) : current;
   }, state);
 }
 
+/** Facture les heures prestées, puis achète fournitures, carburant et autres coûts directs. */
 function invoiceContract(state: GameState, contract: ClientContract, config: EngineConfig): GameState {
+  const service = serviceOf(contract.serviceTemplateId, config);
+  if (service === undefined) return state;
+  // Les heures non prestées ne sont pas facturées. Une haute saison peut dépasser le mois moyen.
+  const billable =
+    contract.billing === "monthly_recurring"
+      ? monthlyTargetHours(contract, state.currentDate, config)
+      : contract.requiredHours;
+  const share = Math.min(billable, contract.completedHours) / contract.requiredHours;
+  const adjustment = fuelAdjustment(state, contract.fuelPriceAtSignature, config);
+  const workAmount = Math.round(contract.netPrice * share * adjustment);
+  const invoiced = emitInvoice(
+    state,
+    contract,
+    workAmount - contract.depositInvoiced,
+    contract.paymentTermDays,
+    config,
+  );
+  const dueOn = addDays(state.currentDate, config.law.invoicing.defaultPaymentTermDays.value);
+  return directCosts(state, service, workAmount, contract.quantities, share, config).reduce(
+    (current, cost) => buyOnCredit(current, { ...cost, dueOn }, config.law),
+    invoiced,
+  );
+}
+
+function emitInvoice(
+  state: GameState,
+  contract: ClientContract,
+  netAmount: Cents,
+  paymentTermDays: number,
+  config: EngineConfig,
+): GameState {
   const { law, sector } = config;
   const { currentDate } = state;
   const service = serviceOf(contract.serviceTemplateId, config);
   const customer = state.customers.find(({ id }) => id === contract.customerId);
-  // Les heures non prestées ne sont pas facturées.
-  const share = Math.min(1, contract.completedHours / contract.requiredHours);
-  const netAmount = Math.round(contract.netPrice * share);
-  if (service === undefined || customer === undefined || netAmount === 0) return state;
+  if (service === undefined || customer === undefined || netAmount <= 0) return state;
+
+  const legalTreatment = legalVatTreatment(state, customer, service, contract.dwellingAgeYears, config);
+  // Hors choix du joueur, le régime suit la loi à chaque facture : passage au guichet OSS en cours d'année.
+  const vatTreatment = mechanicOf(sector, "renovation_vat") === undefined ? legalTreatment : contract.vatTreatment;
+  const vatAmount = vatOn(netAmount, vatTreatment, law);
 
   const dice = createDice(state.rngState);
-  const dueOn = addDays(currentDate, contract.paymentTermDays);
+  const dueOn = addDays(currentDate, paymentTermDays);
   const unreliability = 1 - customer.paymentReliability;
   const isDefaulting = dice.roll() < unreliability * sector.market.worstDefaultRate;
   const isLate = dice.roll() < unreliability;
   const delay = isLate ? dice.integer({ min: 1, max: sector.market.maxPaymentDelayDays }) : 0;
-  const vatAmount = vatOn(netAmount, contract.vatTreatment, law);
   const year = yearOf(currentDate);
   const sequence = state.invoices.filter(({ issuedOn }) => yearOf(issuedOn) === year).length + 1;
   const invoice: Invoice = {
@@ -463,7 +688,7 @@ function invoiceContract(state: GameState, contract: ClientContract, config: Eng
     issuedOn: currentDate,
     dueOn,
     netAmount,
-    vatTreatment: contract.vatTreatment,
+    vatTreatment,
     vatAmount,
     expectedPaymentOn: isDefaulting ? null : addDays(dueOn, delay),
     paidOn: null,
@@ -474,16 +699,23 @@ function invoiceContract(state: GameState, contract: ClientContract, config: Eng
     { ...state, rngState: dice.state(), nextId: state.nextId + 1, invoices: [...state.invoices, invoice] },
     { outputVat: vatAmount },
   );
-  return buyOnCredit(
-    issued,
-    {
-      label: `Produits et fournitures ${invoice.number}`,
-      net: Math.round(netAmount * service.materialShare),
-      hasVat: true,
-      dueOn: addDays(currentDate, law.invoicing.defaultPaymentTermDays.value),
-    },
-    law,
-  );
+  return correctVat(issued, invoice, vatOn(netAmount, legalTreatment, law) - vatAmount, law);
+}
+
+/** TVA insuffisante : l'entreprise paie la différence de sa poche, plus une amende. */
+function correctVat(state: GameState, invoice: Invoice, shortfall: Cents, law: LawConfig): GameState {
+  if (shortfall <= 0) return state;
+  const fine = applyRate(shortfall, law.vat.underchargedVatPenaltyRate.value);
+  const dueOn = addDays(state.currentDate, law.invoicing.defaultPaymentTermDays.value);
+  const corrected = recordExpense(addAccruals(state, { outputVat: shortfall }), shortfall);
+  return raiseEvent(addLiability(corrected, "fine", "Amende TVA", fine, dueOn), {
+    kind: "vat_error",
+    severity: "critical",
+    title: "Mauvais taux de TVA",
+    body: `Facture ${invoice.number} : ce client n'avait pas droit à ce régime. La TVA manquante est à votre charge, avec une amende.`,
+    amount: shortfall + fine,
+    relatedEntityId: invoice.id,
+  });
 }
 
 const replaceContract = (state: GameState, contract: ClientContract): GameState => ({
@@ -504,7 +736,7 @@ function reviewMonth(state: GameState, contract: ClientContract, config: EngineC
     nextInvoiceOn: monthEndOf(addDays(state.currentDate, 1)),
   };
   return quality < MINIMUM_QUALITY
-    ? loseContract(reviewed, next, "Trop d'heures n'ont pas été prestées.")
+    ? loseContract(reviewed, next, "Trop d'heures n'ont pas été prestées.", config)
     : replaceContract(reviewed, next);
 }
 
@@ -517,8 +749,17 @@ function closeMission(state: GameState, contract: ClientContract): GameState {
   });
 }
 
-function loseContract(state: GameState, contract: ClientContract, reason: string): GameState {
-  const ended = replaceContract(changeReputation(state, -8), {
+/** Note de crédit : l'acompte d'une mission abandonnée est rendu, TVA comprise. */
+function refundDeposit(state: GameState, contract: ClientContract, { law }: EngineConfig): GameState {
+  const net = contract.depositInvoiced;
+  if (net === 0) return state;
+  const vat = vatOn(net, contract.vatTreatment, law);
+  const owed = addLiability(state, "supplier", "Remboursement d'acompte", net + vat, state.currentDate);
+  return recordExpense(addAccruals(owed, { outputVat: -vat }), net);
+}
+
+function loseContract(state: GameState, contract: ClientContract, reason: string, config: EngineConfig): GameState {
+  const ended = replaceContract(refundDeposit(changeReputation(state, -8), contract, config), {
     ...contract,
     status: "terminated",
     endsOn: state.currentDate,

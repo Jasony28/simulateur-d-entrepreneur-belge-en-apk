@@ -79,7 +79,12 @@
         "basic_kit"
       ],
       "isImmovableWork": true,
-      "isOutdoor": false
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
     },
     {
       "id": "large_offices",
@@ -103,7 +108,12 @@
         "scrubber"
       ],
       "isImmovableWork": true,
-      "isOutdoor": false
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
     },
     {
       "id": "public_buildings",
@@ -127,7 +137,12 @@
         "scrubber"
       ],
       "isImmovableWork": true,
-      "isOutdoor": false
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
     },
     {
       "id": "co_ownership",
@@ -150,7 +165,12 @@
         "basic_kit"
       ],
       "isImmovableWork": true,
-      "isOutdoor": false
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
     },
     {
       "id": "holiday_homes",
@@ -175,7 +195,12 @@
         "van"
       ],
       "isImmovableWork": true,
-      "isOutdoor": false
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
     },
     {
       "id": "windows",
@@ -199,7 +224,12 @@
         "window_kit"
       ],
       "isImmovableWork": true,
-      "isOutdoor": true
+      "isOutdoor": true,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
     },
     {
       "id": "post_construction",
@@ -224,7 +254,12 @@
         "van"
       ],
       "isImmovableWork": true,
-      "isOutdoor": false
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
     }
   ],
   "assets": [
@@ -237,7 +272,9 @@
       "leaseMonths": null,
       "depreciationYears": 3,
       "monthlyRunningCost": 25,
-      "massTonnes": null
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
     },
     {
       "id": "window_kit",
@@ -248,7 +285,9 @@
       "leaseMonths": null,
       "depreciationYears": 3,
       "monthlyRunningCost": 10,
-      "massTonnes": null
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
     },
     {
       "id": "scrubber",
@@ -259,7 +298,9 @@
       "leaseMonths": 36,
       "depreciationYears": 5,
       "monthlyRunningCost": 35,
-      "massTonnes": null
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
     },
     {
       "id": "van",
@@ -270,7 +311,9 @@
       "leaseMonths": 48,
       "depreciationYears": 5,
       "monthlyRunningCost": 290,
-      "massTonnes": 2.8
+      "massTonnes": 2.8,
+      "litresPer100Km": null,
+      "allowsSeveral": false
     }
   ],
   "mechanics": [
@@ -279,12 +322,6 @@
       "probabilityOnContractWin": 0.3,
       "minimumMonthlyHours": 60,
       "eventTemplateId": "staff_transfer"
-    },
-    {
-      "kind": "subcontractor_withholding"
-    },
-    {
-      "kind": "presence_registration"
     }
   ],
   "events": [
@@ -603,5 +640,6 @@
       "Aylin C.",
       "Didier N."
     ]
-  }
+  },
+  "permits": []
 }

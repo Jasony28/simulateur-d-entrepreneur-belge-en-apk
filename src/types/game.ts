@@ -100,6 +100,7 @@ export interface LawConfig {
     readonly reverseChargeRate: LawParam<Rate>;
     readonly ossThreshold: LawParam<Euros>;
     readonly ossAverageRate: LawParam<Rate>;
+    readonly underchargedVatPenaltyRate: LawParam<Rate>;
   };
   readonly invoicing: {
     readonly defaultPaymentTermDays: LawParam<number>;
@@ -201,10 +202,24 @@ export interface LawConfig {
     readonly subcontractorMaxWithholding: LawParam<Rate>;
     readonly checkinatworkSiteThreshold: LawParam<Euros>;
     readonly decennialLiabilityYears: LawParam<number>;
+    readonly presenceFineMin: LawParam<Euros>;
+    readonly presenceFineMax: LawParam<Euros>;
+  };
+  readonly transport: {
+    readonly firstVehicleCapacity: LawParam<Euros>;
+    readonly extraVehicleCapacity: LawParam<Euros>;
+    readonly maxDailyDrivingHours: LawParam<number>;
+    readonly maxWeeklyDrivingHours: LawParam<number>;
+    readonly tachographFineMin: LawParam<Euros>;
+    readonly tachographFineMax: LawParam<Euros>;
+  };
+  readonly research: {
+    readonly withholdingExemptionRate: LawParam<Rate>;
   };
   readonly kilometreCharge: {
     readonly minWeightTonnes: LawParam<number>;
     readonly euro6RatesPerKm: LawParam<Readonly<Record<Region, KilometreRates>>>;
+    readonly regionsWithVat: LawParam<readonly Region[]>;
   };
   readonly incorporation: {
     readonly bceRegistrationCost: LawParam<Euros>;
@@ -261,25 +276,80 @@ export interface JointCommitteeConfig {
 
 /** Règles propres à un secteur. Le moteur choisit selon `kind`, jamais selon l'id du secteur. */
 export type SectorMechanic =
-  | { readonly kind: "staff_transfer"; readonly probabilityOnContractWin: Rate; readonly minimumMonthlyHours: number; readonly eventTemplateId: string }
-  | { readonly kind: "subcontractor_withholding" }
-  | { readonly kind: "presence_registration" }
-  | { readonly kind: "phytolicence"; readonly trainingCost: Euros; readonly validityYears: number }
+  | {
+      readonly kind: "staff_transfer";
+      readonly probabilityOnContractWin: Rate;
+      readonly minimumMonthlyHours: number;
+      readonly eventTemplateId: string;
+    }
+  /** Jours où le travail extérieur s'arrête. */
+  | {
+      readonly kind: "weather_stop";
+      /** 12 probabilités qu'un épisode commence un jour ouvrable, janvier en premier. */
+      readonly dailyProbability: readonly Rate[];
+      readonly spellDays: Range;
+      readonly eventTemplateId: string;
+    }
   | { readonly kind: "green_waste"; readonly costPerTonne: Euros }
   | {
-      readonly kind: "transport_licence";
-      readonly firstVehicleCapacity: Euros;
-      readonly extraVehicleCapacity: Euros;
+      readonly kind: "subcontracting";
+      /** Prix du sous-traitant, en part du prix du contrat encore à prester. */
+      readonly priceShare: Rate;
+      readonly dailyHours: number;
+      readonly debtProbability: Rate;
+      readonly names: readonly string[];
+      readonly eventTemplateId: string;
     }
-  | { readonly kind: "driving_time"; readonly maxDailyHours: number; readonly maxWeeklyHours: number }
+  | { readonly kind: "presence_registration"; readonly eventTemplateId: string }
+  | { readonly kind: "renovation_vat"; readonly oldDwellingShare: Rate }
+  | { readonly kind: "site_deposit"; readonly rates: readonly Rate[]; readonly acceptancePenalty: number; readonly termDays: number }
+  | { readonly kind: "decennial_liability"; readonly permitId: string; readonly insuranceRate: Rate }
+  | { readonly kind: "transport_licence"; readonly permitId: string }
+  | {
+      readonly kind: "driving_time";
+      /** Capacité en plus, et heures de conduite en plus, quand le joueur tolère les dépassements. */
+      readonly overtimeShare: Rate;
+      /** Par jour ouvrable avec dépassement. */
+      readonly checkProbability: Rate;
+      readonly eventTemplateId: string;
+    }
   | { readonly kind: "kilometre_charge" }
-  | { readonly kind: "fuel_clause"; readonly fuelShareOfPrice: Rate }
-  | { readonly kind: "renovation_vat" }
-  | { readonly kind: "decennial_liability"; readonly insuranceRate: Rate }
-  | { readonly kind: "gdpr"; readonly breachProbabilityPerYear: Rate }
-  | { readonly kind: "eu_vat" }
-  | { readonly kind: "rd_withholding_exemption"; readonly exemptShare: Rate }
-  | { readonly kind: "recurring_revenue"; readonly monthlyChurn: Rate };
+  | {
+      readonly kind: "fuel_clause";
+      /** Prix HTVA d'un litre au début de la partie. */
+      readonly startingFuelPrice: Euros;
+      readonly monthlyVolatility: Rate;
+      readonly fuelShareOfPrice: Rate;
+      readonly acceptancePenalty: number;
+    }
+  | {
+      readonly kind: "eu_vat";
+      readonly foreignShare: Rate;
+      readonly countryCodes: readonly string[];
+    }
+  | { readonly kind: "recurring_revenue"; readonly monthlyChurn: Rate }
+  | {
+      readonly kind: "rd_withholding_exemption";
+      readonly permitId: string;
+      readonly eligibleWageCategoryCodes: readonly string[];
+      readonly researchTimeShare: Rate;
+    };
+
+/** Licence, assurance ou inscription à obtenir une fois, parfois à renouveler. */
+export interface PermitTemplate {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  readonly cost: Euros;
+  readonly monthlyCost: Euros;
+  /** Faux pour une assurance ou une redevance publique. */
+  readonly hasVat: boolean;
+  readonly validityMonths: number | null;
+  /** Effectif à partir duquel la démarche devient possible. */
+  readonly minimumHeadcount: number;
+  /** Aléas que cette démarche évite. */
+  readonly preventsEventTemplateIds: readonly string[];
+}
 
 export interface AssetTemplate {
   readonly id: string;
@@ -291,6 +361,9 @@ export interface AssetTemplate {
   readonly depreciationYears: number;
   readonly monthlyRunningCost: Euros;
   readonly massTonnes: number | null;
+  readonly litresPer100Km: number | null;
+  /** Vrai si l'entreprise peut en avoir plusieurs. */
+  readonly allowsSeveral: boolean;
 }
 
 export interface ServiceTemplate {
@@ -309,6 +382,14 @@ export interface ServiceTemplate {
   /** Travail immobilier : ouvre l'autoliquidation B2B et, selon le cas, le taux de 6 %. */
   readonly isImmovableWork: boolean;
   readonly isOutdoor: boolean;
+  readonly requiredPermitIds: readonly string[];
+  /** Kilomètres de la mission, ou par mois. Le véhicule est le premier matériel exigé. */
+  readonly kilometres: Range | null;
+  readonly wasteTonnes: Range | null;
+  /** 12 coefficients d'activité d'un contrat récurrent ; null = stable toute l'année. */
+  readonly monthlyActivity: readonly number[] | null;
+  /** Montant total du chantier dont la mission fait partie ; null = la mission seule. */
+  readonly siteValue: Euros | null;
 }
 
 export interface FixedCost {
@@ -351,15 +432,22 @@ export interface MarketConfig {
   readonly workerNames: readonly string[];
 }
 
+export interface Range {
+  readonly min: number;
+  readonly max: number;
+}
+
 export interface SectorConfig {
   readonly id: SectorId;
   readonly label: string;
   readonly jointCommittee: JointCommitteeConfig;
   /** 12 coefficients, janvier en premier ; 1 = demande moyenne. */
   readonly seasonality: readonly number[];
+  /** Part du travail extérieur perdue un jour d'intempéries. */
   readonly weatherSensitivity: Rate;
   readonly services: readonly ServiceTemplate[];
   readonly assets: readonly AssetTemplate[];
+  readonly permits: readonly PermitTemplate[];
   readonly mechanics: readonly SectorMechanic[];
   readonly events: readonly RandomEventTemplate[];
   readonly startingCapital: { readonly recommended: Euros; readonly minimum: Euros };
@@ -422,6 +510,8 @@ export interface Employee {
     readonly from: IsoDate;
     readonly until: IsoDate;
   } | null;
+  /** Jours de chômage intempéries du mois en cours, vidés après la paie. */
+  readonly weatherDays: readonly IsoDate[];
   readonly holidayDaysLeft: number;
   /** Dernière indexation : l'indexation plafonnée ne joue qu'une fois par cycle. */
   readonly lastIndexedOn: IsoDate | null;
@@ -482,6 +572,12 @@ export type VatTreatment =
 
 export type QuoteStatus = "draft" | "sent" | "negotiating" | "accepted" | "rejected" | "expired";
 
+/** Totaux de la mission, ou par mois si récurrent. */
+export interface JobQuantities {
+  readonly kilometres: number;
+  readonly wasteTonnes: number;
+}
+
 export interface Quote {
   readonly id: EntityId;
   readonly customerId: EntityId;
@@ -496,9 +592,14 @@ export interface Quote {
   readonly estimatedCost: Cents;
   /** Jour où le client répondra à un devis envoyé. */
   readonly decisionOn: IsoDate | null;
+  /** Chance d'accord fixée à l'envoi, cachée au joueur ensuite. */
+  readonly acceptance: Rate | null;
   readonly vatTreatment: VatTreatment;
   readonly paymentTermDays: number;
   readonly depositRate: Rate;
+  readonly quantities: JobQuantities;
+  /** null si ce n'est pas un logement privé. */
+  readonly dwellingAgeYears: number | null;
   readonly negotiationRound: number;
   /** Budget HTVA annoncé par le client : l'accepter signe le contrat aussitôt. */
   readonly customerCounterOffer: Cents | null;
@@ -527,6 +628,48 @@ export interface ClientContract {
   readonly completedHours: number;
   readonly quality: number;
   readonly nextInvoiceOn: IsoDate | null;
+  readonly quantities: JobQuantities;
+  readonly dwellingAgeYears: number | null;
+  /** Acompte HTVA déjà facturé, à déduire de la facture finale. */
+  readonly depositInvoiced: Cents;
+  /** Prix du carburant à la signature si le contrat contient la clause ; sinon null. */
+  readonly fuelPriceAtSignature: Euros | null;
+}
+
+export interface Permit {
+  readonly templateId: string;
+  readonly obtainedOn: IsoDate;
+  readonly expiresOn: IsoDate | null;
+}
+
+/** Travail confié à un sous-traitant. Les dettes sont en centimes ; 0 = en règle. */
+export interface Subcontract {
+  readonly id: EntityId;
+  readonly contractId: EntityId;
+  readonly name: string;
+  readonly netAmount: Cents;
+  readonly onssDebt: Cents;
+  readonly taxDebt: Cents;
+  readonly status: "working" | "awaiting_decision" | "settled";
+}
+
+/** Choix du joueur, activés seulement si le secteur connaît la mécanique. */
+export interface Policies {
+  /** Met l'équipe en chômage temporaire les jours d'intempéries. */
+  readonly weatherUnemployment: boolean;
+  readonly presenceRegistration: boolean;
+  readonly exceedDrivingTime: boolean;
+  /** Ajoute la clause carburant aux nouveaux contrats professionnels. */
+  readonly fuelClause: boolean;
+}
+
+export interface Operations {
+  readonly policies: Policies;
+  readonly permits: readonly Permit[];
+  readonly subcontracts: readonly Subcontract[];
+  readonly weatherUntil: IsoDate | null;
+  /** Prix HTVA d'un litre ; null si le secteur ne le suit pas. */
+  readonly fuelPrice: Euros | null;
 }
 
 export type InvoiceStatus = "open" | "overdue" | "paid" | "written_off";
@@ -706,6 +849,11 @@ export type EventKind =
   | "quote_rejected"
   | "contract_lost"
   | "subcontractor_debt"
+  | "customer_churn"
+  | "vat_error"
+  | "permit_expired"
+  | "tachograph"
+  | "data_breach"
   | "sector_specific";
 
 /** Montants en euros : les effets viennent des fichiers de données. */
@@ -722,6 +870,8 @@ export type EventEffect =
   | { readonly kind: "employee_absence"; readonly days: number }
   | { readonly kind: "payment_delay"; readonly days: number }
   | { readonly kind: "take_over_employee"; readonly wageCategoryCode: string; readonly workShare: Rate }
+  | { readonly kind: "set_policy"; readonly policy: keyof Policies; readonly value: boolean }
+  | { readonly kind: "pay_subcontractor"; readonly withhold: boolean }
   | { readonly kind: "open_judicial_reorganisation" };
 
 /** Ce qui doit exister pour que l'événement survienne ; l'élément tiré remplace {cible} dans le texte. */
@@ -822,6 +972,7 @@ export interface GameState {
   /** 1 au départ ; suit l'indexation des salaires pour les barèmes et les prix du marché. */
   readonly wageIndexFactor: number;
   readonly company: Company;
+  readonly operations: Operations;
   readonly finances: Finances;
   readonly employees: readonly Employee[];
   readonly assets: readonly Asset[];

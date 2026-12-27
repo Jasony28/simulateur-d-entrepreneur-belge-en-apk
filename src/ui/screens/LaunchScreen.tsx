@@ -75,14 +75,14 @@ function NewGameSheet({ replacesSave, onClose }: { readonly replacesSave: boolea
   const [region, setRegion] = useState<Region>("wallonia");
   const [legalForm, setLegalForm] = useState<LegalForm>("sole_proprietor");
   const [sectorId, setSectorId] = useState<SectorId>("cleaning");
-  const capital = sectors[sectorId]?.startingCapital;
-  const [equity, setEquity] = useState(capital?.recommended ?? 0);
+  const capital = sectors[sectorId].startingCapital;
+  const [equity, setEquity] = useState(capital.recommended);
 
   const name = companyName.trim();
   const problem =
     name === ""
       ? "Donnez un nom à votre entreprise."
-      : capital !== undefined && equity < capital.minimum
+      : equity < capital.minimum
         ? `Il faut au moins ${formatMoney(toCents(capital.minimum))} pour ce secteur.`
         : null;
 
@@ -119,6 +119,32 @@ function NewGameSheet({ replacesSave, onClose }: { readonly replacesSave: boolea
           />
         </label>
 
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-semibold">Secteur</legend>
+          <div className="overflow-hidden rounded-md border border-[#9fb0aa]">
+            {sectorChoices.map(({ id, label, jointCommittee, startingCapital }) => {
+              const isSelected = id === sectorId;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setSectorId(id);
+                    setEquity(startingCapital.recommended);
+                  }}
+                  className={`block min-h-13 w-full border-t border-line px-3 py-2 text-left first:border-t-0 ${
+                    isSelected ? "bg-accent text-white" : "text-ink"
+                  }`}
+                >
+                  <span className="block text-[15px] font-semibold">{label}</span>
+                  <span className="block text-sm">{jointCommittee.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
         <Segmented label="Région" options={REGIONS} value={region} onChange={setRegion} />
 
         <div>
@@ -138,35 +164,8 @@ function NewGameSheet({ replacesSave, onClose }: { readonly replacesSave: boolea
           value={equity}
           step={1000}
           onChange={setEquity}
-          {...(capital && { hint: `Conseillé : ${formatMoney(toCents(capital.recommended))}` })}
+          hint={`Conseillé : ${formatMoney(toCents(capital.recommended))}`}
         />
-
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold">Secteur</legend>
-          <div className="overflow-hidden rounded-md border border-[#9fb0aa]">
-            {sectorChoices.map(({ id, label, committee }) => {
-              const isPlayable = sectors[id] !== undefined;
-              const isSelected = id === sectorId;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={!isPlayable}
-                  aria-pressed={isSelected}
-                  onClick={() => setSectorId(id)}
-                  className={`block min-h-13 w-full border-t border-line px-3 py-2 text-left first:border-t-0 ${
-                    isSelected ? "bg-accent text-white" : "bg-paper text-muted"
-                  }`}
-                >
-                  <span className="block text-[15px] font-semibold">{label}</span>
-                  <span className="block text-sm">
-                    {isPlayable ? committee : "Bientôt disponible — Étape 4"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
       </div>
     </Sheet>
   );

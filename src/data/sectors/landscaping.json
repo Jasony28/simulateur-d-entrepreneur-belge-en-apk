@@ -1,0 +1,753 @@
+{
+  "id": "landscaping",
+  "label": "Espaces verts et entretien",
+  "jointCommittee": {
+    "code": "145.04",
+    "label": "CP 145.04 — Parcs et jardins",
+    "workerStatus": "blue_collar",
+    "weeklyHours": 38,
+    "wageCategories": [
+      {
+        "code": "1",
+        "label": "Ouvrier jardinier",
+        "minimumGross": 16.9,
+        "productivity": 1,
+        "teamBonus": 0
+      },
+      {
+        "code": "3",
+        "label": "Jardinier qualifié",
+        "minimumGross": 18.8,
+        "productivity": 1.2,
+        "teamBonus": 0
+      },
+      {
+        "code": "CE",
+        "label": "Chef d'équipe",
+        "minimumGross": 20.6,
+        "productivity": 1.05,
+        "teamBonus": 0.08
+      }
+    ],
+    "indexation": {
+      "months": [
+        1
+      ],
+      "expectedAnnualRate": null
+    },
+    "yearEndBonusRate": 0.08,
+    "yearEndBonusPaidBy": "sector_fund",
+    "extraEmployerContributionRate": 0.13,
+    "weatherUnemploymentAllowed": true,
+    "minimumPartTimeShare": 0.33
+  },
+  "seasonality": [
+    0.45,
+    0.6,
+    1.3,
+    1.6,
+    1.5,
+    1.25,
+    0.95,
+    0.85,
+    1.15,
+    1.1,
+    0.75,
+    0.5
+  ],
+  "weatherSensitivity": 1,
+  "services": [
+    {
+      "id": "garden_care",
+      "label": "Entretien de jardin",
+      "customerKinds": [
+        "private"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 235,
+        "max": 760
+      },
+      "labourHours": {
+        "min": 4.5,
+        "max": 15
+      },
+      "materialShare": 0.05,
+      "requiredAssetTemplateIds": [
+        "mower_kit",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": {
+        "min": 0.1,
+        "max": 0.5
+      },
+      "monthlyActivity": [
+        0.16,
+        0.22,
+        0.76,
+        1.41,
+        1.73,
+        1.73,
+        1.41,
+        1.19,
+        1.41,
+        1.19,
+        0.65,
+        0.16
+      ],
+      "siteValue": null
+    },
+    {
+      "id": "co_ownership_grounds",
+      "label": "Abords de copropriété",
+      "customerKinds": [
+        "association"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 475,
+        "max": 1520
+      },
+      "labourHours": {
+        "min": 9,
+        "max": 29
+      },
+      "materialShare": 0.05,
+      "requiredAssetTemplateIds": [
+        "mower_kit",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": {
+        "min": 0.2,
+        "max": 0.9
+      },
+      "monthlyActivity": [
+        0.32,
+        0.37,
+        0.85,
+        1.33,
+        1.54,
+        1.54,
+        1.33,
+        1.17,
+        1.33,
+        1.17,
+        0.74,
+        0.32
+      ],
+      "siteValue": null
+    },
+    {
+      "id": "municipal_grounds",
+      "label": "Espaces verts communaux",
+      "customerKinds": [
+        "public"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 2300,
+        "max": 5600
+      },
+      "labourHours": {
+        "min": 45,
+        "max": 110
+      },
+      "materialShare": 0.06,
+      "requiredAssetTemplateIds": [
+        "mower_kit",
+        "van",
+        "ride_on_mower"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [
+        "phytolicence"
+      ],
+      "kilometres": null,
+      "wasteTonnes": {
+        "min": 1,
+        "max": 3
+      },
+      "monthlyActivity": [
+        0.42,
+        0.47,
+        0.89,
+        1.26,
+        1.47,
+        1.47,
+        1.26,
+        1.15,
+        1.26,
+        1.1,
+        0.84,
+        0.42
+      ],
+      "siteValue": null
+    },
+    {
+      "id": "company_grounds",
+      "label": "Abords d'entreprise",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 640,
+        "max": 2080
+      },
+      "labourHours": {
+        "min": 12,
+        "max": 40
+      },
+      "materialShare": 0.05,
+      "requiredAssetTemplateIds": [
+        "mower_kit",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": {
+        "min": 0.2,
+        "max": 1
+      },
+      "monthlyActivity": [
+        0.37,
+        0.42,
+        0.85,
+        1.33,
+        1.49,
+        1.49,
+        1.27,
+        1.17,
+        1.27,
+        1.17,
+        0.8,
+        0.37
+      ],
+      "siteValue": null
+    },
+    {
+      "id": "hedges_pruning",
+      "label": "Taille de haies et élagage",
+      "customerKinds": [
+        "private",
+        "association"
+      ],
+      "billing": "one_off",
+      "durationDays": 14,
+      "marketPrice": {
+        "min": 450,
+        "max": 2250
+      },
+      "labourHours": {
+        "min": 8,
+        "max": 40
+      },
+      "materialShare": 0.02,
+      "requiredAssetTemplateIds": [
+        "mower_kit",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": {
+        "min": 0.4,
+        "max": 2.5
+      },
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "garden_design",
+      "label": "Aménagement de jardin",
+      "customerKinds": [
+        "private"
+      ],
+      "billing": "one_off",
+      "durationDays": 35,
+      "marketPrice": {
+        "min": 3200,
+        "max": 15500
+      },
+      "labourHours": {
+        "min": 38,
+        "max": 185
+      },
+      "materialShare": 0.36,
+      "requiredAssetTemplateIds": [
+        "mower_kit",
+        "van",
+        "mini_excavator"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [
+        "trailer_licence"
+      ],
+      "kilometres": null,
+      "wasteTonnes": {
+        "min": 0.5,
+        "max": 4
+      },
+      "monthlyActivity": null,
+      "siteValue": null
+    }
+  ],
+  "assets": [
+    {
+      "id": "mower_kit",
+      "label": "Tondeuses et outils à main",
+      "kind": "machine",
+      "purchasePrice": 2600,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 4,
+      "monthlyRunningCost": 70,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "van",
+      "label": "Utilitaire et remorque",
+      "kind": "vehicle",
+      "purchasePrice": 9500,
+      "monthlyLeasePrice": 390,
+      "leaseMonths": 48,
+      "depreciationYears": 4,
+      "monthlyRunningCost": 300,
+      "massTonnes": 2.8,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "ride_on_mower",
+      "label": "Tondeuse autoportée",
+      "kind": "machine",
+      "purchasePrice": 8900,
+      "monthlyLeasePrice": 235,
+      "leaseMonths": 48,
+      "depreciationYears": 6,
+      "monthlyRunningCost": 85,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "mini_excavator",
+      "label": "Minipelle sur remorque",
+      "kind": "machine",
+      "purchasePrice": 24500,
+      "monthlyLeasePrice": 590,
+      "leaseMonths": 48,
+      "depreciationYears": 7,
+      "monthlyRunningCost": 140,
+      "massTonnes": 2.6,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    }
+  ],
+  "permits": [
+    {
+      "id": "phytolicence",
+      "label": "Phytolicence",
+      "description": "Obligatoire pour acheter et utiliser des produits phytopharmaceutiques professionnels. Exigée dans les marchés communaux.",
+      "cost": 290,
+      "monthlyCost": 0,
+      "hasVat": true,
+      "validityMonths": 72,
+      "minimumHeadcount": 0,
+      "preventsEventTemplateIds": []
+    },
+    {
+      "id": "trailer_licence",
+      "label": "Permis BE pour remorque lourde",
+      "description": "Nécessaire pour tracter la minipelle avec l'utilitaire.",
+      "cost": 850,
+      "monthlyCost": 0,
+      "hasVat": true,
+      "validityMonths": null,
+      "minimumHeadcount": 0,
+      "preventsEventTemplateIds": []
+    }
+  ],
+  "mechanics": [
+    {
+      "kind": "weather_stop",
+      "dailyProbability": [
+        0.17,
+        0.15,
+        0.1,
+        0.07,
+        0.05,
+        0.04,
+        0.04,
+        0.04,
+        0.05,
+        0.08,
+        0.12,
+        0.16
+      ],
+      "spellDays": {
+        "min": 1,
+        "max": 3
+      },
+      "eventTemplateId": "weather_stop"
+    },
+    {
+      "kind": "green_waste",
+      "costPerTonne": 75
+    }
+  ],
+  "events": [
+    {
+      "severity": "critical",
+      "cooldownDays": 25,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 3
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_short",
+      "kind": "worker_sick",
+      "title": "Travailleur malade",
+      "body": "{cible} est absent 3 jours. Le salaire garanti reste à votre charge.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 21
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_long",
+      "kind": "worker_sick",
+      "title": "Absence prolongée",
+      "body": "{cible} est absent 3 semaines. Le salaire garanti de l'ouvrier diminue après 7 jours, puis après 14 jours.",
+      "dailyProbability": 0.002
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 180,
+      "requires": null,
+      "onRaise": [],
+      "choices": [],
+      "voicemailTriggerId": "onss_inspection",
+      "id": "onss_inspection",
+      "kind": "social_inspection",
+      "title": "Contrôle ONSS",
+      "body": "Registre des présences, contrats et Dimona sont en ordre. Aucune sanction.",
+      "dailyProbability": null
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 0,
+      "requires": null,
+      "onRaise": [
+        {
+          "kind": "reputation",
+          "delta": -10
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "onss_dimona_missing",
+      "id": "dimona_missing",
+      "kind": "dimona_missing",
+      "title": "Travail non déclaré constaté",
+      "body": "Aucune Dimona pour : {cible}. Une amende et une cotisation ONSS sont dues sous 30 jours. La situation est régularisée d'office.",
+      "dailyProbability": 0
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 45,
+      "requires": "pending_business_invoice",
+      "onRaise": [
+        {
+          "kind": "payment_delay",
+          "days": 15
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "client_late_payment",
+      "id": "late_customer",
+      "kind": "customer_payment_late",
+      "title": "Paiement retardé",
+      "body": "{cible} annonce 15 jours de retard sur votre facture.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 21,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "unemployment",
+          "label": "Activer le chômage temporaire intempéries",
+          "effects": [
+            {
+              "kind": "set_policy",
+              "policy": "weatherUnemployment",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "label": "Continuer à payer l'équipe",
+          "effects": []
+        }
+      ],
+      "voicemailTriggerId": "worker_weather_stop",
+      "dailyProbability": 0,
+      "id": "weather_stop",
+      "kind": "weather_stop",
+      "title": "Chantiers à l'arrêt",
+      "body": "Le travail extérieur est impossible. Sans chômage temporaire, vous payez les ouvriers à attendre. Avec, l'ONEM les indemnise et vous payez un petit supplément par jour."
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": "vehicle",
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "fast",
+          "label": "Dépannage et réparation immédiate",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Dépannage et réparation",
+              "amount": 820
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "label": "Garage le moins cher, clients prévenus",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Réparation du véhicule",
+              "amount": 460
+            },
+            {
+              "kind": "reputation",
+              "delta": -4
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": "worker_breakdown",
+      "id": "van_breakdown",
+      "kind": "vehicle_breakdown",
+      "title": "Panne du véhicule",
+      "body": "{cible} : le moteur ne démarre plus. La tournée du jour est compromise.",
+      "dailyProbability": 0.004
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 180,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "replace",
+          "label": "Remplacer tout de suite",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Outils remplacés",
+              "amount": 680
+            }
+          ]
+        },
+        {
+          "id": "rent",
+          "label": "Louer en attendant",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Location d'outils",
+              "amount": 290
+            },
+            {
+              "kind": "reputation",
+              "delta": -3
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": null,
+      "dailyProbability": 0.0025,
+      "id": "tool_theft",
+      "kind": "sector_specific",
+      "title": "Vol de matériel",
+      "body": "Des outils ont disparu de la remorque pendant la nuit."
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "pay",
+          "label": "Payer la vitre",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Remplacement de vitre",
+              "amount": 310
+            }
+          ]
+        },
+        {
+          "id": "contest",
+          "label": "Contester",
+          "effects": [
+            {
+              "kind": "reputation",
+              "delta": -6
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": null,
+      "dailyProbability": 0.003,
+      "id": "damage",
+      "kind": "customer_dispute",
+      "title": "Dégât chez un client",
+      "body": "Un jet de pierre a brisé une vitre pendant la tonte."
+    }
+  ],
+  "startingCapital": {
+    "recommended": 28000,
+    "minimum": 17000
+  },
+  "market": {
+    "opportunitiesPerMonth": 7,
+    "maxOpenOpportunities": 6,
+    "startingOpportunities": 3,
+    "opportunityValidityDays": 14,
+    "decisionDays": {
+      "min": 1,
+      "max": 4
+    },
+    "baseAcceptance": 0.6,
+    "priceSensitivity": 3,
+    "customerBudget": {
+      "min": 0.84,
+      "max": 0.97
+    },
+    "startDelayDays": {
+      "min": 2,
+      "max": 8
+    },
+    "privatePaymentTermDays": 15,
+    "longPaymentTermShare": 0.25,
+    "maxPaymentDelayDays": 25,
+    "worstDefaultRate": 0.03,
+    "ownerDailyHours": 6,
+    "productiveShare": 0.85,
+    "priceIndexationShare": 0.8,
+    "startingOverdraftLimit": 2500,
+    "startingOwnerDraw": 1500,
+    "startingAssetTemplateIds": [
+      "mower_kit",
+      "van"
+    ],
+    "fixedCosts": [
+      {
+        "label": "Assurances RC et loi",
+        "monthlyNet": 140,
+        "hasVat": false
+      },
+      {
+        "label": "Comptable et secrétariat social",
+        "monthlyNet": 180,
+        "hasVat": true
+      },
+      {
+        "label": "Dépôt et téléphone",
+        "monthlyNet": 210,
+        "hasVat": true
+      }
+    ],
+    "customerNames": {
+      "private": [
+        "Famille Lambert",
+        "Mme Dubois",
+        "M. Peeters",
+        "Famille Janssens",
+        "Mme Renard",
+        "Famille Claes",
+        "M. Fontaine"
+      ],
+      "business": [
+        "Garage de la Gare",
+        "Entrepôts du Nord",
+        "Clinique dentaire du Parc",
+        "Ateliers du Sillon",
+        "Hôtel des Remparts"
+      ],
+      "public": [
+        "Administration communale",
+        "Centre sportif communal",
+        "École communale du Bois",
+        "CPAS du Centre"
+      ],
+      "association": [
+        "ACP Résidence Les Érables",
+        "ACP Le Belvédère",
+        "ACP Clos des Hêtres",
+        "ACP Quai 14",
+        "ACP Résidence du Lac"
+      ]
+    },
+    "workerNames": [
+      "Nadia B.",
+      "Kevin D.",
+      "Fatima E.",
+      "Luc M.",
+      "Ana R.",
+      "Yassine K.",
+      "Sofie V.",
+      "Marek W.",
+      "Christelle P.",
+      "Ibrahim S.",
+      "Inès L.",
+      "Wout G.",
+      "Paulo F.",
+      "Mireille T.",
+      "Aylin C.",
+      "Didier N."
+    ]
+  }
+}

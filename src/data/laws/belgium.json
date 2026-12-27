@@ -28,7 +28,12 @@
       "IPP limité au revenu professionnel du joueur, sans situation familiale ni autres revenus.",
       "Aides régionales à l'emploi et à l'investissement non incluses.",
       "Montants légaux figés pendant la partie, sauf salaires indexés par le moteur.",
-      "Dimona tardive : infraction signalée, mais non sanctionnée après régularisation."
+      "Dimona tardive : infraction signalée, mais non sanctionnée après régularisation.",
+      "Chômage intempéries : décidé par jour entier pour toute l'équipe ouvrière, sans formalités ONEM.",
+      "Tarif Viapass de la région du siège appliqué à tous les kilomètres ; remboursement du diesel professionnel non modélisé.",
+      "Retenue 30bis : dettes ONSS et fiscales du sous-traitant seulement ; paiement sans retenue = solidarité à hauteur de la retenue omise.",
+      "OSS : TVA versée avec la déclaration ordinaire au lieu d'une déclaration séparée.",
+      "Capacité financière du transporteur comparée aux fonds propres de l'entreprise."
     ]
   },
   "publicHolidays": {
@@ -153,6 +158,15 @@
         "reform"
       ],
       "note": "Taux unique de jeu pour les ventes OSS. En droit : taux du pays du client."
+    },
+    "underchargedVatPenaltyRate": {
+      "value": 0.1,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Amende proportionnelle de base quand trop peu de TVA a été facturée. Barème réel progressif selon la récidive."
     }
   },
   "invoicing": {
@@ -1026,11 +1040,11 @@
     "checkinatworkSiteThreshold": {
       "value": 500000,
       "unit": "EUR/site",
-      "status": "to_verify",
+      "status": "confirmed",
       "varies": [
         "reform"
       ],
-      "note": "Enregistrement des présences sur chantier au-delà de ce montant HTVA."
+      "note": "Montant total du chantier HTVA à partir duquel les présences doivent être enregistrées."
     },
     "decennialLiabilityYears": {
       "value": 10,
@@ -1047,6 +1061,24 @@
       "status": "game_estimate",
       "varies": [],
       "note": "Probabilité mensuelle d'un contrôle ONSS."
+    },
+    "presenceFineMin": {
+      "value": 800,
+      "unit": "EUR",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Présences de chantier non enregistrées : sanction de niveau 3, amende administrative minimale."
+    },
+    "presenceFineMax": {
+      "value": 8000,
+      "unit": "EUR",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Même infraction, amende administrative maximale. Check-in et check-out obligatoires dès le 01/04/2027."
     }
   },
   "kilometreCharge": {
@@ -1085,6 +1117,18 @@
         "reform"
       ],
       "note": "Tarifs mi-2026, une seule source. Bruxelles au-dessus de 12 t : valeur flamande reprise faute de donnée."
+    },
+    "regionsWithVat": {
+      "value": [
+        "wallonia"
+      ],
+      "unit": "region",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "region"
+      ],
+      "note": "En Wallonie, la redevance est soumise à la TVA ; à Bruxelles et en Flandre, c'est une taxe sans TVA."
     }
   },
   "incorporation": {
@@ -1178,6 +1222,69 @@
         "joint_committee"
       ],
       "note": "Supplément employeur par jour de chômage temporaire (5,41 depuis le 01/09/2026 selon une source, 5,31 avant). Règles propres à la CP 124 : une partie des heures perdues reste à charge de l'employeur, non modélisé."
+    }
+  },
+  "transport": {
+    "firstVehicleCapacity": {
+      "value": 9000,
+      "unit": "EUR",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Capacité financière à prouver pour le premier véhicule."
+    },
+    "extraVehicleCapacity": {
+      "value": 5000,
+      "unit": "EUR/vehicle",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Capacité à prouver pour chaque véhicule supplémentaire."
+    },
+    "maxDailyDrivingHours": {
+      "value": 9,
+      "unit": "hours/day",
+      "status": "confirmed",
+      "varies": [],
+      "note": "Conduite journalière maximale ; 10 heures deux fois par semaine (non modélisé)."
+    },
+    "maxWeeklyDrivingHours": {
+      "value": 56,
+      "unit": "hours/week",
+      "status": "confirmed",
+      "varies": [],
+      "note": "Conduite hebdomadaire maximale ; 90 heures sur deux semaines (non modélisé)."
+    },
+    "tachographFineMin": {
+      "value": 300,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Le barème réel dépend des heures dépassées (AR du 08/12/2024, annexe non consultée)."
+    },
+    "tachographFineMax": {
+      "value": 3000,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Plusieurs infractions constatées lors du même contrôle."
+    }
+  },
+  "research": {
+    "withholdingExemptionRate": {
+      "value": 0.8,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Part du précompte des chercheurs que l'entreprise peut garder, pour un projet inscrit chez BELSPO. Conditions de diplôme et plafond des bacheliers non modélisés."
     }
   }
 }

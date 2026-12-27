@@ -1,0 +1,758 @@
+{
+  "id": "construction",
+  "label": "Rénovation et bâtiment",
+  "jointCommittee": {
+    "code": "124",
+    "label": "CP 124 — Construction",
+    "workerStatus": "blue_collar",
+    "weeklyHours": 40,
+    "wageCategories": [
+      {
+        "code": "I",
+        "label": "Manœuvre",
+        "minimumGross": 18.7,
+        "productivity": 1,
+        "teamBonus": 0
+      },
+      {
+        "code": "III",
+        "label": "Ouvrier qualifié",
+        "minimumGross": 21.21,
+        "productivity": 1.25,
+        "teamBonus": 0
+      },
+      {
+        "code": "CE",
+        "label": "Chef d'équipe",
+        "minimumGross": 23.3,
+        "productivity": 1.2,
+        "teamBonus": 0.08
+      }
+    ],
+    "indexation": {
+      "months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "expectedAnnualRate": null
+    },
+    "yearEndBonusRate": 0.09,
+    "yearEndBonusPaidBy": "sector_fund",
+    "extraEmployerContributionRate": 0.24,
+    "weatherUnemploymentAllowed": true,
+    "minimumPartTimeShare": 0.33
+  },
+  "seasonality": [
+    0.7,
+    0.85,
+    1.15,
+    1.25,
+    1.2,
+    1.1,
+    0.6,
+    0.8,
+    1.25,
+    1.2,
+    1.05,
+    0.7
+  ],
+  "weatherSensitivity": 0.9,
+  "services": [
+    {
+      "id": "painting",
+      "label": "Peinture et plafonnage",
+      "customerKinds": [
+        "private",
+        "business"
+      ],
+      "billing": "one_off",
+      "durationDays": 30,
+      "marketPrice": {
+        "min": 1250,
+        "max": 6000
+      },
+      "labourHours": {
+        "min": 24,
+        "max": 116
+      },
+      "materialShare": 0.18,
+      "requiredAssetTemplateIds": [
+        "tools",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "bathroom",
+      "label": "Rénovation de salle de bains",
+      "customerKinds": [
+        "private"
+      ],
+      "billing": "one_off",
+      "durationDays": 45,
+      "marketPrice": {
+        "min": 5450,
+        "max": 12700
+      },
+      "labourHours": {
+        "min": 72,
+        "max": 168
+      },
+      "materialShare": 0.36,
+      "requiredAssetTemplateIds": [
+        "tools",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "facade",
+      "label": "Rénovation de façade",
+      "customerKinds": [
+        "private",
+        "association"
+      ],
+      "billing": "one_off",
+      "durationDays": 50,
+      "marketPrice": {
+        "min": 4600,
+        "max": 16300
+      },
+      "labourHours": {
+        "min": 66,
+        "max": 235
+      },
+      "materialShare": 0.28,
+      "requiredAssetTemplateIds": [
+        "tools",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "roof",
+      "label": "Réfection de toiture",
+      "customerKinds": [
+        "private",
+        "business"
+      ],
+      "billing": "one_off",
+      "durationDays": 60,
+      "marketPrice": {
+        "min": 7500,
+        "max": 22900
+      },
+      "labourHours": {
+        "min": 92,
+        "max": 280
+      },
+      "materialShare": 0.38,
+      "requiredAssetTemplateIds": [
+        "tools",
+        "van",
+        "scaffold"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [
+        "decennial_insurance"
+      ],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "extension",
+      "label": "Extension, gros œuvre",
+      "customerKinds": [
+        "private"
+      ],
+      "billing": "one_off",
+      "durationDays": 120,
+      "marketPrice": {
+        "min": 16800,
+        "max": 42500
+      },
+      "labourHours": {
+        "min": 205,
+        "max": 520
+      },
+      "materialShare": 0.38,
+      "requiredAssetTemplateIds": [
+        "tools",
+        "van",
+        "scaffold"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true,
+      "requiredPermitIds": [
+        "decennial_insurance"
+      ],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "large_site",
+      "label": "Lot sur grand chantier",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "one_off",
+      "durationDays": 90,
+      "marketPrice": {
+        "min": 8400,
+        "max": 31500
+      },
+      "labourHours": {
+        "min": 125,
+        "max": 470
+      },
+      "materialShare": 0.3,
+      "requiredAssetTemplateIds": [
+        "tools",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": 1200000
+    },
+    {
+      "id": "building_upkeep",
+      "label": "Maintenance de bâtiments",
+      "customerKinds": [
+        "business",
+        "association"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 620,
+        "max": 2100
+      },
+      "labourHours": {
+        "min": 11,
+        "max": 37
+      },
+      "materialShare": 0.16,
+      "requiredAssetTemplateIds": [
+        "tools",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    }
+  ],
+  "assets": [
+    {
+      "id": "tools",
+      "label": "Outillage portatif",
+      "kind": "machine",
+      "purchasePrice": 3400,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 4,
+      "monthlyRunningCost": 85,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "van",
+      "label": "Camionnette atelier",
+      "kind": "vehicle",
+      "purchasePrice": 9800,
+      "monthlyLeasePrice": 410,
+      "leaseMonths": 48,
+      "depreciationYears": 4,
+      "monthlyRunningCost": 290,
+      "massTonnes": 3,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "scaffold",
+      "label": "Échafaudage de façade",
+      "kind": "machine",
+      "purchasePrice": 7800,
+      "monthlyLeasePrice": 240,
+      "leaseMonths": 36,
+      "depreciationYears": 8,
+      "monthlyRunningCost": 45,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    }
+  ],
+  "permits": [
+    {
+      "id": "decennial_insurance",
+      "label": "Assurance décennale",
+      "description": "Couvre dix ans la solidité et l'étanchéité du gros œuvre fermé des habitations. Une prime s'ajoute à chaque chantier assuré.",
+      "cost": 480,
+      "monthlyCost": 55,
+      "hasVat": false,
+      "validityMonths": null,
+      "minimumHeadcount": 0,
+      "preventsEventTemplateIds": []
+    }
+  ],
+  "mechanics": [
+    {
+      "kind": "weather_stop",
+      "dailyProbability": [
+        0.15,
+        0.13,
+        0.08,
+        0.05,
+        0.04,
+        0.03,
+        0.03,
+        0.03,
+        0.04,
+        0.06,
+        0.09,
+        0.14
+      ],
+      "spellDays": {
+        "min": 1,
+        "max": 4
+      },
+      "eventTemplateId": "weather_stop"
+    },
+    {
+      "kind": "renovation_vat",
+      "oldDwellingShare": 0.7
+    },
+    {
+      "kind": "site_deposit",
+      "rates": [
+        0,
+        0.2,
+        0.3
+      ],
+      "acceptancePenalty": 0.3,
+      "termDays": 8
+    },
+    {
+      "kind": "decennial_liability",
+      "permitId": "decennial_insurance",
+      "insuranceRate": 0.015
+    },
+    {
+      "kind": "presence_registration",
+      "eventTemplateId": "presence_missing"
+    },
+    {
+      "kind": "subcontracting",
+      "priceShare": 0.8,
+      "dailyHours": 16,
+      "debtProbability": 0.4,
+      "names": [
+        "Façades Moreno",
+        "Toitures du Hainaut",
+        "Plafonnage Lenaerts",
+        "Bati-Services Noël",
+        "Carrelages Rossi",
+        "Electro Dumont"
+      ],
+      "eventTemplateId": "subcontractor_debt"
+    }
+  ],
+  "events": [
+    {
+      "severity": "critical",
+      "cooldownDays": 25,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 3
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_short",
+      "kind": "worker_sick",
+      "title": "Travailleur malade",
+      "body": "{cible} est absent 3 jours. Le salaire garanti reste à votre charge.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 21
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_long",
+      "kind": "worker_sick",
+      "title": "Absence prolongée",
+      "body": "{cible} est absent 3 semaines. Le salaire garanti de l'ouvrier diminue après 7 jours, puis après 14 jours.",
+      "dailyProbability": 0.002
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 180,
+      "requires": null,
+      "onRaise": [],
+      "choices": [],
+      "voicemailTriggerId": "onss_inspection",
+      "id": "onss_inspection",
+      "kind": "social_inspection",
+      "title": "Contrôle ONSS",
+      "body": "Registre des présences, contrats et Dimona sont en ordre. Aucune sanction.",
+      "dailyProbability": null
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 0,
+      "requires": null,
+      "onRaise": [
+        {
+          "kind": "reputation",
+          "delta": -10
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "onss_dimona_missing",
+      "id": "dimona_missing",
+      "kind": "dimona_missing",
+      "title": "Travail non déclaré constaté",
+      "body": "Aucune Dimona pour : {cible}. Une amende et une cotisation ONSS sont dues sous 30 jours. La situation est régularisée d'office.",
+      "dailyProbability": 0
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 45,
+      "requires": "pending_business_invoice",
+      "onRaise": [
+        {
+          "kind": "payment_delay",
+          "days": 15
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "client_late_payment",
+      "id": "late_customer",
+      "kind": "customer_payment_late",
+      "title": "Paiement retardé",
+      "body": "{cible} annonce 15 jours de retard sur votre facture.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 21,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "unemployment",
+          "label": "Activer le chômage temporaire intempéries",
+          "effects": [
+            {
+              "kind": "set_policy",
+              "policy": "weatherUnemployment",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "label": "Continuer à payer l'équipe",
+          "effects": []
+        }
+      ],
+      "voicemailTriggerId": "worker_weather_stop",
+      "dailyProbability": 0,
+      "id": "weather_stop",
+      "kind": "weather_stop",
+      "title": "Chantiers à l'arrêt",
+      "body": "Le travail extérieur est impossible. Sans chômage temporaire, vous payez les ouvriers à attendre. Avec, l'ONEM les indemnise et vous payez un petit supplément par jour."
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": "vehicle",
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "fast",
+          "label": "Dépannage et réparation immédiate",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Dépannage et réparation",
+              "amount": 850
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "label": "Garage le moins cher, clients prévenus",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Réparation du véhicule",
+              "amount": 470
+            },
+            {
+              "kind": "reputation",
+              "delta": -4
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": "worker_breakdown",
+      "id": "van_breakdown",
+      "kind": "vehicle_breakdown",
+      "title": "Panne du véhicule",
+      "body": "{cible} : le moteur ne démarre plus. La tournée du jour est compromise.",
+      "dailyProbability": 0.004
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 30,
+      "requires": null,
+      "onRaise": [
+        {
+          "kind": "reputation",
+          "delta": -4
+        }
+      ],
+      "choices": [
+        {
+          "id": "register",
+          "label": "Enregistrer les présences dès maintenant",
+          "effects": [
+            {
+              "kind": "set_policy",
+              "policy": "presenceRegistration",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "Ne rien changer",
+          "effects": []
+        }
+      ],
+      "voicemailTriggerId": "onss_inspection",
+      "dailyProbability": 0,
+      "id": "presence_missing",
+      "kind": "social_inspection",
+      "title": "Présences non enregistrées",
+      "body": "Sur ce grand chantier, les présences de vos ouvriers devaient être enregistrées auprès de l'ONSS. L'amende est due sous 30 jours."
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 30,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "withhold",
+          "label": "Appliquer la retenue légale",
+          "effects": [
+            {
+              "kind": "pay_subcontractor",
+              "withhold": true
+            }
+          ]
+        },
+        {
+          "id": "pay_all",
+          "label": "Payer toute la facture",
+          "effects": [
+            {
+              "kind": "pay_subcontractor",
+              "withhold": false
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": "subcontractor_30bis",
+      "dailyProbability": 0,
+      "id": "subcontractor_debt",
+      "kind": "subcontractor_debt",
+      "title": "Sous-traitant endetté",
+      "body": "{cible} a des dettes sociales ou fiscales. L'article 30bis vous oblige à retenir une part de sa facture et à la verser à l'ONSS et au fisc. Sans retenue, vous devenez solidaire de ces dettes."
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 75,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "fix",
+          "label": "Réparer à vos frais",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Travaux imprévus",
+              "amount": 620
+            },
+            {
+              "kind": "reputation",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "claim",
+          "label": "Facturer au client",
+          "effects": [
+            {
+              "kind": "reputation",
+              "delta": -5
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": null,
+      "dailyProbability": 0.004,
+      "id": "hidden_defect",
+      "kind": "sector_specific",
+      "title": "Mauvaise surprise",
+      "body": "En ouvrant un mur, l'équipe découvre une canalisation à remplacer."
+    }
+  ],
+  "startingCapital": {
+    "recommended": 32000,
+    "minimum": 20000
+  },
+  "market": {
+    "opportunitiesPerMonth": 6,
+    "maxOpenOpportunities": 6,
+    "startingOpportunities": 3,
+    "opportunityValidityDays": 18,
+    "decisionDays": {
+      "min": 1,
+      "max": 4
+    },
+    "baseAcceptance": 0.6,
+    "priceSensitivity": 3,
+    "customerBudget": {
+      "min": 0.84,
+      "max": 0.97
+    },
+    "startDelayDays": {
+      "min": 4,
+      "max": 14
+    },
+    "privatePaymentTermDays": 15,
+    "longPaymentTermShare": 0.25,
+    "maxPaymentDelayDays": 25,
+    "worstDefaultRate": 0.03,
+    "ownerDailyHours": 6,
+    "productiveShare": 0.85,
+    "priceIndexationShare": 0.8,
+    "startingOverdraftLimit": 2500,
+    "startingOwnerDraw": 1500,
+    "startingAssetTemplateIds": [
+      "tools",
+      "van"
+    ],
+    "fixedCosts": [
+      {
+        "label": "Assurances RC et loi",
+        "monthlyNet": 210,
+        "hasVat": false
+      },
+      {
+        "label": "Comptable et secrétariat social",
+        "monthlyNet": 210,
+        "hasVat": true
+      },
+      {
+        "label": "Dépôt et téléphone",
+        "monthlyNet": 230,
+        "hasVat": true
+      }
+    ],
+    "customerNames": {
+      "private": [
+        "Famille Lambert",
+        "Mme Dubois",
+        "M. Peeters",
+        "Famille Janssens",
+        "Mme Renard",
+        "Famille Claes",
+        "M. Fontaine",
+        "Mme Verlinden"
+      ],
+      "business": [
+        "Immobilière du Parc",
+        "Entreprise générale Delta",
+        "Promotion Les Quais",
+        "Bureau Alto Architectes",
+        "Hôtel des Remparts",
+        "Entrepôts du Nord"
+      ],
+      "public": [],
+      "association": [
+        "ACP Résidence Les Érables",
+        "ACP Le Belvédère",
+        "ACP Clos des Hêtres",
+        "ACP Quai 14",
+        "ACP Résidence du Lac"
+      ]
+    },
+    "workerNames": [
+      "Nadia B.",
+      "Kevin D.",
+      "Fatima E.",
+      "Luc M.",
+      "Ana R.",
+      "Yassine K.",
+      "Sofie V.",
+      "Marek W.",
+      "Christelle P.",
+      "Ibrahim S.",
+      "Inès L.",
+      "Wout G.",
+      "Paulo F.",
+      "Mireille T.",
+      "Aylin C.",
+      "Didier N."
+    ]
+  }
+}

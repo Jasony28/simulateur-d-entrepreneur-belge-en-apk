@@ -14,10 +14,15 @@ const toDate = (date: IsoDate): Date => new Date(`${date}T00:00:00Z`);
 export const formatMoney = (cents: Cents): string => euros.format(Math.round(cents / 100) + 0);
 export const formatExactMoney = (cents: Cents): string => exactEuros.format(cents / 100);
 export const formatNumber = (value: number): string => numbers.format(value);
+const decimals = new Intl.NumberFormat("fr-BE", { maximumFractionDigits: 1 });
+export const formatRate = (value: number): string => decimals.format(value);
 export const formatPercent = (rate: number): string => percents.format(rate);
 export const formatLongDate = (date: IsoDate): string => longDate.format(toDate(date));
 export const formatDate = (date: IsoDate): string => shortDate.format(toDate(date));
 export const formatDateWithYear = (date: IsoDate): string => shortDateWithYear.format(toDate(date));
+
+const countries = new Intl.DisplayNames("fr-BE", { type: "region" });
+export const countryLabel = (code: string): string => countries.of(code) ?? code;
 
 export const vatLabels: Readonly<Record<VatTreatment, string>> = {
   standard_21: "TVA 21 %",

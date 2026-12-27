@@ -1,9 +1,11 @@
 /** Transforme un modèle d'événement du secteur en événement de partie, avec ses effets. */
 import type { Cents, EventEffect, GameState, IsoDate } from "../types/game";
 import { addDays } from "./calendar";
+import { setPolicy } from "./mechanics";
 import { toCents } from "./money";
 import { takeOverEmployee } from "./staffing";
 import { addLiability, buyOnCredit, changeReputation, raiseEvent, type EngineConfig } from "./state";
+import { settleSubcontractor } from "./subcontractorPayment";
 
 const TARGET_PLACEHOLDER = "{cible}";
 
@@ -75,6 +77,10 @@ function applyEffect(
       };
     case "take_over_employee":
       return takeOverEmployee(state, effect.wageCategoryCode, effect.workShare, config);
+    case "set_policy":
+      return setPolicy(state, effect.policy, effect.value);
+    case "pay_subcontractor":
+      return targetId === null ? state : settleSubcontractor(state, targetId, effect.withhold, config);
     case "open_judicial_reorganisation":
       // PRJ : étape 5.
       return state;

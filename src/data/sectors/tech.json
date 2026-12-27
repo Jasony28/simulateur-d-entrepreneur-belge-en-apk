@@ -1,0 +1,588 @@
+{
+  "id": "tech",
+  "label": "Agence web et logiciels",
+  "jointCommittee": {
+    "code": "200",
+    "label": "CP 200 — Employés",
+    "workerStatus": "white_collar",
+    "weeklyHours": 38,
+    "wageCategories": [
+      {
+        "code": "B",
+        "label": "Développeur junior",
+        "minimumGross": 2750,
+        "productivity": 1,
+        "teamBonus": 0
+      },
+      {
+        "code": "C",
+        "label": "Développeur confirmé",
+        "minimumGross": 3450,
+        "productivity": 1.35,
+        "teamBonus": 0
+      },
+      {
+        "code": "D",
+        "label": "Lead technique",
+        "minimumGross": 4500,
+        "productivity": 1.5,
+        "teamBonus": 0.1
+      }
+    ],
+    "indexation": {
+      "months": [
+        1
+      ],
+      "expectedAnnualRate": null
+    },
+    "yearEndBonusRate": 0.08333333333333333,
+    "yearEndBonusPaidBy": "employer",
+    "extraEmployerContributionRate": 0.03,
+    "weatherUnemploymentAllowed": false,
+    "minimumPartTimeShare": 0.33
+  },
+  "seasonality": [
+    1.05,
+    1,
+    1.1,
+    1.05,
+    1,
+    0.95,
+    0.65,
+    0.65,
+    1.2,
+    1.2,
+    1.1,
+    0.8
+  ],
+  "weatherSensitivity": 0,
+  "services": [
+    {
+      "id": "website",
+      "label": "Création de site web",
+      "customerKinds": [
+        "business",
+        "association"
+      ],
+      "billing": "one_off",
+      "durationDays": 45,
+      "marketPrice": {
+        "min": 1900,
+        "max": 8700
+      },
+      "labourHours": {
+        "min": 32,
+        "max": 145
+      },
+      "materialShare": 0.04,
+      "requiredAssetTemplateIds": [
+        "workstation"
+      ],
+      "isImmovableWork": false,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "custom_app",
+      "label": "Application sur mesure",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "one_off",
+      "durationDays": 110,
+      "marketPrice": {
+        "min": 8600,
+        "max": 29000
+      },
+      "labourHours": {
+        "min": 135,
+        "max": 455
+      },
+      "materialShare": 0.05,
+      "requiredAssetTemplateIds": [
+        "workstation",
+        "cloud"
+      ],
+      "isImmovableWork": false,
+      "isOutdoor": false,
+      "requiredPermitIds": [
+        "gdpr"
+      ],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "shop",
+      "label": "Boutique en ligne",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "one_off",
+      "durationDays": 60,
+      "marketPrice": {
+        "min": 3800,
+        "max": 12900
+      },
+      "labourHours": {
+        "min": 62,
+        "max": 212
+      },
+      "materialShare": 0.05,
+      "requiredAssetTemplateIds": [
+        "workstation"
+      ],
+      "isImmovableWork": false,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "maintenance",
+      "label": "Maintenance et hébergement",
+      "customerKinds": [
+        "business",
+        "association",
+        "public"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 155,
+        "max": 640
+      },
+      "labourHours": {
+        "min": 2.2,
+        "max": 9
+      },
+      "materialShare": 0.12,
+      "requiredAssetTemplateIds": [
+        "workstation"
+      ],
+      "isImmovableWork": false,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "saas_business",
+      "label": "Abonnement logiciel, entreprise",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 200,
+        "max": 890
+      },
+      "labourHours": {
+        "min": 2.5,
+        "max": 11
+      },
+      "materialShare": 0.12,
+      "requiredAssetTemplateIds": [
+        "workstation",
+        "cloud"
+      ],
+      "isImmovableWork": false,
+      "isOutdoor": false,
+      "requiredPermitIds": [
+        "gdpr"
+      ],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    },
+    {
+      "id": "saas_consumers",
+      "label": "Abonnements logiciel, particuliers",
+      "customerKinds": [
+        "private"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 190,
+        "max": 910
+      },
+      "labourHours": {
+        "min": 2.5,
+        "max": 12
+      },
+      "materialShare": 0.15,
+      "requiredAssetTemplateIds": [
+        "workstation",
+        "cloud"
+      ],
+      "isImmovableWork": false,
+      "isOutdoor": false,
+      "requiredPermitIds": [
+        "gdpr"
+      ],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null
+    }
+  ],
+  "assets": [
+    {
+      "id": "workstation",
+      "label": "Postes de travail",
+      "kind": "it_equipment",
+      "purchasePrice": 1900,
+      "monthlyLeasePrice": 62,
+      "leaseMonths": 36,
+      "depreciationYears": 3,
+      "monthlyRunningCost": 30,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "cloud",
+      "label": "Plateforme cloud et licences",
+      "kind": "software",
+      "purchasePrice": 1200,
+      "monthlyLeasePrice": 95,
+      "leaseMonths": 12,
+      "depreciationYears": 3,
+      "monthlyRunningCost": 110,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    }
+  ],
+  "permits": [
+    {
+      "id": "gdpr",
+      "label": "Conformité RGPD",
+      "description": "Registre des traitements, contrats de sous-traitance et sauvegardes. Exigée par les clients qui vous confient des données personnelles.",
+      "cost": 1100,
+      "monthlyCost": 45,
+      "hasVat": true,
+      "validityMonths": null,
+      "minimumHeadcount": 0,
+      "preventsEventTemplateIds": [
+        "data_breach"
+      ]
+    },
+    {
+      "id": "research_project",
+      "label": "Projet de recherche inscrit chez BELSPO",
+      "description": "Permet de garder une partie du précompte professionnel des chercheurs. À inscrire avant le début du projet, avec une date de fin réaliste.",
+      "cost": 650,
+      "monthlyCost": 0,
+      "hasVat": true,
+      "validityMonths": 12,
+      "minimumHeadcount": 2,
+      "preventsEventTemplateIds": []
+    }
+  ],
+  "mechanics": [
+    {
+      "kind": "recurring_revenue",
+      "monthlyChurn": 0.025
+    },
+    {
+      "kind": "eu_vat",
+      "foreignShare": 0.3,
+      "countryCodes": [
+        "FR",
+        "NL",
+        "DE",
+        "LU"
+      ]
+    },
+    {
+      "kind": "rd_withholding_exemption",
+      "permitId": "research_project",
+      "eligibleWageCategoryCodes": [
+        "C",
+        "D"
+      ],
+      "researchTimeShare": 0.5
+    }
+  ],
+  "events": [
+    {
+      "severity": "critical",
+      "cooldownDays": 25,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 3
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_short",
+      "kind": "worker_sick",
+      "title": "Travailleur malade",
+      "body": "{cible} est absent 3 jours. Le salaire garanti reste à votre charge.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 21
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_long",
+      "kind": "worker_sick",
+      "title": "Absence prolongée",
+      "body": "{cible} est absent 3 semaines. Le salaire garanti d'un employé reste entièrement à votre charge le premier mois.",
+      "dailyProbability": 0.002
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 180,
+      "requires": null,
+      "onRaise": [],
+      "choices": [],
+      "voicemailTriggerId": "onss_inspection",
+      "id": "onss_inspection",
+      "kind": "social_inspection",
+      "title": "Contrôle ONSS",
+      "body": "Registre des présences, contrats et Dimona sont en ordre. Aucune sanction.",
+      "dailyProbability": null
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 0,
+      "requires": null,
+      "onRaise": [
+        {
+          "kind": "reputation",
+          "delta": -10
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "onss_dimona_missing",
+      "id": "dimona_missing",
+      "kind": "dimona_missing",
+      "title": "Travail non déclaré constaté",
+      "body": "Aucune Dimona pour : {cible}. Une amende et une cotisation ONSS sont dues sous 30 jours. La situation est régularisée d'office.",
+      "dailyProbability": 0
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 45,
+      "requires": "pending_business_invoice",
+      "onRaise": [
+        {
+          "kind": "payment_delay",
+          "days": 15
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "client_late_payment",
+      "id": "late_customer",
+      "kind": "customer_payment_late",
+      "title": "Paiement retardé",
+      "body": "{cible} annonce 15 jours de retard sur votre facture.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 200,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "notify",
+          "label": "Notifier et prévenir les clients",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Analyse et notification",
+              "amount": 850
+            },
+            {
+              "kind": "reputation",
+              "delta": -3
+            }
+          ]
+        },
+        {
+          "id": "hide",
+          "label": "Ne rien dire",
+          "effects": [
+            {
+              "kind": "liability",
+              "liability": "fine",
+              "label": "Amende RGPD",
+              "amount": 6000,
+              "dueInDays": 60
+            },
+            {
+              "kind": "reputation",
+              "delta": -14
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": null,
+      "dailyProbability": 0.003,
+      "id": "data_breach",
+      "kind": "data_breach",
+      "title": "Fuite de données",
+      "body": "Des données de clients ont été exposées. Le RGPD impose de prévenir l'Autorité de protection des données dans les 72 heures."
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 75,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "expert",
+          "label": "Appeler un expert en urgence",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Intervention urgente",
+              "amount": 480
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "label": "Régler le problème vous-même",
+          "effects": [
+            {
+              "kind": "reputation",
+              "delta": -6
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": null,
+      "dailyProbability": 0.004,
+      "id": "outage",
+      "kind": "sector_specific",
+      "title": "Panne de serveur",
+      "body": "Les sites de plusieurs clients sont hors ligne depuis ce matin."
+    }
+  ],
+  "startingCapital": {
+    "recommended": 10000,
+    "minimum": 5000
+  },
+  "market": {
+    "opportunitiesPerMonth": 6,
+    "maxOpenOpportunities": 6,
+    "startingOpportunities": 3,
+    "opportunityValidityDays": 14,
+    "decisionDays": {
+      "min": 1,
+      "max": 4
+    },
+    "baseAcceptance": 0.6,
+    "priceSensitivity": 3,
+    "customerBudget": {
+      "min": 0.84,
+      "max": 0.97
+    },
+    "startDelayDays": {
+      "min": 2,
+      "max": 8
+    },
+    "privatePaymentTermDays": 15,
+    "longPaymentTermShare": 0.35,
+    "maxPaymentDelayDays": 25,
+    "worstDefaultRate": 0.03,
+    "ownerDailyHours": 4.5,
+    "productiveShare": 0.65,
+    "priceIndexationShare": 0.6,
+    "startingOverdraftLimit": 2500,
+    "startingOwnerDraw": 1500,
+    "startingAssetTemplateIds": [
+      "workstation"
+    ],
+    "fixedCosts": [
+      {
+        "label": "Assurance RC professionnelle",
+        "monthlyNet": 75,
+        "hasVat": false
+      },
+      {
+        "label": "Comptable et secrétariat social",
+        "monthlyNet": 190,
+        "hasVat": true
+      },
+      {
+        "label": "Bureau partagé et logiciels",
+        "monthlyNet": 230,
+        "hasVat": true
+      }
+    ],
+    "customerNames": {
+      "private": [
+        "Abonnés de FocusTâches",
+        "Abonnés de BudgetClair",
+        "Abonnés de MenuFacile",
+        "Abonnés de LangueVive"
+      ],
+      "business": [
+        "Cabinet Horizon",
+        "Studio Meridien",
+        "Pharma Distribution",
+        "Bureau Alto Architectes",
+        "Brasserie des Écluses",
+        "Clinique dentaire du Parc",
+        "Immobilière du Parc",
+        "Logistique Atlas",
+        "Maison Verhoeven"
+      ],
+      "public": [
+        "Bibliothèque communale",
+        "Académie de musique",
+        "Maison du tourisme"
+      ],
+      "association": [
+        "ASBL Les Ateliers",
+        "ASBL Coup de Pouce",
+        "Fédération des clubs"
+      ]
+    },
+    "workerNames": [
+      "Nadia B.",
+      "Kevin D.",
+      "Fatima E.",
+      "Luc M.",
+      "Ana R.",
+      "Yassine K.",
+      "Sofie V.",
+      "Marek W.",
+      "Christelle P.",
+      "Ibrahim S.",
+      "Inès L.",
+      "Wout G.",
+      "Paulo F.",
+      "Mireille T.",
+      "Aylin C.",
+      "Didier N."
+    ]
+  }
+}

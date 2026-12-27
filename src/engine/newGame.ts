@@ -43,6 +43,13 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
     weather: "clear",
     wageIndexFactor: 1,
     company,
+    operations: {
+      policies: { weatherUnemployment: false, presenceRegistration: false, exceedDrivingTime: false, fuelClause: false },
+      permits: [],
+      subcontracts: [],
+      weatherUntil: null,
+      fuelPrice: null,
+    },
     finances: {
       bankBalance: 0,
       overdraftLimit: 0,
