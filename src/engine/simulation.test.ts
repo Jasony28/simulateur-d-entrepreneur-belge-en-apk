@@ -1,35 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { belgianLaw as law } from "../data/laws";
-import type { GameState, Invoice, Liability, Loan, SectorConfig } from "../types/game";
+import type { GameState, Invoice, Liability, Loan } from "../types/game";
 import { addMonths, easterSunday, isBusinessDay } from "./calendar";
 import { createNewGame } from "./newGame";
 import { nextRandom } from "./random";
 import { advanceDay, advanceDays, type EngineConfig } from "./simulation";
+import { testSector as sector } from "./testFixtures";
 
-const sector: SectorConfig = {
-  id: "cleaning",
-  label: "Test",
-  jointCommittee: {
-    code: "121",
-    label: "Test",
-    workerStatus: "blue_collar",
-    weeklyHours: 37,
-    wageCategories: [],
-    indexation: { months: [1, 7], expectedAnnualRate: null },
-    yearEndBonusRate: 0,
-    yearEndBonusPaidBy: "sector_fund",
-    extraEmployerContributionRate: 0,
-    weatherUnemploymentAllowed: false,
-    minimumPartTimeShare: 0,
-  },
-  seasonality: Array<number>(12).fill(1),
-  weatherSensitivity: 0,
-  services: [],
-  assets: [],
-  mechanics: [],
-  events: [],
-  startingCapital: { recommended: 0, minimum: 0 },
-};
 const config: EngineConfig = { law, sector };
 
 const newGame = (): GameState =>

@@ -1,0 +1,128 @@
+/**
+ * Sauvegarde locale. Sur Android : @capacitor/preferences. Dans le navigateur (dev) : localStorage.
+ *
+ * Pour changer la structure de SaveFile : augmenter CURRENT_SCHEMA_VERSION et ajouter dans
+ * MIGRATIONS la fonction qui part de l'ancienne version.
+ */
+import { Capacitor } from "@capacitor/core";
+import { Preferences } from "@capacitor/preferences";
+import type { AppSettings, GameState, SaveFile } from "../types/game";
+
+export const CURRENT_SCHEMA_VERSION = 1;
+
+type RawSave = Readonly<Record<string, unknown>>;
+export type Migration = (save: RawSave) => RawSave;
+
+/** Clé = version de départ ; la fonction rend une sauvegarde à la version suivante. */
+const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+
+const SAVE_KEY = "patron-be.save";
+const UNREADABLE_SAVE_KEY = "patron-be.save.unreadable";
+
+export interface KeyValueStore {
+  readonly get: (key: string) => Promise<string | null>;
+  readonly set: (key: string, value: string) => Promise<void>;
+}
+
+const preferencesStore: KeyValueStore = {
+  get: async (key) => (await Preferences.get({ key })).value,
+  set: (key, value) => Preferences.set({ key, value }),
+};
+
+const localStorageStore: KeyValueStore = {
+  get: async (key) => localStorage.getItem(key),
+  set: async (key, value) => localStorage.setItem(key, value),
+};
+
+export const defaultStore = (): KeyValueStore =>
+  Capacitor.isNativePlatform() ? preferencesStore : localStorageStore;
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  audio: { voiceVolume: 1, sfxVolume: 0.7, muted: false },
+  hapticsEnabled: true,
+};
+
+export const createSaveFile = (settings: AppSettings, game: GameState | null): SaveFile => ({
+  schemaVersion: CURRENT_SCHEMA_VERSION,
+  settings,
+  game,
+});
+
+const isRecord = (value: unknown): value is RawSave =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Applique les migrations une version à la fois. Lève une erreur si la sauvegarde est inutilisable. */
+export function migrateSave(
+  raw: unknown,
+  targetVersion: number = CURRENT_SCHEMA_VERSION,
+  migrations: Readonly<Record<number, Migration>> = MIGRATIONS,
+): RawSave {
+  if (!isRecord(raw) || !Number.isInteger(raw["schemaVersion"])) throw new Error("Sauvegarde illisible");
+  let save = raw;
+  let version = raw["schemaVersion"] as number;
+  if (version > targetVersion) throw new Error(`Sauvegarde créée par une version plus récente (${version})`);
+  for (; version < targetVersion; version += 1) {
+    const migrate = migrations[version];
+    if (migrate === undefined) throw new Error(`Migration manquante depuis la version ${version}`);
+    save = { ...migrate(save), schemaVersion: version + 1 };
+  }
+  if (!isRecord(save["settings"]) || !(save["game"] === null || isRecord(save["game"]))) {
+    throw new Error("Sauvegarde incomplète");
+  }
+  return save;
+}
+
+export type LoadResult =
+  | { readonly status: "loaded"; readonly save: SaveFile }
+  | { readonly status: "empty" }
+  /** La sauvegarde d'origine a été mise de côté, elle n'est pas perdue. */
+  | { readonly status: "unreadable"; readonly reason: string };
+
+export async function loadSave(store: KeyValueStore = defaultStore()): Promise<LoadResult> {
+  const text = await store.get(SAVE_KEY);
+  if (text === null) return { status: "empty" };
+  try {
+    return { status: "loaded", save: migrateSave(JSON.parse(text)) as unknown as SaveFile };
+  } catch (error) {
+    await store.set(UNREADABLE_SAVE_KEY, text);
+    return { status: "unreadable", reason: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+export const writeSave = (save: SaveFile, store: KeyValueStore = defaultStore()): Promise<void> =>
+  store.set(SAVE_KEY, JSON.stringify(save));
+
+export interface Autosave {
+  /** À appeler à chaque changement ; les écritures rapprochées sont regroupées. */
+  readonly schedule: (save: SaveFile) => void;
+  /** Écrit tout de suite. À appeler quand l'application passe en arrière-plan ou se ferme. */
+  readonly flush: () => Promise<void>;
+}
+
+export function createAutosave(
+  onError: (error: unknown) => void,
+  store: KeyValueStore = defaultStore(),
+  delayMs = 500,
+): Autosave {
+  let pending: SaveFile | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  // Les écritures se suivent : une ancienne ne peut pas finir après une plus récente.
+  let queue: Promise<void> = Promise.resolve();
+
+  const flush = (): Promise<void> => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    const save = pending;
+    pending = null;
+    if (save !== null) queue = queue.then(() => writeSave(save, store)).catch(onError);
+    return queue;
+  };
+
+  return {
+    schedule: (save) => {
+      pending = save;
+      timer ??= setTimeout(() => void flush(), delayMs);
+    },
+    flush,
+  };
+}

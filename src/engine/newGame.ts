@@ -1,5 +1,6 @@
-import type { Cents, Company, Euros, GameState, IsoDate, LawConfig, LegalForm, Region, SectorId } from "../types/game";
-import { postToBank, refreshCashPosition } from "./simulation";
+import type { Cents, Company, GameState, IsoDate, LawConfig, LegalForm, Region, SectorId } from "../types/game";
+import { toCents } from "./money";
+import { emptyFiscalYear, postToBank, recordExpense, refreshCashPosition } from "./simulation";
 
 export interface NewGameOptions {
   readonly companyName: string;
@@ -10,8 +11,6 @@ export interface NewGameOptions {
   readonly startingEquity: Cents;
   readonly seed: number;
 }
-
-export const toCents = (euros: Euros): Cents => Math.round(euros * 100);
 
 export function createNewGame(options: NewGameOptions, law: LawConfig): GameState {
   const { bceRegistrationCost, vatActivationCost, srlTotalCost } = law.incorporation;
@@ -48,12 +47,17 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
         deductibleVat: 0,
         withholdingTax: 0,
         socialSecurity: 0,
+        holidayContribution: 0,
         selfEmployedContributions: 0,
         incomeTax: 0,
       },
       taxReserve: 0,
       availableCash: 0,
       daysInPaymentDefault: 0,
+      monthExpenses: 0,
+      fiscalYear: emptyFiscalYear(law),
+      closedFiscalYears: [],
+      taxLossCarryForward: 0,
     },
     employees: [],
     assets: [],
@@ -69,5 +73,6 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
   };
 
   const funded = postToBank(empty, "equity", options.startingEquity, "Apport de départ");
-  return refreshCashPosition(postToBank(funded, "incorporation", -setupCost, "Frais de constitution"));
+  const paid = postToBank(funded, "incorporation", -setupCost, "Frais de constitution");
+  return refreshCashPosition(recordExpense(paid, setupCost));
 }

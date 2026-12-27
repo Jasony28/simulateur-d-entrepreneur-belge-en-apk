@@ -99,6 +99,7 @@ export interface LawConfig {
     readonly monthlyDueDay: LawParam<number>;
     readonly reverseChargeRate: LawParam<Rate>;
     readonly ossThreshold: LawParam<Euros>;
+    readonly ossAverageRate: LawParam<Rate>;
   };
   readonly invoicing: {
     readonly defaultPaymentTermDays: LawParam<number>;
@@ -118,11 +119,14 @@ export interface LawConfig {
     readonly maxLumpSumBenefitsShare: LawParam<Rate>;
     readonly prepaymentSurchargeRate: LawParam<Rate>;
     readonly prepaymentCredits: LawParam<readonly { readonly dueOn: MonthDay; readonly rate: Rate }[]>;
+    readonly prepaymentExemptYears: LawParam<number>;
+    readonly assessmentDue: LawParam<MonthDay>;
   };
   readonly dividends: {
     readonly withholdingRate: LawParam<Rate>;
     readonly vvprBisRate: LawParam<Rate>;
     readonly requiresNetAssetAndLiquidityTests: LawParam<boolean>;
+    readonly liquidityTestMonths: LawParam<number>;
   };
   readonly personalIncomeTax: {
     readonly brackets: LawParam<readonly TaxBracket[]>;
@@ -134,6 +138,7 @@ export interface LawConfig {
     readonly rates: LawParam<readonly Rate[]>;
     readonly professionalExpenseRate: LawParam<Rate>;
     readonly professionalExpenseCeiling: LawParam<Euros>;
+    readonly directorExpenseRate: LawParam<Rate>;
     readonly monthlyDueDay: LawParam<number>;
   };
   readonly selfEmployedContributions: {
@@ -143,6 +148,7 @@ export interface LawConfig {
     readonly starterQuarters: LawParam<number>;
     readonly managementFeeRate: LawParam<Rate>;
     readonly regularisationDelayYears: LawParam<number>;
+    readonly provisionalReferenceYears: LawParam<number>;
     readonly latePenaltyRate: LawParam<Rate>;
   };
   readonly employerContributions: {
@@ -151,6 +157,7 @@ export interface LawConfig {
     readonly blueCollarBaseMultiplier: LawParam<number>;
     readonly blueCollarHolidayQuarterlyRate: LawParam<Rate>;
     readonly blueCollarHolidayAnnualRate: LawParam<Rate>;
+    readonly blueCollarHolidayAnnualDue: LawParam<MonthDay>;
     readonly blueCollarHolidayPayWithholding: LawParam<Rate>;
     readonly quarterlyWageCeiling: LawParam<Euros>;
     readonly dueDayAfterQuarter: LawParam<number>;
@@ -160,6 +167,7 @@ export interface LawConfig {
     readonly annualDaysFullTime: LawParam<number>;
     readonly whiteCollarDoublePayRate: LawParam<Rate>;
     readonly whiteCollarDoublePayMonth: LawParam<number>;
+    readonly whiteCollarDoublePayContributionShare: LawParam<Rate>;
   };
   readonly sickPay: {
     readonly blueCollar: LawParam<readonly SickPayTier[]>;
@@ -167,6 +175,9 @@ export interface LawConfig {
     readonly whiteCollar: LawParam<readonly SickPayTier[]>;
     readonly longSicknessContributionRate: LawParam<Rate>;
     readonly longSicknessMinHeadcount: LawParam<number>;
+  };
+  readonly temporaryUnemployment: {
+    readonly weatherEmployerDailySupplement: LawParam<Euros>;
   };
   readonly dismissal: {
     readonly noticeWeeks: LawParam<readonly NoticeTier[]>;
@@ -176,12 +187,14 @@ export interface LawConfig {
   readonly wageIndexation: {
     readonly cappedCycleStarts: LawParam<readonly IsoDate[]>;
     readonly cappedMonthlyWage: LawParam<Euros>;
+    readonly pivotStep: LawParam<Rate>;
     readonly defaultAnnualRate: LawParam<Rate>;
   };
   readonly compliance: {
     readonly dimonaFineMin: LawParam<Euros>;
     readonly dimonaFineMax: LawParam<Euros>;
     readonly dimonaSolidarityContribution: LawParam<Euros>;
+    readonly onssInspectionMonthlyProbability: LawParam<Rate>;
     readonly subcontractorOnssWithholding: LawParam<Rate>;
     readonly subcontractorTaxWithholding: LawParam<Rate>;
     readonly subcontractorSelfEmployedWithholding: LawParam<Rate>;
@@ -362,6 +375,8 @@ export interface Employee {
     readonly until: IsoDate;
   } | null;
   readonly holidayDaysLeft: number;
+  /** Dernière indexation : l'indexation plafonnée ne joue qu'une fois par cycle. */
+  readonly lastIndexedOn: IsoDate | null;
 }
 
 export type AssetKind = "vehicle" | "machine" | "it_equipment" | "software";
@@ -512,7 +527,10 @@ export type LiabilityKind =
   | "supplier"
   | "fine";
 
-/** Dette certaine avec échéance. Un impôt pas encore déclaré est dans `accruals`. */
+/**
+ * Dette certaine avec échéance (montant négatif = remboursement à recevoir).
+ * Un impôt pas encore déclaré est dans `accruals`.
+ */
 export interface Liability {
   readonly id: EntityId;
   readonly kind: LiabilityKind;
@@ -530,7 +548,27 @@ export interface Accruals {
   readonly deductibleVat: Cents;
   readonly withholdingTax: Cents;
   readonly socialSecurity: Cents;
+  /** Vacances ouvriers de l'année, réclamées en une fois l'année suivante. */
+  readonly holidayContribution: Cents;
   readonly selfEmployedContributions: Cents;
+  readonly incomeTax: Cents;
+}
+
+/** Cumuls de l'année civile en cours, remis à zéro à la clôture. */
+export interface FiscalYearToDate {
+  readonly expenses: Cents;
+  /** Rémunération brute versée au dirigeant de SRL. */
+  readonly ownerRemuneration: Cents;
+  readonly provisionalContributions: Cents;
+  /** Versements anticipés, dans l'ordre de corporateTax.prepaymentCredits. */
+  readonly prepayments: readonly Cents[];
+}
+
+export interface FiscalYearResult {
+  readonly year: number;
+  readonly profitBeforeTax: Cents;
+  /** Revenu professionnel du dirigeant, base des cotisations d'indépendant. */
+  readonly ownerIncome: Cents;
   readonly incomeTax: Cents;
 }
 
@@ -541,6 +579,7 @@ export type LedgerCategory =
   | "loan"
   | "asset"
   | "overhead"
+  | "owner_draw"
   | LiabilityKind;
 
 /** Mouvement bancaire. La somme du journal égale toujours le solde bancaire. */
@@ -563,6 +602,11 @@ export interface Finances {
   readonly availableCash: Cents;
   /** Jours consécutifs avec au moins une dette échue impayée. */
   readonly daysInPaymentDefault: number;
+  /** Charges du mois en cours, base du résultat mensuel. */
+  readonly monthExpenses: Cents;
+  readonly fiscalYear: FiscalYearToDate;
+  readonly closedFiscalYears: readonly FiscalYearResult[];
+  readonly taxLossCarryForward: Cents;
 }
 
 export interface MonthlyMetrics {
@@ -577,8 +621,8 @@ export interface MonthlyMetrics {
   readonly receivables: Cents;
   readonly overdueReceivables: Cents;
   readonly headcount: number;
-  /** null tant que les charges ne sont pas calculées (étape 2). */
-  readonly operatingResult: Cents | null;
+  /** CA facturé moins charges du mois, avant impôt sur le bénéfice. */
+  readonly operatingResult: Cents;
 }
 
 // ---------------------------------------------------------------------------
@@ -598,6 +642,14 @@ export type EventKind =
   | "tax_inspection"
   | "vehicle_breakdown"
   | "customer_dispute"
+  | "wage_indexation"
+  | "vat_deadline"
+  | "loan_approved"
+  | "loan_refused"
+  | "dimona_missing"
+  | "weather_stop"
+  | "quote_signed"
+  | "subcontractor_debt"
   | "sector_specific";
 
 export type EventEffect =
@@ -648,11 +700,12 @@ export type CallerRole =
   | "accountant"
   | "customer"
   | "supplier"
+  | "subcontractor"
   | "social_inspector"
   | "tax_office"
   | "bailiff";
 
-/** Associe un événement critique à un identifiant de audioManifest.ts (étape 2). */
+/** Associe un événement à une ou plusieurs voix de audioManifest.ts. */
 export interface VoicemailTrigger {
   readonly id: string;
   readonly eventKind: EventKind;

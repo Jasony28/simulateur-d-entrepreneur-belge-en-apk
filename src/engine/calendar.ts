@@ -21,6 +21,31 @@ export const yearMonthOf = (date: IsoDate): YearMonth => date.slice(0, 7);
 
 export const isMonthEnd = (date: IsoDate): boolean => yearMonthOf(addDays(date, 1)) !== yearMonthOf(date);
 
+export const isQuarterEnd = (date: IsoDate): boolean => isMonthEnd(date) && monthOf(date) % 3 === 0;
+
+export const yearOf = (date: IsoDate): number => Number(date.slice(0, 4));
+
+/** 1 = janvier. */
+export const monthOf = (date: IsoDate): number => Number(date.slice(5, 7));
+
+export const isWeekday = (date: IsoDate): boolean => {
+  const weekday = toUtc(date).getUTCDay();
+  return weekday !== 0 && weekday !== 6;
+};
+
+export const daysBetween = (from: IsoDate, to: IsoDate): number =>
+  Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / DAY_MS);
+
+/** Mois entiers écoulés entre deux dates, jamais négatif. */
+export function monthsBetween(from: IsoDate, to: IsoDate): number {
+  const months = (yearOf(to) - yearOf(from)) * 12 + monthOf(to) - monthOf(from);
+  return Math.max(0, to.slice(8) < from.slice(8) ? months - 1 : months);
+}
+
+/** Nombre de trimestres civils entre deux dates : 0 si elles sont dans le même. */
+export const quartersBetween = (from: IsoDate, to: IsoDate): number =>
+  (yearOf(to) - yearOf(from)) * 4 + Math.ceil(monthOf(to) / 3) - Math.ceil(monthOf(from) / 3);
+
 /** Dimanche de Pâques, algorithme grégorien de Meeus/Jones/Butcher. */
 export function easterSunday(year: number): IsoDate {
   const a = year % 19;
@@ -41,11 +66,10 @@ export function easterSunday(year: number): IsoDate {
 
 export function isPublicHoliday(date: IsoDate, law: LawConfig): boolean {
   if (law.publicHolidays.fixed.value.includes(date.slice(5))) return true;
-  const easter = easterSunday(Number(date.slice(0, 4)));
+  const easter = easterSunday(yearOf(date));
   return law.publicHolidays.easterOffsets.value.some((offset) => addDays(easter, offset) === date);
 }
 
 export function isBusinessDay(date: IsoDate, law: LawConfig): boolean {
-  const weekday = toUtc(date).getUTCDay();
-  return weekday !== 0 && weekday !== 6 && !isPublicHoliday(date, law);
+  return isWeekday(date) && !isPublicHoliday(date, law);
 }

@@ -8,9 +8,12 @@
  * Étapes marquées [SQUELETTE] : elles rendent l'état inchangé et décrivent ce qui sera codé.
  */
 import type {
+  Accruals,
   Cents,
+  FiscalYearToDate,
   GameState,
   Invoice,
+  IsoDate,
   LawConfig,
   LedgerCategory,
   Liability,
@@ -20,7 +23,29 @@ import type {
   RandomEvent,
   SectorConfig,
 } from "../types/game";
-import { addDays, addMonths, isMonthEnd, yearMonthOf } from "./calendar";
+import { computeDirectorPayslip, computePayrollRun, indexEmployee, scheduledIndexationRate } from "./belgianPayroll";
+import {
+  computeCorporateTax,
+  computePersonalIncomeTax,
+  computeVatReturn,
+  isVatPeriodEnd,
+  peppolMonthlyCharge,
+  prepaymentPeriod,
+  quarterlySelfEmployedContribution,
+  selfEmployedRegularisation,
+  vatRegimeAfter,
+} from "./belgianTax";
+import {
+  addDays,
+  addMonths,
+  isMonthEnd,
+  isQuarterEnd,
+  monthOf,
+  quartersBetween,
+  yearMonthOf,
+  yearOf,
+} from "./calendar";
+import { sumCents } from "./money";
 
 /** Données fixes, injectées : le moteur n'importe ni loi ni secteur. */
 export interface EngineConfig {
@@ -42,8 +67,9 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   collectCustomerPayments,
   markOverdueInvoices,
   runPayroll,
-  fileTaxReturns,
+  chargeFixedCosts,
   payLoanInstalments,
+  fileTaxReturns,
   settleDueLiabilities,
   updateAssets,
   rollRandomEvents,
@@ -163,20 +189,283 @@ export function markOverdueInvoices(state: GameState): GameState {
 }
 
 /**
- * [SQUELETTE, étape 2 : belgianPayroll.ts] En fin de mois, crée une dette « wages » pour le net
- * et alimente `accruals` (précompte, ONSS). Gère pécules, prime de fin d'année, salaire garanti,
- * indexation et réductions premiers engagements.
+ * Le dernier jour du mois : salaires, rémunération du dirigeant, puis indexation pour le mois
+ * suivant. Les nets sont payés le jour même ; précompte et ONSS rejoignent la réserve.
  */
-export function runPayroll(state: GameState, _config: EngineConfig): GameState {
-  return state;
+export function runPayroll(state: GameState, { law, sector }: EngineConfig): GameState {
+  if (!isMonthEnd(state.currentDate)) return state;
+
+  const run = computePayrollRun(state.employees, state.currentDate, sector.jointCommittee, law);
+  let next = addLiability(state, "wages", "Salaires nets", run.netWages, state.currentDate);
+  next = addAccruals(next, {
+    withholdingTax: run.withholdingTax,
+    socialSecurity: run.socialSecurity,
+    holidayContribution: run.annualHolidayContribution,
+  });
+  next = recordExpense(next, run.employerCost);
+  return indexWages(payOwner(next, law), { law, sector });
+}
+
+/** SRL : rémunération avec précompte. Personne physique : prélèvement privé, qui n'est pas une charge. */
+function payOwner(state: GameState, law: LawConfig): GameState {
+  const { legalForm, ownerMonthlyDraw } = state.company;
+  if (ownerMonthlyDraw <= 0) return state;
+  if (legalForm === "sole_proprietor") {
+    return canPay(state, ownerMonthlyDraw)
+      ? postToBank(state, "owner_draw", -ownerMonthlyDraw, "Prélèvement privé")
+      : state;
+  }
+  const payslip = computeDirectorPayslip(ownerMonthlyDraw, law);
+  const owed = addLiability(state, "wages", "Rémunération nette du dirigeant", payslip.net, state.currentDate);
+  const accrued = recordExpense(addAccruals(owed, { withholdingTax: payslip.withholdingTax }), payslip.gross);
+  return updateFiscalYear(accrued, {
+    ownerRemuneration: accrued.finances.fiscalYear.ownerRemuneration + payslip.gross,
+  });
+}
+
+function indexWages(state: GameState, { law, sector }: EngineConfig): GameState {
+  const effectiveOn = addDays(state.currentDate, 1);
+  const rate = scheduledIndexationRate(monthOf(effectiveOn), sector.jointCommittee, law);
+  const isStaff = ({ startsOn, endsOn }: GameState["employees"][number]): boolean =>
+    startsOn <= state.currentDate && (endsOn === null || endsOn >= effectiveOn);
+  if (rate === 0 || !state.employees.some(isStaff)) return state;
+
+  const indexed: GameState = {
+    ...state,
+    employees: state.employees.map((employee) =>
+      isStaff(employee) ? indexEmployee(employee, rate, effectiveOn, sector.jointCommittee, law) : employee,
+    ),
+  };
+  return raiseEvent(indexed, {
+    kind: "wage_indexation",
+    severity: "warning",
+    title: "Indexation des salaires",
+    body: "Les salaires augmentent dès le mois prochain.",
+    relatedEntityId: null,
+    voicemailTriggerId: "accountant_wage_indexation",
+  });
+}
+
+/** Frais fixes légaux du mois : abonnement Peppol. Assurances et loyers viendront à l'étape 3. */
+export function chargeFixedCosts(state: GameState, { law }: EngineConfig): GameState {
+  if (!isMonthEnd(state.currentDate)) return state;
+  const { net, vat, deductibleVat } = peppolMonthlyCharge(state.currentDate, state.company.vatRegime, law);
+  const owed = addLiability(state, "supplier", "Abonnement Peppol", net + vat, state.currentDate);
+  return recordExpense(addAccruals(owed, { deductibleVat }), net + vat - deductibleVat);
 }
 
 /**
- * [SQUELETTE, étape 2 : belgianTax.ts] En fin de période, transforme `accruals` en dettes à
- * échéance : TVA, précompte, ONSS, cotisations du dirigeant, ISoc ou IPP, versements anticipés.
+ * Le dernier jour du mois, transforme les sommes accumulées en dettes à échéance : cotisations
+ * du dirigeant, TVA, précompte, ONSS, puis impôt sur le bénéfice (estimé chaque mois, dû une
+ * fois l'année close).
  */
-export function fileTaxReturns(state: GameState, _config: EngineConfig): GameState {
-  return state;
+export function fileTaxReturns(state: GameState, { law }: EngineConfig): GameState {
+  if (!isMonthEnd(state.currentDate)) return state;
+  const steps = [
+    accrueOwnerContributions,
+    fileVatReturn,
+    declarePayrollCharges,
+    monthOf(state.currentDate) === 12 ? closeFiscalYear : accrueIncomeTax,
+  ];
+  return steps.reduce((current, step) => step(current, law), state);
+}
+
+/** Réserve un tiers de la cotisation chaque mois ; elle est due le dernier jour du trimestre. */
+function accrueOwnerContributions(state: GameState, law: LawConfig): GameState {
+  const { currentDate, company, finances } = state;
+  const referenceYear = yearOf(currentDate) - law.selfEmployedContributions.provisionalReferenceYears.value;
+  const referenceIncome = finances.closedFiscalYears.find(({ year }) => year === referenceYear)?.ownerIncome ?? null;
+  const quarterNumber = quartersBetween(company.foundedOn, currentDate) + 1;
+  const quarterly = quarterlySelfEmployedContribution(referenceIncome, quarterNumber, law);
+
+  const monthOfQuarter = ((monthOf(currentDate) - 1) % 3) + 1;
+  const target = Math.round((quarterly * monthOfQuarter) / 3);
+  const increase = target - finances.accruals.selfEmployedContributions;
+  const accrued = updateFiscalYear(
+    recordExpense(addAccruals(state, { selfEmployedContributions: increase }), increase),
+    { provisionalContributions: finances.fiscalYear.provisionalContributions + increase },
+  );
+  if (!isQuarterEnd(currentDate)) return accrued;
+  return addLiability(
+    addAccruals(accrued, { selfEmployedContributions: -target }),
+    "self_employed_contributions",
+    "Cotisations sociales du dirigeant",
+    target,
+    currentDate,
+  );
+}
+
+function fileVatReturn(state: GameState, law: LawConfig): GameState {
+  const { vatRegime } = state.company;
+  if (vatRegime === "franchise" || !isVatPeriodEnd(vatRegime, state.currentDate)) return state;
+
+  const { outputVat, deductibleVat } = state.finances.accruals;
+  const vatReturn = computeVatReturn(outputVat, deductibleVat, vatRegime, state.currentDate, law);
+  const filed = addLiability(
+    addAccruals(state, { outputVat: -outputVat, deductibleVat: vatReturn.creditCarriedForward - deductibleVat }),
+    "vat",
+    "Déclaration TVA",
+    vatReturn.amountDue,
+    vatReturn.dueOn,
+  );
+  if (vatReturn.amountDue === 0) return filed;
+  return raiseEvent(filed, {
+    kind: "vat_deadline",
+    severity: "warning",
+    title: "Échéance TVA",
+    body: `La TVA de la période est à payer pour le ${vatReturn.dueOn}.`,
+    relatedEntityId: null,
+    voicemailTriggerId: "accountant_vat_deadline",
+  });
+}
+
+/** Précompte chaque mois, ONSS chaque trimestre, vacances ouvriers une fois par an. */
+function declarePayrollCharges(state: GameState, law: LawConfig): GameState {
+  const { currentDate } = state;
+  const { withholdingTax, socialSecurity, holidayContribution } = state.finances.accruals;
+  const onss = law.employerContributions;
+
+  let next = addLiability(
+    addAccruals(state, { withholdingTax: -withholdingTax }),
+    "withholding_tax",
+    "Précompte professionnel",
+    withholdingTax,
+    addMonths(currentDate, 1, law.withholdingTax.monthlyDueDay.value),
+  );
+  if (isQuarterEnd(currentDate)) {
+    next = addLiability(
+      addAccruals(next, { socialSecurity: -socialSecurity }),
+      "social_security",
+      "ONSS du trimestre",
+      socialSecurity,
+      addMonths(currentDate, 1, onss.dueDayAfterQuarter.value),
+    );
+  }
+  if (monthOf(currentDate) === 12) {
+    next = addLiability(
+      addAccruals(next, { holidayContribution: -holidayContribution }),
+      "social_security",
+      "Vacances annuelles des ouvriers",
+      holidayContribution,
+      `${yearOf(currentDate) + 1}-${onss.blueCollarHolidayAnnualDue.value}`,
+    );
+  }
+  return next;
+}
+
+/** Bénéfice de l'année civile en cours, avant impôt sur le bénéfice. */
+export function profitToDate(state: GameState): Cents {
+  const year = yearOf(state.currentDate);
+  return revenueWhere(state, (invoice) => yearOf(invoice.issuedOn) === year) - state.finances.fiscalYear.expenses;
+}
+
+interface IncomeTaxAssessment {
+  readonly total: Cents;
+  readonly balanceDue: Cents;
+}
+
+function assessIncomeTax(state: GameState, law: LawConfig, directorRemuneration: Cents): IncomeTaxAssessment {
+  const { fiscalYear, taxLossCarryForward } = state.finances;
+  const taxableProfit = Math.max(0, profitToDate(state) - taxLossCarryForward);
+  if (state.company.legalForm === "srl") {
+    return computeCorporateTax(
+      {
+        taxableProfit,
+        directorRemuneration,
+        fiscalYearNumber: yearOf(state.currentDate) - yearOf(state.company.foundedOn) + 1,
+        prepayments: fiscalYear.prepayments,
+      },
+      law,
+    );
+  }
+  const total = computePersonalIncomeTax(taxableProfit, law);
+  return { total, balanceDue: total - sumCents(fiscalYear.prepayments) };
+}
+
+/** Met en réserve l'impôt estimé sur le bénéfice réalisé depuis janvier. */
+function accrueIncomeTax(state: GameState, law: LawConfig): GameState {
+  const month = monthOf(state.currentDate);
+  const annualisedRemuneration = Math.round((state.finances.fiscalYear.ownerRemuneration * 12) / month);
+  const estimate = Math.max(0, assessIncomeTax(state, law, annualisedRemuneration).balanceDue);
+  return addAccruals(state, { incomeTax: estimate - state.finances.accruals.incomeTax });
+}
+
+/** Clôture au 31 décembre : impôt définitif, régularisation des cotisations, pertes reportées. */
+function closeFiscalYear(state: GameState, law: LawConfig): GameState {
+  const { company, finances, currentDate } = state;
+  const { fiscalYear } = finances;
+  const year = yearOf(currentDate);
+  const isSrl = company.legalForm === "srl";
+  const profit = profitToDate(state);
+  const incomeTax = assessIncomeTax(state, law, fiscalYear.ownerRemuneration);
+  const ownerIncome = Math.max(0, isSrl ? fiscalYear.ownerRemuneration : profit);
+
+  const lastQuarter = quartersBetween(company.foundedOn, currentDate) + 1;
+  const quarterNumbers = [3, 2, 1, 0].map((back) => lastQuarter - back).filter((quarter) => quarter >= 1);
+  const regularisation = selfEmployedRegularisation(
+    ownerIncome,
+    fiscalYear.provisionalContributions,
+    quarterNumbers,
+    law,
+  );
+
+  const closed: GameState = {
+    ...addAccruals(state, { incomeTax: -finances.accruals.incomeTax }),
+    company: {
+      ...company,
+      vatRegime: vatRegimeAfter(
+        company.vatRegime,
+        revenueWhere(state, (invoice) => yearOf(invoice.issuedOn) === year),
+        law,
+      ),
+    },
+  };
+  const reset: GameState = {
+    ...closed,
+    finances: {
+      ...closed.finances,
+      fiscalYear: emptyFiscalYear(law),
+      taxLossCarryForward: Math.max(0, finances.taxLossCarryForward - profit),
+      closedFiscalYears: [
+        ...finances.closedFiscalYears,
+        { year, profitBeforeTax: profit, ownerIncome, incomeTax: incomeTax.total },
+      ],
+    },
+  };
+  const taxed = addLiability(
+    reset,
+    isSrl ? "corporate_tax" : "personal_income_tax",
+    `${isSrl ? "Impôt des sociétés" : "Impôt des personnes physiques"} ${year}`,
+    incomeTax.balanceDue,
+    `${year + 1}-${law.corporateTax.assessmentDue.value}`,
+  );
+  // Connue dès maintenant mais réclamée plus tard : la réserve l'affiche sans attendre.
+  return addLiability(
+    recordExpense(taxed, regularisation),
+    "self_employed_contributions",
+    `Régularisation des cotisations ${year}`,
+    regularisation,
+    addMonths(currentDate, law.selfEmployedContributions.regularisationDelayYears.value * 12, 31),
+  );
+}
+
+/** Action du joueur : versement anticipé d'impôt. Sans effet si trop tard dans l'année ou sans argent. */
+export function payTaxPrepayment(state: GameState, amount: Cents, law: LawConfig): GameState {
+  const period = prepaymentPeriod(state.currentDate, law);
+  if (period === null || amount <= 0 || !canPay(state, amount)) return state;
+  const { fiscalYear, accruals } = state.finances;
+  const paid = updateFiscalYear(state, {
+    prepayments: fiscalYear.prepayments.map((existing, index) => (index === period ? existing + amount : existing)),
+  });
+  const category = state.company.legalForm === "srl" ? "corporate_tax" : "personal_income_tax";
+  return refreshCashPosition(
+    postToBank(
+      addAccruals(paid, { incomeTax: -Math.min(amount, accruals.incomeTax) }),
+      category,
+      -amount,
+      "Versement anticipé",
+    ),
+  );
 }
 
 /** Prélève les mensualités. Un impayé est représenté chaque jour jusqu'au paiement. */
@@ -195,7 +484,7 @@ export function payLoanInstalments(state: GameState): GameState {
         title: "Mensualité refusée",
         body: `${loan.lender} n'a pas pu prélever la mensualité du crédit.`,
         relatedEntityId: loan.id,
-        voicemailTriggerId: "banker_loan_missed",
+        voicemailTriggerId: "banker_overdraft_limit",
       });
     }
 
@@ -205,7 +494,8 @@ export function payLoanInstalments(state: GameState): GameState {
       nextDueOn: addMonths(loan.nextDueOn, 1, loan.dueDay),
       arrearsSince: null,
     };
-    return postToBank(replaceLoan(current, updated), "loan", -payment, `Mensualité ${loan.lender}`);
+    const paid = postToBank(replaceLoan(current, updated), "loan", -payment, `Mensualité ${loan.lender}`);
+    return recordExpense(paid, interest);
   }, state);
 }
 
@@ -230,7 +520,7 @@ export function settleDueLiabilities(state: GameState): GameState {
       title: "Paiement impossible",
       body: `Trésorerie insuffisante pour : ${liability.label}.`,
       relatedEntityId: liability.id,
-      voicemailTriggerId: "accountant_liability_missed",
+      voicemailTriggerId: "accountant_unpaid_debt",
     });
   }, state);
 }
@@ -248,16 +538,18 @@ export function rollRandomEvents(state: GameState, _config: EngineConfig): GameS
 /** Recalcule la réserve fiscale et sociale, puis la trésorerie réellement disponible. */
 export function refreshCashPosition(state: GameState): GameState {
   const { accruals, bankBalance } = state.finances;
-  const declared = sum(
+  const declared = sumCents(
     state.liabilities
       .filter((liability) => liability.status !== "paid" && RESERVED_KINDS.has(liability.kind))
-      .map((liability) => liability.amount),
+      // Un remboursement attendu n'est pas encore de l'argent disponible.
+      .map((liability) => Math.max(0, liability.amount)),
   );
   const accrued =
     // Un crédit de TVA n'est pas de l'argent disponible : il ne réduit pas la réserve.
     Math.max(0, accruals.outputVat - accruals.deductibleVat) +
     accruals.withholdingTax +
     accruals.socialSecurity +
+    accruals.holidayContribution +
     accruals.selfEmployedContributions +
     accruals.incomeTax;
   const taxReserve = declared + accrued;
@@ -290,9 +582,8 @@ export function assessFinancialHealth(state: GameState, config: EngineConfig): G
       kind: "overdraft_started",
       severity: "critical",
       title: "Compte à découvert",
-      body: "Le solde bancaire est passé sous zéro.",
+      body: "Le solde bancaire est passé sous zéro, dans la limite autorisée par la banque.",
       relatedEntityId: null,
-      voicemailTriggerId: "banker_overdraft",
     });
   }
   if (defaultDays === config.law.insolvency.paymentDefaultDaysBeforeBankruptcy.value) {
@@ -316,25 +607,29 @@ export function closeMonth(state: GameState): GameState {
   const movements = state.ledger.filter((entry) => yearMonthOf(entry.date) === month).map((entry) => entry.amount);
   const receivables = state.invoices.filter(isReceivable);
 
+  const invoicedRevenue = revenueWhere(state, (invoice) => yearMonthOf(invoice.issuedOn) === month);
+
   const metrics: MonthlyMetrics = {
     month,
-    invoicedRevenue: sum(
-      state.invoices.filter((invoice) => yearMonthOf(invoice.issuedOn) === month).map((invoice) => invoice.netAmount),
-    ),
-    cashIn: sum(movements.filter((amount) => amount > 0)),
-    cashOut: -sum(movements.filter((amount) => amount < 0)),
+    invoicedRevenue,
+    cashIn: sumCents(movements.filter((amount) => amount > 0)),
+    cashOut: -sumCents(movements.filter((amount) => amount < 0)),
     closingBankBalance: state.finances.bankBalance,
     closingTaxReserve: state.finances.taxReserve,
     closingAvailableCash: state.finances.availableCash,
-    receivables: sum(receivables.map(grossAmount)),
-    overdueReceivables: sum(receivables.filter((invoice) => invoice.status === "overdue").map(grossAmount)),
+    receivables: sumCents(receivables.map(grossAmount)),
+    overdueReceivables: sumCents(receivables.filter((invoice) => invoice.status === "overdue").map(grossAmount)),
     headcount: state.employees.filter(
       (employee) =>
         employee.startsOn <= state.currentDate && (employee.endsOn === null || employee.endsOn >= state.currentDate),
     ).length,
-    operatingResult: null,
+    operatingResult: invoicedRevenue - state.finances.monthExpenses,
   };
-  return { ...state, monthlyMetrics: [...state.monthlyMetrics, metrics] };
+  return {
+    ...state,
+    finances: { ...state.finances, monthExpenses: 0 },
+    monthlyMetrics: [...state.monthlyMetrics, metrics],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -383,7 +678,69 @@ const isReceivable = (invoice: Invoice): boolean => invoice.status === "open" ||
 
 const grossAmount = (invoice: Invoice): Cents => invoice.netAmount + invoice.vatAmount;
 
-const sum = (amounts: readonly Cents[]): Cents => amounts.reduce((total, amount) => total + amount, 0);
+const revenueWhere = (state: GameState, matches: (invoice: Invoice) => boolean): Cents =>
+  sumCents(state.invoices.filter(matches).map((invoice) => invoice.netAmount));
+
+export const emptyFiscalYear = (law: LawConfig): FiscalYearToDate => ({
+  expenses: 0,
+  ownerRemuneration: 0,
+  provisionalContributions: 0,
+  prepayments: law.corporateTax.prepaymentCredits.value.map(() => 0),
+});
+
+const updateFiscalYear = (state: GameState, changes: Partial<FiscalYearToDate>): GameState => ({
+  ...state,
+  finances: { ...state.finances, fiscalYear: { ...state.finances.fiscalYear, ...changes } },
+});
+
+/** Charge déductible hors TVA récupérable. N'affecte pas la banque : le paiement est un autre mouvement. */
+export const recordExpense = (state: GameState, amount: Cents): GameState =>
+  updateFiscalYear(
+    { ...state, finances: { ...state.finances, monthExpenses: state.finances.monthExpenses + amount } },
+    { expenses: state.finances.fiscalYear.expenses + amount },
+  );
+
+function addAccruals(state: GameState, increases: Partial<Accruals>): GameState {
+  const { accruals } = state.finances;
+  const add = (key: keyof Accruals): Cents => accruals[key] + (increases[key] ?? 0);
+  return {
+    ...state,
+    finances: {
+      ...state.finances,
+      accruals: {
+        outputVat: add("outputVat"),
+        deductibleVat: add("deductibleVat"),
+        withholdingTax: add("withholdingTax"),
+        socialSecurity: add("socialSecurity"),
+        holidayContribution: add("holidayContribution"),
+        selfEmployedContributions: add("selfEmployedContributions"),
+        incomeTax: add("incomeTax"),
+      },
+    },
+  };
+}
+
+/** Crée une dette à échéance. Un montant négatif est un remboursement à recevoir. */
+export function addLiability(
+  state: GameState,
+  kind: LiabilityKind,
+  label: string,
+  amount: Cents,
+  dueOn: IsoDate,
+): GameState {
+  if (amount === 0) return state;
+  const liability: Liability = {
+    id: `liability-${state.nextId}`,
+    kind,
+    label,
+    amount,
+    createdOn: state.currentDate,
+    dueOn,
+    status: "open",
+    paidOn: null,
+  };
+  return { ...state, nextId: state.nextId + 1, liabilities: [...state.liabilities, liability] };
+}
 
 const replaceLoan = (state: GameState, loan: Loan): GameState => ({
   ...state,

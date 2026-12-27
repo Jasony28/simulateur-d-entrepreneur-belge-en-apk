@@ -16,10 +16,18 @@
       "joint_committee": "Dépend de la commission paritaire"
     },
     "simplifications": [
-      "Réduction structurelle ONSS et bonus à l'emploi non modélisés : le coût des bas salaires est donc un peu surestimé.",
-      "Précompte professionnel approché par les tranches IPP (la formule-clé officielle a ses propres tranches).",
+      "Réduction structurelle ONSS et bonus à l'emploi non modélisés : le coût des bas salaires est un peu surestimé.",
+      "Précompte professionnel approché par les tranches IPP, pour un isolé sans enfant à charge.",
+      "Paie mensuelle moyenne (heures hebdomadaires × 52 / 12), y compris pour les ouvriers.",
+      "Salaire garanti entièrement soumis à l'ONSS ; contrats de moins de 3 mois des employés non distingués.",
+      "Vacances des ouvriers payées par le fonds, donc non payées par l'employeur au moment du congé.",
+      "Pas de cotisation patronale sur le double pécule des employés.",
+      "Réduction premiers engagements proportionnelle au temps de travail.",
+      "Cotisations sociales du dirigeant de SRL payées par la société.",
+      "Année fiscale égale à l'année civile ; dépassement de seuil TVA appliqué en fin d'année.",
+      "IPP limité au revenu professionnel du joueur, sans situation familiale ni autres revenus.",
       "Aides régionales à l'emploi et à l'investissement non incluses.",
-      "Montants 2026 figés pendant la partie, sauf salaires indexés par le moteur."
+      "Montants légaux figés pendant la partie, sauf salaires indexés par le moteur."
     ]
   },
   "publicHolidays": {
@@ -135,6 +143,15 @@
         "reform"
       ],
       "note": "Ventes B2C vers d'autres pays UE : au-delà, TVA du pays du client via OSS."
+    },
+    "ossAverageRate": {
+      "value": 0.21,
+      "unit": "rate",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Taux unique de jeu pour les ventes OSS. En droit : taux du pays du client."
     }
   },
   "invoicing": {
@@ -294,6 +311,24 @@
         "reform"
       ],
       "note": "VA1 à VA4 : réduction de majoration. Échéance reportée au jour ouvrable suivant. Taux d'une seule source."
+    },
+    "prepaymentExemptYears": {
+      "value": 3,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Petite société : aucune majoration pendant ses 3 premiers exercices."
+    },
+    "assessmentDue": {
+      "value": "12-31",
+      "unit": "MM-DD",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Paiement du solde de l'impôt (ISoc ou IPP) l'année suivante. En droit : 2 mois après l'avertissement-extrait de rôle, de date variable."
     }
   },
   "dividends": {
@@ -323,6 +358,15 @@
         "reform"
       ],
       "note": "SRL : double test d'actif net et de liquidité avant toute distribution."
+    },
+    "liquidityTestMonths": {
+      "value": 12,
+      "unit": "months",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Test de liquidité : la SRL doit pouvoir payer ses dettes pendant au moins 12 mois après la distribution."
     }
   },
   "personalIncomeTax": {
@@ -415,7 +459,7 @@
         "reform",
         "indexation"
       ],
-      "note": "Plafond annuel des frais forfaitaires, valeur non recoupée."
+      "note": "Plafond annuel des frais forfaitaires. Sources divergentes : 5 930 ou 6 070."
     },
     "monthlyDueDay": {
       "value": 15,
@@ -425,6 +469,15 @@
         "reform"
       ],
       "note": "Versement au plus tard le 15 du mois suivant. Régime trimestriel possible pour petits redevables."
+    },
+    "directorExpenseRate": {
+      "value": 0.03,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Frais forfaitaires des dirigeants d'entreprise. Plafond non modélisé."
     }
   },
   "selfEmployedContributions": {
@@ -504,6 +557,15 @@
         "reform"
       ],
       "note": "Majoration par trimestre de retard. Une majoration annuelle de 7 % peut s'ajouter."
+    },
+    "provisionalReferenceYears": {
+      "value": 3,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Cotisation provisoire calculée sur le revenu d'il y a 3 ans (indexation non modélisée)."
     }
   },
   "employerContributions": {
@@ -572,13 +634,13 @@
       "note": "Plafond de salaire trimestriel soumis aux cotisations patronales."
     },
     "dueDayAfterQuarter": {
-      "value": 30,
+      "value": 31,
       "unit": "dayOfMonth",
       "status": "to_verify",
       "varies": [
         "reform"
       ],
-      "note": "Solde trimestriel : dernier jour du mois suivant le trimestre. Provisions mensuelles pour certains employeurs."
+      "note": "Solde trimestriel : dernier jour du mois suivant le trimestre (31 ramené à la fin des mois courts). Provisions mensuelles non modélisées."
     },
     "firstHires": {
       "value": [
@@ -614,6 +676,15 @@
         "reform"
       ],
       "note": "Premiers engagements depuis le 01/07/2026. quarters null = sans limite. 12 trimestres à prendre sur 20 ; une source indique 13. Montant réduit pour les temps partiels."
+    },
+    "blueCollarHolidayAnnualDue": {
+      "value": "04-30",
+      "unit": "MM-DD",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Échéance de l'avis de débit annuel des vacances ouvriers, l'année suivante."
     }
   },
   "holidays": {
@@ -643,6 +714,15 @@
         "joint_committee"
       ],
       "note": "Versement habituel en mai ou juin."
+    },
+    "whiteCollarDoublePayContributionShare": {
+      "value": 0.85,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Part du brut mensuel soumise à 13,07 % dans le double pécule (85 points sur 92). Lecture à confirmer : une source parle de 85 % du pécule."
     }
   },
   "sickPay": {
@@ -866,6 +946,15 @@
         "joint_committee"
       ],
       "note": "Inflation de jeu par défaut. CP 200 : environ 4,3 à 4,4 % prévus en janvier 2027 selon les secrétariats sociaux."
+    },
+    "pivotStep": {
+      "value": 0.02,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Mécanisme de l'indice pivot : hausse de 2 % à chaque dépassement. Non utilisé par les 5 CP du jeu, qui indexent à dates fixes."
     }
   },
   "compliance": {
@@ -950,6 +1039,13 @@
         "reform"
       ],
       "note": "Responsabilité décennale du bâtiment."
+    },
+    "onssInspectionMonthlyProbability": {
+      "value": 0.01,
+      "unit": "rate/month",
+      "status": "game_estimate",
+      "varies": [],
+      "note": "Probabilité mensuelle d'un contrôle ONSS."
     }
   },
   "kilometreCharge": {
@@ -1069,6 +1165,18 @@
       "status": "game_estimate",
       "varies": [],
       "note": "Durée de défaut de paiement avant faillite. En droit : cessation persistante des paiements et crédit ébranlé."
+    }
+  },
+  "temporaryUnemployment": {
+    "weatherEmployerDailySupplement": {
+      "value": 5.41,
+      "unit": "EUR/day",
+      "status": "to_verify",
+      "varies": [
+        "indexation",
+        "joint_committee"
+      ],
+      "note": "Supplément employeur par jour de chômage temporaire (5,41 depuis le 01/09/2026 selon une source, 5,31 avant). Règles propres à la CP 124 : une partie des heures perdues reste à charge de l'employeur, non modélisé."
     }
   }
 }

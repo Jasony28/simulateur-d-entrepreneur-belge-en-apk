@@ -1,0 +1,88 @@
+import { describe, expect, it, vi } from "vitest";
+import { belgianLaw as law } from "../data/laws";
+import { createNewGame } from "./newGame";
+import {
+  createAutosave,
+  createSaveFile,
+  DEFAULT_SETTINGS,
+  loadSave,
+  migrateSave,
+  writeSave,
+  type KeyValueStore,
+} from "./storage";
+
+function memoryStore() {
+  const values = new Map<string, string>();
+  const set = vi.fn(async (key: string, value: string) => void values.set(key, value));
+  const store: KeyValueStore = { get: async (key) => values.get(key) ?? null, set };
+  return { store, values, set };
+}
+
+const game = createNewGame(
+  {
+    companyName: "Test",
+    legalForm: "srl",
+    region: "brussels",
+    sectorId: "tech",
+    startDate: "2027-01-04",
+    startingEquity: 1_000_000,
+    seed: 7,
+  },
+  law,
+);
+
+describe("sauvegarde", () => {
+  it("relit exactement ce qui a été écrit", async () => {
+    const { store } = memoryStore();
+    expect(await loadSave(store)).toEqual({ status: "empty" });
+    const save = createSaveFile(DEFAULT_SETTINGS, game);
+    await writeSave(save, store);
+    expect(await loadSave(store)).toEqual({ status: "loaded", save });
+  });
+
+  it("met de côté une sauvegarde illisible ou trop récente au lieu de la perdre", async () => {
+    for (const text of ["{oups", JSON.stringify({ schemaVersion: 999, settings: {}, game: null })]) {
+      const { store, values } = memoryStore();
+      await store.set("patron-be.save", text);
+      expect((await loadSave(store)).status).toBe("unreadable");
+      expect(values.get("patron-be.save.unreadable")).toBe(text);
+    }
+  });
+
+  it("enchaîne les migrations", () => {
+    const old = { schemaVersion: 1, game: null };
+    const migrated = migrateSave(old, 3, {
+      1: (save) => ({ ...save, settings: {} }),
+      2: (save) => ({ ...save, settings: { added: true } }),
+    });
+    expect(migrated).toEqual({ schemaVersion: 3, game: null, settings: { added: true } });
+    expect(() => migrateSave(old, 3, {})).toThrow("Migration manquante");
+  });
+
+  it("regroupe les écritures et garde la dernière", async () => {
+    vi.useFakeTimers();
+    const { store, set } = memoryStore();
+    const autosave = createAutosave(() => undefined, store, 500);
+    autosave.schedule(createSaveFile(DEFAULT_SETTINGS, null));
+    autosave.schedule(createSaveFile(DEFAULT_SETTINGS, game));
+    await vi.advanceTimersByTimeAsync(500);
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(await loadSave(store)).toMatchObject({ save: { game: { currentDate: "2027-01-04" } } });
+    await autosave.flush();
+    expect(set).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it("signale une erreur d'écriture sans bloquer les suivantes", async () => {
+    const { store, set } = memoryStore();
+    set.mockRejectedValueOnce(new Error("disque plein"));
+    const errors: unknown[] = [];
+    const autosave = createAutosave((error) => errors.push(error), store, 0);
+    autosave.schedule(createSaveFile(DEFAULT_SETTINGS, null));
+    await autosave.flush();
+    autosave.schedule(createSaveFile(DEFAULT_SETTINGS, game));
+    await autosave.flush();
+    expect(errors).toHaveLength(1);
+    expect((await loadSave(store)).status).toBe("loaded");
+  });
+});
