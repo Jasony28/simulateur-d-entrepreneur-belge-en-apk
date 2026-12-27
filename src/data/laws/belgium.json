@@ -1,0 +1,1074 @@
+{
+  "meta": {
+    "country": "BE",
+    "asOf": "2027-01-01",
+    "checkedOn": "2026-12-27",
+    "readme": "JSON n'accepte pas les commentaires : chaque paramètre porte donc value, unit, status, varies et note. Montants en EUROS (le moteur travaille en centimes), taux en décimal (0.21 = 21 %). Montants indexés : valeurs 2026 tant que les valeurs 2027 ne sont pas publiées.",
+    "statusLegend": {
+      "confirmed": "Valeur concordante dans les sources secondaires consultées le 27/12/2026, ou règle stable et bien établie qui n'a pas été recherchée une à une. Les textes officiels n'ont pas pu être ouverts.",
+      "to_verify": "Valeur issue d'une seule source, de sources divergentes, ou non recoupée. À contrôler avant publication.",
+      "game_estimate": "Hypothèse de jeu, pas une règle légale."
+    },
+    "variesLegend": {
+      "reform": "Peut changer par loi ou arrêté royal",
+      "indexation": "Indexé périodiquement",
+      "region": "Dépend de la région",
+      "joint_committee": "Dépend de la commission paritaire"
+    },
+    "simplifications": [
+      "Réduction structurelle ONSS et bonus à l'emploi non modélisés : le coût des bas salaires est donc un peu surestimé.",
+      "Précompte professionnel approché par les tranches IPP (la formule-clé officielle a ses propres tranches).",
+      "Aides régionales à l'emploi et à l'investissement non incluses.",
+      "Montants 2026 figés pendant la partie, sauf salaires indexés par le moteur."
+    ]
+  },
+  "publicHolidays": {
+    "fixed": {
+      "value": [
+        "01-01",
+        "05-01",
+        "07-21",
+        "08-15",
+        "11-01",
+        "11-11",
+        "12-25"
+      ],
+      "unit": "MM-DD",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Jours fériés légaux à date fixe."
+    },
+    "easterOffsets": {
+      "value": [
+        1,
+        39,
+        50
+      ],
+      "unit": "days",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Lundi de Pâques, Ascension, lundi de Pentecôte, en jours après Pâques."
+    }
+  },
+  "vat": {
+    "standardRate": {
+      "value": 0.21,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Taux normal."
+    },
+    "reducedRenovationRate": {
+      "value": 0.06,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Travaux immobiliers sur logement privé, facturés au consommateur final."
+    },
+    "renovationMinDwellingAgeYears": {
+      "value": 10,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Ancienneté minimale du logement pour le taux de 6 %."
+    },
+    "franchiseThreshold": {
+      "value": 25000,
+      "unit": "EUR/year",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Régime de franchise des petites entreprises : pas de TVA facturée ni déduite."
+    },
+    "quarterlyTurnoverCeiling": {
+      "value": 2500000,
+      "unit": "EUR/year",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "CA annuel HTVA maximal pour la déclaration trimestrielle. Seuil plus bas pour certains biens (énergie, GSM, ordinateurs)."
+    },
+    "quarterlyDueDay": {
+      "value": 25,
+      "unit": "dayOfMonth",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Dépôt et paiement trimestriels : le 25 du mois suivant la période."
+    },
+    "monthlyDueDay": {
+      "value": 20,
+      "unit": "dayOfMonth",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Dépôt et paiement mensuels : le 20 du mois suivant la période."
+    },
+    "reverseChargeRate": {
+      "value": 0,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Cocontractant : 0 % facturé, TVA due par le client assujetti déposant. Vise les travaux immobiliers, y compris le nettoyage de bâtiments."
+    },
+    "ossThreshold": {
+      "value": 10000,
+      "unit": "EUR/year",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Ventes B2C vers d'autres pays UE : au-delà, TVA du pays du client via OSS."
+    }
+  },
+  "invoicing": {
+    "defaultPaymentTermDays": {
+      "value": 30,
+      "unit": "days",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Délai légal B2B sans clause contraire."
+    },
+    "maxPaymentTermDays": {
+      "value": 60,
+      "unit": "days",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Maximum contractuel B2B."
+    },
+    "lateInterestRate": {
+      "value": 0.105,
+      "unit": "rate/year",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Taux BCE + 8 points, revu chaque semestre au Moniteur belge. 10,5 % pour 2026 ; premier semestre 2027 non publié à la date de contrôle."
+    },
+    "lateFixedCompensation": {
+      "value": 40,
+      "unit": "EUR",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Indemnité forfaitaire de recouvrement B2B, due de plein droit."
+    },
+    "peppolMandatorySince": {
+      "value": "2026-01-01",
+      "unit": "date",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Facture électronique structurée obligatoire entre assujettis belges."
+    },
+    "peppolMonthlyCost": {
+      "value": 15,
+      "unit": "EUR/month",
+      "status": "game_estimate",
+      "varies": [],
+      "note": "Abonnement logiciel. Des offres gratuites existent."
+    },
+    "peppolFineTiers": {
+      "value": [
+        1500,
+        3000,
+        5000
+      ],
+      "unit": "EUR",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "1re, 2e et 3e infraction ou suivantes. Palier intermédiaire non retrouvé dans les sources consultées."
+    }
+  },
+  "corporateTax": {
+    "standardRate": {
+      "value": 0.25,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "ISoc, taux normal."
+    },
+    "smeReducedRate": {
+      "value": 0.2,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Taux réduit des petites sociétés."
+    },
+    "smeReducedCeiling": {
+      "value": 100000,
+      "unit": "EUR/year",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Première tranche de bénéfice au taux réduit."
+    },
+    "minDirectorRemuneration": {
+      "value": 50000,
+      "unit": "EUR/year",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "45 000 avant la réforme de 2026. Sources divergentes pour l'EI 2027 : 50 000 ou 51 000 après indexation. À défaut, rémunération au moins égale au bénéfice imposable."
+    },
+    "remunerationExemptYears": {
+      "value": 4,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Condition de rémunération non exigée pendant les 4 premiers exercices d'une petite société."
+    },
+    "maxLumpSumBenefitsShare": {
+      "value": 0.2,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Part maximale des avantages de toute nature forfaitaires dans la rémunération du dirigeant."
+    },
+    "prepaymentSurchargeRate": {
+      "value": 0.0675,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Majoration en cas de versements anticipés insuffisants, EI 2027."
+    },
+    "prepaymentCredits": {
+      "value": [
+        {
+          "dueOn": "04-10",
+          "rate": 0.09
+        },
+        {
+          "dueOn": "07-10",
+          "rate": 0.075
+        },
+        {
+          "dueOn": "10-10",
+          "rate": 0.06
+        },
+        {
+          "dueOn": "12-20",
+          "rate": 0.045
+        }
+      ],
+      "unit": "MM-DD + rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "VA1 à VA4 : réduction de majoration. Échéance reportée au jour ouvrable suivant. Taux d'une seule source."
+    }
+  },
+  "dividends": {
+    "withholdingRate": {
+      "value": 0.3,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Précompte mobilier ordinaire."
+    },
+    "vvprBisRate": {
+      "value": 0.18,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "VVPRbis : 18 % depuis mi-2026 (15 % avant), sur apports en numéraire, à partir du 3e exercice."
+    },
+    "requiresNetAssetAndLiquidityTests": {
+      "value": true,
+      "unit": "boolean",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "SRL : double test d'actif net et de liquidité avant toute distribution."
+    }
+  },
+  "personalIncomeTax": {
+    "brackets": {
+      "value": [
+        {
+          "upTo": 16720,
+          "rate": 0.25
+        },
+        {
+          "upTo": 29510,
+          "rate": 0.4
+        },
+        {
+          "upTo": 51070,
+          "rate": 0.45
+        },
+        {
+          "upTo": null,
+          "rate": 0.5
+        }
+      ],
+      "unit": "EUR/year",
+      "status": "confirmed",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Revenus 2026, exercice d'imposition 2027."
+    },
+    "basicAllowance": {
+      "value": 11550,
+      "unit": "EUR/year",
+      "status": "confirmed",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Quotité exemptée de base, revenus 2026."
+    },
+    "averageMunicipalSurcharge": {
+      "value": 0.07,
+      "unit": "rate",
+      "status": "game_estimate",
+      "varies": [
+        "region"
+      ],
+      "note": "Additionnels communaux : moyenne de jeu, chaque commune fixe son taux."
+    },
+    "selfEmployedPrepaymentSurcharge": {
+      "value": false,
+      "unit": "boolean",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Majoration supprimée pour les bénéfices et profits des indépendants dès les revenus 2026 ; maintenue pour les rémunérations de dirigeants."
+    }
+  },
+  "withholdingTax": {
+    "rates": {
+      "value": [
+        0.2675,
+        0.428,
+        0.4815,
+        0.535
+      ],
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Taux par tranche, dans l'ordre de personalIncomeTax.brackets. Approximation de la formule-clé."
+    },
+    "professionalExpenseRate": {
+      "value": 0.3,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Frais professionnels forfaitaires des salariés."
+    },
+    "professionalExpenseCeiling": {
+      "value": 6070,
+      "unit": "EUR/year",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Plafond annuel des frais forfaitaires, valeur non recoupée."
+    },
+    "monthlyDueDay": {
+      "value": 15,
+      "unit": "dayOfMonth",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Versement au plus tard le 15 du mois suivant. Régime trimestriel possible pour petits redevables."
+    }
+  },
+  "selfEmployedContributions": {
+    "brackets": {
+      "value": [
+        {
+          "upTo": 75024.54,
+          "rate": 0.205
+        },
+        {
+          "upTo": 110562.42,
+          "rate": 0.1416
+        },
+        {
+          "upTo": null,
+          "rate": 0
+        }
+      ],
+      "unit": "EUR/year",
+      "status": "confirmed",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Titre principal, 2026. Payées par le dirigeant de SRL comme par la personne physique."
+    },
+    "minimumAnnualIncome": {
+      "value": 17374.08,
+      "unit": "EUR/year",
+      "status": "confirmed",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Revenu plancher : minimum de 890,42 EUR par trimestre hors frais."
+    },
+    "starterMinimumAnnualIncome": {
+      "value": 8972.07,
+      "unit": "EUR/year",
+      "status": "confirmed",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Primo-starter, 4 premiers trimestres, sur demande : 459,82 EUR par trimestre hors frais."
+    },
+    "starterQuarters": {
+      "value": 4,
+      "unit": "quarters",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Durée du régime primo-starter."
+    },
+    "managementFeeRate": {
+      "value": 0.0405,
+      "unit": "rate",
+      "status": "game_estimate",
+      "varies": [],
+      "note": "Frais de gestion : environ 3 à 4 % selon la caisse."
+    },
+    "regularisationDelayYears": {
+      "value": 2,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Délai approximatif entre cotisation provisoire et décompte définitif."
+    },
+    "latePenaltyRate": {
+      "value": 0.03,
+      "unit": "rate/quarter",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Majoration par trimestre de retard. Une majoration annuelle de 7 % peut s'ajouter."
+    }
+  },
+  "employerContributions": {
+    "employeeRate": {
+      "value": 0.1307,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Retenue ONSS du travailleur."
+    },
+    "baseEmployerRate": {
+      "value": 0.25,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Cotisation patronale de base. Des cotisations spéciales s'ajoutent selon taille et secteur."
+    },
+    "blueCollarBaseMultiplier": {
+      "value": 1.08,
+      "unit": "multiplier",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Base ONSS des ouvriers : 108 % du brut."
+    },
+    "blueCollarHolidayQuarterlyRate": {
+      "value": 0.0584,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Vacances ouvriers : 5,84 % de 2027 à 2033 (5,57 % jusque fin 2026)."
+    },
+    "blueCollarHolidayAnnualRate": {
+      "value": 0.1027,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Vacances ouvriers : avis de débit annuel, au printemps suivant."
+    },
+    "blueCollarHolidayPayWithholding": {
+      "value": 0.0116,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Retenue de solidarité sur le pécule des ouvriers dès 2027 (1 % avant)."
+    },
+    "quarterlyWageCeiling": {
+      "value": 86700,
+      "unit": "EUR/quarter",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Plafond de salaire trimestriel soumis aux cotisations patronales."
+    },
+    "dueDayAfterQuarter": {
+      "value": 30,
+      "unit": "dayOfMonth",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Solde trimestriel : dernier jour du mois suivant le trimestre. Provisions mensuelles pour certains employeurs."
+    },
+    "firstHires": {
+      "value": [
+        {
+          "rank": 1,
+          "quarterlyReduction": 2000,
+          "quarters": null
+        },
+        {
+          "rank": 2,
+          "quarterlyReduction": 1000,
+          "quarters": 12
+        },
+        {
+          "rank": 3,
+          "quarterlyReduction": 1000,
+          "quarters": 12
+        },
+        {
+          "rank": 4,
+          "quarterlyReduction": 1000,
+          "quarters": 12
+        },
+        {
+          "rank": 5,
+          "quarterlyReduction": 1000,
+          "quarters": 12
+        }
+      ],
+      "unit": "EUR/quarter",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Premiers engagements depuis le 01/07/2026. quarters null = sans limite. 12 trimestres à prendre sur 20 ; une source indique 13. Montant réduit pour les temps partiels."
+    }
+  },
+  "holidays": {
+    "annualDaysFullTime": {
+      "value": 20,
+      "unit": "days/year",
+      "status": "confirmed",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "Vacances légales, régime 5 jours."
+    },
+    "whiteCollarDoublePayRate": {
+      "value": 0.92,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Double pécule employé : 92 % du brut mensuel, payé par l'employeur."
+    },
+    "whiteCollarDoublePayMonth": {
+      "value": 5,
+      "unit": "month",
+      "status": "game_estimate",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "Versement habituel en mai ou juin."
+    }
+  },
+  "sickPay": {
+    "blueCollar": {
+      "value": [
+        {
+          "fromDay": 1,
+          "toDay": 7,
+          "employerRate": 1
+        },
+        {
+          "fromDay": 8,
+          "toDay": 14,
+          "employerRate": 0.8588
+        },
+        {
+          "fromDay": 15,
+          "toDay": 30,
+          "employerRate": 0.2588
+        }
+      ],
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Salaire garanti ouvrier à charge de l'employeur ; la mutuelle complète."
+    },
+    "blueCollarMinSeniorityMonths": {
+      "value": 1,
+      "unit": "months",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Ancienneté minimale de l'ouvrier."
+    },
+    "whiteCollar": {
+      "value": [
+        {
+          "fromDay": 1,
+          "toDay": 30,
+          "employerRate": 1
+        }
+      ],
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Salaire garanti employé. Contrats de moins de 3 mois : régime ouvrier."
+    },
+    "longSicknessContributionRate": {
+      "value": 0.3,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Cotisation de solidarité sur l'indemnité après le premier mois, grandes entreprises seulement."
+    },
+    "longSicknessMinHeadcount": {
+      "value": 50,
+      "unit": "employees",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Effectif à partir duquel cette cotisation s'applique."
+    }
+  },
+  "dismissal": {
+    "noticeWeeks": {
+      "value": [
+        {
+          "fromMonths": 0,
+          "weeks": 1
+        },
+        {
+          "fromMonths": 6,
+          "weeks": 6
+        },
+        {
+          "fromMonths": 9,
+          "weeks": 7
+        },
+        {
+          "fromMonths": 12,
+          "weeks": 8
+        },
+        {
+          "fromMonths": 15,
+          "weeks": 9
+        },
+        {
+          "fromMonths": 18,
+          "weeks": 10
+        },
+        {
+          "fromMonths": 21,
+          "weeks": 11
+        },
+        {
+          "fromMonths": 24,
+          "weeks": 12
+        },
+        {
+          "fromMonths": 36,
+          "weeks": 13
+        },
+        {
+          "fromMonths": 48,
+          "weeks": 15
+        },
+        {
+          "fromMonths": 60,
+          "weeks": 18
+        },
+        {
+          "fromMonths": 72,
+          "weeks": 21
+        },
+        {
+          "fromMonths": 84,
+          "weeks": 24
+        },
+        {
+          "fromMonths": 96,
+          "weeks": 27
+        },
+        {
+          "fromMonths": 108,
+          "weeks": 30
+        },
+        {
+          "fromMonths": 120,
+          "weeks": 33
+        },
+        {
+          "fromMonths": 132,
+          "weeks": 36
+        },
+        {
+          "fromMonths": 144,
+          "weeks": 39
+        },
+        {
+          "fromMonths": 156,
+          "weeks": 42
+        },
+        {
+          "fromMonths": 168,
+          "weeks": 45
+        },
+        {
+          "fromMonths": 180,
+          "weeks": 48
+        },
+        {
+          "fromMonths": 192,
+          "weeks": 51
+        },
+        {
+          "fromMonths": 204,
+          "weeks": 52
+        }
+      ],
+      "unit": "weeks",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Préavis donné par l'employeur, contrats débutant après le 01/08/2026 : 1 semaine pendant les 6 premiers mois. Barème intermédiaire non recoupé."
+    },
+    "maxNoticeWeeks": {
+      "value": 52,
+      "unit": "weeks",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Plafond pour les contrats débutant à partir du 01/06/2026."
+    },
+    "noticePayAllowed": {
+      "value": true,
+      "unit": "boolean",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Indemnité compensatoire possible au lieu de prester le préavis."
+    }
+  },
+  "wageIndexation": {
+    "cappedCycleStarts": {
+      "value": [
+        "2026-06-01",
+        "2028-01-01"
+      ],
+      "unit": "date",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Deux cycles d'indexation en centimes : pour chacun, une seule indexation plafonnée par travailleur."
+    },
+    "cappedMonthlyWage": {
+      "value": 4000,
+      "unit": "EUR/month",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Pendant un cycle, aucune indexation sur la part de salaire supérieure."
+    },
+    "defaultAnnualRate": {
+      "value": 0.02,
+      "unit": "rate/year",
+      "status": "game_estimate",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "Inflation de jeu par défaut. CP 200 : environ 4,3 à 4,4 % prévus en janvier 2027 selon les secrétariats sociaux."
+    }
+  },
+  "compliance": {
+    "dimonaFineMin": {
+      "value": 3000,
+      "unit": "EUR/employee",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Amende administrative de niveau 4, minimum, par travailleur."
+    },
+    "dimonaFineMax": {
+      "value": 35000,
+      "unit": "EUR/employee",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Amende administrative de niveau 4, maximum. Minimum de 17 500 si facteur aggravant."
+    },
+    "dimonaSolidarityContribution": {
+      "value": 3674.09,
+      "unit": "EUR/employee",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "indexation"
+      ],
+      "note": "Cotisation ONSS minimale pour travailleur non déclaré, 2026."
+    },
+    "subcontractorOnssWithholding": {
+      "value": 0.35,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Retenue sur facture d'un sous-traitant ayant des dettes ONSS. Construction ET nettoyage."
+    },
+    "subcontractorTaxWithholding": {
+      "value": 0.15,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Retenue pour dettes fiscales du sous-traitant."
+    },
+    "subcontractorSelfEmployedWithholding": {
+      "value": 0.15,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Nouveau en 2026 : retenue pour cotisations d'indépendant impayées. Date de départ divergente selon les sources."
+    },
+    "subcontractorMaxWithholding": {
+      "value": 0.5,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Plafond cumulé des retenues."
+    },
+    "checkinatworkSiteThreshold": {
+      "value": 500000,
+      "unit": "EUR/site",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Enregistrement des présences sur chantier au-delà de ce montant HTVA."
+    },
+    "decennialLiabilityYears": {
+      "value": 10,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Responsabilité décennale du bâtiment."
+    }
+  },
+  "kilometreCharge": {
+    "minWeightTonnes": {
+      "value": 3.5,
+      "unit": "tonnes MMA",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Viapass : véhicules de plus de 3,5 t MMA."
+    },
+    "euro6RatesPerKm": {
+      "value": {
+        "wallonia": {
+          "upTo12t": 0.061,
+          "from12To32t": 0.172,
+          "over32t": 0.205
+        },
+        "brussels": {
+          "upTo12t": 0.099,
+          "from12To32t": 0.233,
+          "over32t": 0.285
+        },
+        "flanders": {
+          "upTo12t": 0.101,
+          "from12To32t": 0.233,
+          "over32t": 0.285
+        }
+      },
+      "unit": "EUR/km",
+      "status": "to_verify",
+      "varies": [
+        "region",
+        "indexation",
+        "reform"
+      ],
+      "note": "Tarifs mi-2026, une seule source. Bruxelles au-dessus de 12 t : valeur flamande reprise faute de donnée."
+    }
+  },
+  "incorporation": {
+    "bceRegistrationCost": {
+      "value": 111.5,
+      "unit": "EUR",
+      "status": "confirmed",
+      "varies": [
+        "indexation"
+      ],
+      "note": "Inscription BCE par unité d'établissement."
+    },
+    "vatActivationCost": {
+      "value": 77.5,
+      "unit": "EUR",
+      "status": "to_verify",
+      "varies": [],
+      "note": "Activation TVA par un guichet ; gratuit si vous le faites vous-même."
+    },
+    "srlTotalCost": {
+      "value": 2600,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "indexation"
+      ],
+      "note": "Notaire, publication, plan financier. Sources : environ 1 600 à 3 700 EUR hors apports."
+    },
+    "srlMinimumCapital": {
+      "value": 0,
+      "unit": "EUR",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Aucun capital minimum légal, mais des capitaux propres suffisants pour l'activité projetée."
+    },
+    "financialPlanHorizonMonths": {
+      "value": 24,
+      "unit": "months",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Le plan financier, remis au notaire, couvre au moins 2 ans."
+    },
+    "founderLiabilityYears": {
+      "value": 3,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Responsabilité des fondateurs si faillite avec capitaux propres manifestement insuffisants."
+    }
+  },
+  "insolvency": {
+    "reorganisationInitialMonths": {
+      "value": 4,
+      "unit": "months",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "PRJ : durée initiale maximale du sursis."
+    },
+    "reorganisationMaxMonths": {
+      "value": 12,
+      "unit": "months",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "PRJ : durée totale maximale avec prolongations."
+    },
+    "paymentDefaultDaysBeforeBankruptcy": {
+      "value": 60,
+      "unit": "days",
+      "status": "game_estimate",
+      "varies": [],
+      "note": "Durée de défaut de paiement avant faillite. En droit : cessation persistante des paiements et crédit ébranlé."
+    }
+  }
+}

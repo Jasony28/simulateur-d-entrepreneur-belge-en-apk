@@ -1,0 +1,716 @@
+/**
+ * Contrats de données du jeu.
+ *
+ * Conventions :
+ * - état de partie : montants en CENTIMES entiers (`Cents`) ;
+ * - fichiers de données (lois, secteurs) : montants en EUROS (`Euros`), convertis par le moteur ;
+ * - taux en décimal (0.21 = 21 %) ;
+ * - dates en `YYYY-MM-DD`, sans fuseau horaire ;
+ * - tout l'état est sérialisable en JSON et immuable.
+ */
+
+// ---------------------------------------------------------------------------
+// Primitives
+// ---------------------------------------------------------------------------
+
+export type Cents = number;
+export type Euros = number;
+export type Rate = number;
+export type IsoDate = string;
+/** Format `MM-DD`. */
+export type MonthDay = string;
+/** Format `YYYY-MM`. */
+export type YearMonth = string;
+export type EntityId = string;
+
+export type Region = "wallonia" | "brussels" | "flanders";
+export type LegalForm = "sole_proprietor" | "srl";
+export type SectorId = "cleaning" | "landscaping" | "transport" | "construction" | "tech";
+export type WorkerStatus = "blue_collar" | "white_collar";
+
+// ---------------------------------------------------------------------------
+// Lois (src/data/laws/belgium.json)
+// ---------------------------------------------------------------------------
+
+export type LawStatus = "confirmed" | "to_verify" | "game_estimate";
+export type LawVariation = "reform" | "indexation" | "region" | "joint_committee";
+
+export interface LawParam<T> {
+  readonly value: T;
+  readonly unit: string;
+  readonly status: LawStatus;
+  /** Ce qui peut faire évoluer la valeur. */
+  readonly varies: readonly LawVariation[];
+  readonly note: string;
+}
+
+export interface TaxBracket {
+  /** Plafond annuel de la tranche en euros ; null = sans plafond. */
+  readonly upTo: Euros | null;
+  readonly rate: Rate;
+}
+
+export interface SickPayTier {
+  readonly fromDay: number;
+  readonly toDay: number;
+  readonly employerRate: Rate;
+}
+
+export interface NoticeTier {
+  readonly fromMonths: number;
+  readonly weeks: number;
+}
+
+export interface FirstHireReduction {
+  /** 1 = premier travailleur engagé. */
+  readonly rank: number;
+  readonly quarterlyReduction: Euros;
+  /** null = durée illimitée. */
+  readonly quarters: number | null;
+}
+
+export interface KilometreRates {
+  readonly upTo12t: Euros;
+  readonly from12To32t: Euros;
+  readonly over32t: Euros;
+}
+
+export interface LawConfig {
+  readonly meta: {
+    readonly country: "BE";
+    readonly asOf: IsoDate;
+    readonly checkedOn: IsoDate;
+    readonly readme: string;
+    readonly statusLegend: Readonly<Record<LawStatus, string>>;
+    readonly variesLegend: Readonly<Record<LawVariation, string>>;
+    readonly simplifications: readonly string[];
+  };
+  readonly publicHolidays: {
+    readonly fixed: LawParam<readonly MonthDay[]>;
+    readonly easterOffsets: LawParam<readonly number[]>;
+  };
+  readonly vat: {
+    readonly standardRate: LawParam<Rate>;
+    readonly reducedRenovationRate: LawParam<Rate>;
+    readonly renovationMinDwellingAgeYears: LawParam<number>;
+    readonly franchiseThreshold: LawParam<Euros>;
+    readonly quarterlyTurnoverCeiling: LawParam<Euros>;
+    readonly quarterlyDueDay: LawParam<number>;
+    readonly monthlyDueDay: LawParam<number>;
+    readonly reverseChargeRate: LawParam<Rate>;
+    readonly ossThreshold: LawParam<Euros>;
+  };
+  readonly invoicing: {
+    readonly defaultPaymentTermDays: LawParam<number>;
+    readonly maxPaymentTermDays: LawParam<number>;
+    readonly lateInterestRate: LawParam<Rate>;
+    readonly lateFixedCompensation: LawParam<Euros>;
+    readonly peppolMandatorySince: LawParam<IsoDate>;
+    readonly peppolMonthlyCost: LawParam<Euros>;
+    readonly peppolFineTiers: LawParam<readonly Euros[]>;
+  };
+  readonly corporateTax: {
+    readonly standardRate: LawParam<Rate>;
+    readonly smeReducedRate: LawParam<Rate>;
+    readonly smeReducedCeiling: LawParam<Euros>;
+    readonly minDirectorRemuneration: LawParam<Euros>;
+    readonly remunerationExemptYears: LawParam<number>;
+    readonly maxLumpSumBenefitsShare: LawParam<Rate>;
+    readonly prepaymentSurchargeRate: LawParam<Rate>;
+    readonly prepaymentCredits: LawParam<readonly { readonly dueOn: MonthDay; readonly rate: Rate }[]>;
+  };
+  readonly dividends: {
+    readonly withholdingRate: LawParam<Rate>;
+    readonly vvprBisRate: LawParam<Rate>;
+    readonly requiresNetAssetAndLiquidityTests: LawParam<boolean>;
+  };
+  readonly personalIncomeTax: {
+    readonly brackets: LawParam<readonly TaxBracket[]>;
+    readonly basicAllowance: LawParam<Euros>;
+    readonly averageMunicipalSurcharge: LawParam<Rate>;
+    readonly selfEmployedPrepaymentSurcharge: LawParam<boolean>;
+  };
+  readonly withholdingTax: {
+    readonly rates: LawParam<readonly Rate[]>;
+    readonly professionalExpenseRate: LawParam<Rate>;
+    readonly professionalExpenseCeiling: LawParam<Euros>;
+    readonly monthlyDueDay: LawParam<number>;
+  };
+  readonly selfEmployedContributions: {
+    readonly brackets: LawParam<readonly TaxBracket[]>;
+    readonly minimumAnnualIncome: LawParam<Euros>;
+    readonly starterMinimumAnnualIncome: LawParam<Euros>;
+    readonly starterQuarters: LawParam<number>;
+    readonly managementFeeRate: LawParam<Rate>;
+    readonly regularisationDelayYears: LawParam<number>;
+    readonly latePenaltyRate: LawParam<Rate>;
+  };
+  readonly employerContributions: {
+    readonly employeeRate: LawParam<Rate>;
+    readonly baseEmployerRate: LawParam<Rate>;
+    readonly blueCollarBaseMultiplier: LawParam<number>;
+    readonly blueCollarHolidayQuarterlyRate: LawParam<Rate>;
+    readonly blueCollarHolidayAnnualRate: LawParam<Rate>;
+    readonly blueCollarHolidayPayWithholding: LawParam<Rate>;
+    readonly quarterlyWageCeiling: LawParam<Euros>;
+    readonly dueDayAfterQuarter: LawParam<number>;
+    readonly firstHires: LawParam<readonly FirstHireReduction[]>;
+  };
+  readonly holidays: {
+    readonly annualDaysFullTime: LawParam<number>;
+    readonly whiteCollarDoublePayRate: LawParam<Rate>;
+    readonly whiteCollarDoublePayMonth: LawParam<number>;
+  };
+  readonly sickPay: {
+    readonly blueCollar: LawParam<readonly SickPayTier[]>;
+    readonly blueCollarMinSeniorityMonths: LawParam<number>;
+    readonly whiteCollar: LawParam<readonly SickPayTier[]>;
+    readonly longSicknessContributionRate: LawParam<Rate>;
+    readonly longSicknessMinHeadcount: LawParam<number>;
+  };
+  readonly dismissal: {
+    readonly noticeWeeks: LawParam<readonly NoticeTier[]>;
+    readonly maxNoticeWeeks: LawParam<number>;
+    readonly noticePayAllowed: LawParam<boolean>;
+  };
+  readonly wageIndexation: {
+    readonly cappedCycleStarts: LawParam<readonly IsoDate[]>;
+    readonly cappedMonthlyWage: LawParam<Euros>;
+    readonly defaultAnnualRate: LawParam<Rate>;
+  };
+  readonly compliance: {
+    readonly dimonaFineMin: LawParam<Euros>;
+    readonly dimonaFineMax: LawParam<Euros>;
+    readonly dimonaSolidarityContribution: LawParam<Euros>;
+    readonly subcontractorOnssWithholding: LawParam<Rate>;
+    readonly subcontractorTaxWithholding: LawParam<Rate>;
+    readonly subcontractorSelfEmployedWithholding: LawParam<Rate>;
+    readonly subcontractorMaxWithholding: LawParam<Rate>;
+    readonly checkinatworkSiteThreshold: LawParam<Euros>;
+    readonly decennialLiabilityYears: LawParam<number>;
+  };
+  readonly kilometreCharge: {
+    readonly minWeightTonnes: LawParam<number>;
+    readonly euro6RatesPerKm: LawParam<Readonly<Record<Region, KilometreRates>>>;
+  };
+  readonly incorporation: {
+    readonly bceRegistrationCost: LawParam<Euros>;
+    readonly vatActivationCost: LawParam<Euros>;
+    readonly srlTotalCost: LawParam<Euros>;
+    readonly srlMinimumCapital: LawParam<Euros>;
+    readonly financialPlanHorizonMonths: LawParam<number>;
+    readonly founderLiabilityYears: LawParam<number>;
+  };
+  readonly insolvency: {
+    readonly reorganisationInitialMonths: LawParam<number>;
+    readonly reorganisationMaxMonths: LawParam<number>;
+    readonly paymentDefaultDaysBeforeBankruptcy: LawParam<number>;
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Secteurs (src/data/sectors/*.json)
+// ---------------------------------------------------------------------------
+
+export type JointCommitteeCode = "121" | "145.04" | "140.03" | "124" | "200";
+
+export interface WageCategory {
+  readonly code: string;
+  readonly label: string;
+  /** Horaire pour un ouvrier, mensuel pour un employé (temps plein). */
+  readonly minimumGross: Euros;
+}
+
+export interface JointCommitteeConfig {
+  readonly code: JointCommitteeCode;
+  readonly label: string;
+  readonly workerStatus: WorkerStatus;
+  readonly weeklyHours: number;
+  readonly wageCategories: readonly WageCategory[];
+  readonly indexation: {
+    readonly months: readonly number[];
+    /** null = utiliser wageIndexation.defaultAnnualRate de la loi. */
+    readonly expectedAnnualRate: Rate | null;
+  };
+  /** Part du brut annuel. */
+  readonly yearEndBonusRate: Rate;
+  readonly yearEndBonusPaidBy: "employer" | "sector_fund";
+  /** Cotisations patronales propres au secteur, en plus de la base légale. */
+  readonly extraEmployerContributionRate: Rate;
+  readonly weatherUnemploymentAllowed: boolean;
+  /** Part minimale d'un temps plein autorisée pour un contrat à temps partiel. */
+  readonly minimumPartTimeShare: Rate;
+}
+
+/** Règles propres à un secteur. Le moteur choisit selon `kind`, jamais selon l'id du secteur. */
+export type SectorMechanic =
+  | { readonly kind: "staff_transfer"; readonly probabilityOnContractWin: Rate }
+  | { readonly kind: "subcontractor_withholding" }
+  | { readonly kind: "presence_registration" }
+  | { readonly kind: "phytolicence"; readonly trainingCost: Euros; readonly validityYears: number }
+  | { readonly kind: "green_waste"; readonly costPerTonne: Euros }
+  | {
+      readonly kind: "transport_licence";
+      readonly firstVehicleCapacity: Euros;
+      readonly extraVehicleCapacity: Euros;
+    }
+  | { readonly kind: "driving_time"; readonly maxDailyHours: number; readonly maxWeeklyHours: number }
+  | { readonly kind: "kilometre_charge" }
+  | { readonly kind: "fuel_clause"; readonly fuelShareOfPrice: Rate }
+  | { readonly kind: "renovation_vat" }
+  | { readonly kind: "decennial_liability"; readonly insuranceRate: Rate }
+  | { readonly kind: "gdpr"; readonly breachProbabilityPerYear: Rate }
+  | { readonly kind: "eu_vat" }
+  | { readonly kind: "rd_withholding_exemption"; readonly exemptShare: Rate }
+  | { readonly kind: "recurring_revenue"; readonly monthlyChurn: Rate };
+
+export interface AssetTemplate {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: AssetKind;
+  readonly purchasePrice: Euros;
+  readonly monthlyLeasePrice: Euros | null;
+  readonly depreciationYears: number;
+  readonly monthlyRunningCost: Euros;
+  readonly massTonnes: number | null;
+}
+
+export interface ServiceTemplate {
+  readonly id: string;
+  readonly label: string;
+  readonly customerKinds: readonly CustomerKind[];
+  readonly billing: BillingModel;
+  /** Fourchette de prix de marché HTVA. */
+  readonly marketPrice: { readonly min: Euros; readonly max: Euros };
+  readonly labourHours: { readonly min: number; readonly max: number };
+  /** Part du prix consommée en matières et fournitures. */
+  readonly materialShare: Rate;
+  readonly requiredAssetTemplateIds: readonly string[];
+  /** Travail immobilier : ouvre l'autoliquidation B2B et, selon le cas, le taux de 6 %. */
+  readonly isImmovableWork: boolean;
+  readonly isOutdoor: boolean;
+}
+
+export interface SectorConfig {
+  readonly id: SectorId;
+  readonly label: string;
+  readonly jointCommittee: JointCommitteeConfig;
+  /** 12 coefficients, janvier en premier ; 1 = demande moyenne. */
+  readonly seasonality: readonly number[];
+  readonly weatherSensitivity: Rate;
+  readonly services: readonly ServiceTemplate[];
+  readonly assets: readonly AssetTemplate[];
+  readonly mechanics: readonly SectorMechanic[];
+  readonly events: readonly RandomEventTemplate[];
+  readonly startingCapital: { readonly recommended: Euros; readonly minimum: Euros };
+}
+
+// ---------------------------------------------------------------------------
+// Entreprise
+// ---------------------------------------------------------------------------
+
+export type CompanyStatus = "active" | "judicial_reorganisation" | "bankrupt" | "closed";
+
+export interface JudicialReorganisation {
+  readonly openedOn: IsoDate;
+  readonly protectionEndsOn: IsoDate;
+  /** Part des créances sursitaires que le plan propose de rembourser. */
+  readonly proposedRepaymentShare: Rate | null;
+  readonly planApprovedOn: IsoDate | null;
+}
+
+export interface Company {
+  readonly name: string;
+  readonly legalForm: LegalForm;
+  readonly region: Region;
+  readonly sectorId: SectorId;
+  readonly foundedOn: IsoDate;
+  readonly status: CompanyStatus;
+  /** Apports de départ, avant frais de constitution. */
+  readonly startingEquity: Cents;
+  /** Rémunération mensuelle brute du dirigeant (SRL) ou prélèvement privé (personne physique). */
+  readonly ownerMonthlyDraw: Cents;
+  readonly vatRegime: "quarterly" | "monthly" | "franchise";
+  readonly reputation: number;
+  readonly judicialReorganisation: JudicialReorganisation | null;
+}
+
+// ---------------------------------------------------------------------------
+// Personnel et matériel
+// ---------------------------------------------------------------------------
+
+export interface Employee {
+  readonly id: EntityId;
+  readonly name: string;
+  readonly workerStatus: WorkerStatus;
+  readonly wageCategoryCode: string;
+  /** Horaire pour un ouvrier, mensuel temps plein pour un employé. */
+  readonly grossRate: Cents;
+  /** 1 = temps plein. */
+  readonly workShare: Rate;
+  readonly startsOn: IsoDate;
+  readonly endsOn: IsoDate | null;
+  /** null = Dimona oubliée. */
+  readonly dimonaFiledOn: IsoDate | null;
+  /** Rang pour la réduction « premiers engagements » ; null si aucun droit. */
+  readonly firstHireRank: number | null;
+  readonly skill: number;
+  readonly morale: number;
+  readonly absence: {
+    readonly kind: "sickness" | "holiday" | "weather_unemployment";
+    readonly from: IsoDate;
+    readonly until: IsoDate;
+  } | null;
+  readonly holidayDaysLeft: number;
+}
+
+export type AssetKind = "vehicle" | "machine" | "it_equipment" | "software";
+
+interface AssetBase {
+  readonly id: EntityId;
+  readonly templateId: string;
+  readonly kind: AssetKind;
+  readonly label: string;
+  readonly acquiredOn: IsoDate;
+  readonly condition: number;
+  readonly monthlyRunningCost: Cents;
+}
+
+export interface OwnedAsset extends AssetBase {
+  readonly financing: "owned";
+  readonly purchasePrice: Cents;
+  readonly depreciationMonths: number;
+  readonly bookValue: Cents;
+}
+
+export interface LeasedAsset extends AssetBase {
+  readonly financing: "leased";
+  readonly monthlyPayment: Cents;
+  readonly leaseEndsOn: IsoDate;
+}
+
+export type Asset = OwnedAsset | LeasedAsset;
+
+// ---------------------------------------------------------------------------
+// Clients, devis, factures
+// ---------------------------------------------------------------------------
+
+export type CustomerKind = "private" | "business" | "public";
+export type BillingModel = "one_off" | "monthly_recurring" | "milestones";
+
+export interface Customer {
+  readonly id: EntityId;
+  readonly name: string;
+  readonly kind: CustomerKind;
+  readonly isVatRegistered: boolean;
+  readonly countryCode: string;
+  /** Caché au joueur : 0 = très mauvais payeur, 1 = très fiable. */
+  readonly paymentReliability: number;
+}
+
+export type VatTreatment =
+  | "standard_21"
+  | "renovation_6"
+  | "reverse_charge"
+  | "intra_eu_reverse_charge"
+  | "oss"
+  | "franchise";
+
+export type QuoteStatus = "draft" | "sent" | "negotiating" | "accepted" | "rejected" | "expired";
+
+export interface Quote {
+  readonly id: EntityId;
+  readonly customerId: EntityId;
+  readonly serviceTemplateId: string;
+  readonly status: QuoteStatus;
+  readonly createdOn: IsoDate;
+  readonly validUntil: IsoDate;
+  readonly netPrice: Cents;
+  readonly estimatedCost: Cents;
+  readonly vatTreatment: VatTreatment;
+  readonly paymentTermDays: number;
+  readonly depositRate: Rate;
+  readonly negotiationRound: number;
+  /** Dernière contre-offre HTVA du client. */
+  readonly customerCounterOffer: Cents | null;
+}
+
+export type ContractStatus = "planned" | "active" | "suspended" | "completed" | "terminated";
+
+export interface ClientContract {
+  readonly id: EntityId;
+  readonly quoteId: EntityId | null;
+  readonly customerId: EntityId;
+  readonly serviceTemplateId: string;
+  readonly status: ContractStatus;
+  readonly billing: BillingModel;
+  readonly startsOn: IsoDate;
+  readonly endsOn: IsoDate | null;
+  /** Montant total, ou mensuel si la facturation est récurrente. */
+  readonly netPrice: Cents;
+  readonly vatTreatment: VatTreatment;
+  readonly paymentTermDays: number;
+  readonly assignedEmployeeIds: readonly EntityId[];
+  readonly assignedAssetIds: readonly EntityId[];
+  readonly requiredHours: number;
+  readonly completedHours: number;
+  readonly quality: number;
+  readonly nextInvoiceOn: IsoDate | null;
+}
+
+export type InvoiceStatus = "open" | "overdue" | "paid" | "written_off";
+
+export interface Invoice {
+  readonly id: EntityId;
+  readonly number: string;
+  readonly customerId: EntityId;
+  readonly contractId: EntityId | null;
+  readonly status: InvoiceStatus;
+  readonly issuedOn: IsoDate;
+  readonly dueOn: IsoDate;
+  readonly netAmount: Cents;
+  readonly vatTreatment: VatTreatment;
+  /** 0 en autoliquidation. */
+  readonly vatAmount: Cents;
+  /** Tiré à l'émission et caché au joueur ; null = le client ne paiera pas spontanément. */
+  readonly expectedPaymentOn: IsoDate | null;
+  readonly paidOn: IsoDate | null;
+  readonly remindersSent: number;
+  readonly sentViaPeppol: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Finances
+// ---------------------------------------------------------------------------
+
+export type LoanKind = "investment" | "cash_credit" | "vehicle";
+
+export interface Loan {
+  readonly id: EntityId;
+  readonly lender: string;
+  readonly kind: LoanKind;
+  readonly principal: Cents;
+  readonly outstanding: Cents;
+  readonly annualRate: Rate;
+  readonly monthlyPayment: Cents;
+  readonly nextDueOn: IsoDate;
+  /** Jour d'échéance contractuel, conservé même après un mois court. */
+  readonly dueDay: number;
+  /** Date du premier impayé en cours. */
+  readonly arrearsSince: IsoDate | null;
+  readonly personalGuarantee: boolean;
+}
+
+export type LiabilityKind =
+  | "vat"
+  | "withholding_tax"
+  | "social_security"
+  | "self_employed_contributions"
+  | "corporate_tax"
+  | "personal_income_tax"
+  | "wages"
+  | "supplier"
+  | "fine";
+
+/** Dette certaine avec échéance. Un impôt pas encore déclaré est dans `accruals`. */
+export interface Liability {
+  readonly id: EntityId;
+  readonly kind: LiabilityKind;
+  readonly label: string;
+  readonly amount: Cents;
+  readonly createdOn: IsoDate;
+  readonly dueOn: IsoDate;
+  readonly status: "open" | "overdue" | "paid";
+  readonly paidOn: IsoDate | null;
+}
+
+/** Sommes accumulées depuis la dernière déclaration, pas encore devenues des dettes à échéance. */
+export interface Accruals {
+  readonly outputVat: Cents;
+  readonly deductibleVat: Cents;
+  readonly withholdingTax: Cents;
+  readonly socialSecurity: Cents;
+  readonly selfEmployedContributions: Cents;
+  readonly incomeTax: Cents;
+}
+
+export type LedgerCategory =
+  | "equity"
+  | "incorporation"
+  | "customer_payment"
+  | "loan"
+  | "asset"
+  | "overhead"
+  | LiabilityKind;
+
+/** Mouvement bancaire. La somme du journal égale toujours le solde bancaire. */
+export interface LedgerEntry {
+  readonly date: IsoDate;
+  readonly category: LedgerCategory;
+  /** Positif = entrée, négatif = sortie. */
+  readonly amount: Cents;
+  readonly label: string;
+}
+
+export interface Finances {
+  readonly bankBalance: Cents;
+  readonly overdraftLimit: Cents;
+  readonly overdraftSince: IsoDate | null;
+  readonly accruals: Accruals;
+  /** Réserve « TVA, précompte & cotisations dus ». Recalculée chaque jour. */
+  readonly taxReserve: Cents;
+  /** Solde bancaire moins réserve ; peut être négatif. Recalculée chaque jour. */
+  readonly availableCash: Cents;
+  /** Jours consécutifs avec au moins une dette échue impayée. */
+  readonly daysInPaymentDefault: number;
+}
+
+export interface MonthlyMetrics {
+  readonly month: YearMonth;
+  /** CA facturé HTVA, encaissé ou non. */
+  readonly invoicedRevenue: Cents;
+  readonly cashIn: Cents;
+  readonly cashOut: Cents;
+  readonly closingBankBalance: Cents;
+  readonly closingTaxReserve: Cents;
+  readonly closingAvailableCash: Cents;
+  readonly receivables: Cents;
+  readonly overdueReceivables: Cents;
+  readonly headcount: number;
+  /** null tant que les charges ne sont pas calculées (étape 2). */
+  readonly operatingResult: Cents | null;
+}
+
+// ---------------------------------------------------------------------------
+// Événements et messages vocaux
+// ---------------------------------------------------------------------------
+
+export type EventSeverity = "info" | "warning" | "critical";
+
+export type EventKind =
+  | "overdraft_started"
+  | "liability_missed"
+  | "loan_payment_missed"
+  | "customer_payment_late"
+  | "bankruptcy_risk"
+  | "worker_sick"
+  | "social_inspection"
+  | "tax_inspection"
+  | "vehicle_breakdown"
+  | "customer_dispute"
+  | "sector_specific";
+
+export type EventEffect =
+  | { readonly kind: "bank"; readonly amount: Cents }
+  | { readonly kind: "liability"; readonly liability: LiabilityKind; readonly amount: Cents; readonly dueInDays: number }
+  | { readonly kind: "reputation"; readonly delta: number }
+  | { readonly kind: "employee_absence"; readonly days: number }
+  | { readonly kind: "open_judicial_reorganisation" };
+
+export interface EventChoice {
+  readonly id: string;
+  readonly label: string;
+  readonly effects: readonly EventEffect[];
+}
+
+export interface RandomEventTemplate {
+  readonly id: string;
+  readonly kind: EventKind;
+  readonly severity: EventSeverity;
+  readonly title: string;
+  readonly body: string;
+  readonly dailyProbability: Rate;
+  readonly cooldownDays: number;
+  readonly choices: readonly EventChoice[];
+  readonly voicemailTriggerId: string | null;
+}
+
+/** Événement survenu en jeu, aléatoire ou produit par une règle du moteur. */
+export interface RandomEvent {
+  readonly id: EntityId;
+  /** null si l'événement vient d'une règle du moteur. */
+  readonly templateId: string | null;
+  readonly kind: EventKind;
+  readonly severity: EventSeverity;
+  readonly raisedOn: IsoDate;
+  readonly title: string;
+  readonly body: string;
+  readonly relatedEntityId: EntityId | null;
+  /** Vide = simple information. Sinon, le jeu attend une décision. */
+  readonly choices: readonly EventChoice[];
+  readonly chosenOptionId: string | null;
+  readonly voicemailTriggerId: string | null;
+}
+
+export type CallerRole =
+  | "banker"
+  | "worker"
+  | "accountant"
+  | "customer"
+  | "supplier"
+  | "social_inspector"
+  | "tax_office"
+  | "bailiff";
+
+/** Associe un événement critique à un identifiant de audioManifest.ts (étape 2). */
+export interface VoicemailTrigger {
+  readonly id: string;
+  readonly eventKind: EventKind;
+  readonly callerRole: CallerRole;
+  /** Variantes possibles, ex. voice_banker_overdraft_01. */
+  readonly audioIds: readonly string[];
+  readonly cooldownDays: number;
+}
+
+// ---------------------------------------------------------------------------
+// Réglages
+// ---------------------------------------------------------------------------
+
+export interface AudioSettings {
+  /** 0 à 1. */
+  readonly voiceVolume: number;
+  /** 0 à 1. */
+  readonly sfxVolume: number;
+  readonly muted: boolean;
+}
+
+/** Séparés de la partie : une nouvelle partie ne remet pas le son à zéro. */
+export interface AppSettings {
+  readonly audio: AudioSettings;
+  readonly hapticsEnabled: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// État de partie et sauvegarde
+// ---------------------------------------------------------------------------
+
+export type Weather = "clear" | "rain" | "storm" | "frost" | "snow" | "heatwave";
+
+export interface GameState {
+  readonly currentDate: IsoDate;
+  readonly dayNumber: number;
+  /** État du générateur pseudo-aléatoire : même graine, mêmes choix, même partie. */
+  readonly rngState: number;
+  readonly nextId: number;
+  readonly weather: Weather;
+  readonly company: Company;
+  readonly finances: Finances;
+  readonly employees: readonly Employee[];
+  readonly assets: readonly Asset[];
+  readonly customers: readonly Customer[];
+  readonly quotes: readonly Quote[];
+  readonly contracts: readonly ClientContract[];
+  readonly invoices: readonly Invoice[];
+  readonly loans: readonly Loan[];
+  readonly liabilities: readonly Liability[];
+  readonly events: readonly RandomEvent[];
+  readonly ledger: readonly LedgerEntry[];
+  readonly monthlyMetrics: readonly MonthlyMetrics[];
+}
+
+export interface SaveFile {
+  /** Augmenté à chaque changement de structure ; sert aux migrations de storage.ts. */
+  readonly schemaVersion: number;
+  readonly settings: AppSettings;
+  readonly game: GameState | null;
+}

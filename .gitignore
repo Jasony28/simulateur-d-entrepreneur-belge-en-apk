@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.apk
+*.aab
+*.keystore
+*.jks
+android/app/build/
+android/.gradle/
+android/local.properties
+*.zip
