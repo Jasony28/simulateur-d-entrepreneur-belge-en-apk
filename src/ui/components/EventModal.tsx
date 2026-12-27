@@ -1,11 +1,26 @@
 import { isAwaitingAnswer } from "../../engine/pacing";
-import { choiceCost } from "../../engine/scaling";
+import { previewChoice, type ChoicePreview } from "../../engine/scaling";
 import { voicemailFor, type Voicemail } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
 import { formatExactMoney, formatLongDate, formatMoney } from "../format";
 import { useGame } from "../useGame";
 import { Button } from "./controls";
 import { Sheet } from "./layout";
+
+const signed = (delta: number): string => (delta > 0 ? `+${delta}` : `−${-delta}`);
+
+const describe = ({ cost, isCostBeforeVat, revenue, energy, morale, reputation, isUncertain }: ChoicePreview): string =>
+  [
+    cost > 0 && `coût ${formatMoney(cost)}${isCostBeforeVat ? " HTVA" : ""}`,
+    revenue > 0 && `à facturer ${formatMoney(revenue)} HTVA`,
+    energy !== 0 && `énergie ${signed(energy)}`,
+    morale !== 0 && `moral ${signed(morale)}`,
+    reputation !== 0 && `réputation ${signed(reputation)}`,
+    isUncertain && "suite incertaine",
+  ]
+    .filter((part) => part !== false)
+    .join(", ")
+    .replace(/^./, (first) => first.toUpperCase());
 
 /** Événement en tête de file : message vocal s'il en a un, puis explication et choix éventuel. */
 export function EventModal() {
@@ -29,11 +44,11 @@ export function EventModal() {
         canChoose ? (
           <div className="grid gap-2">
             {event.choices.map((choice) => {
-              const cost = choiceCost(game, choice, event.relatedEntityId, config);
+              const effects = describe(previewChoice(game, choice, event.relatedEntityId, config));
               return (
                 <Button key={choice.id} variant="secondary" onClick={() => chooseOption(event.id, choice.id)}>
                   {choice.label}
-                  {cost > 0 && <span className="block text-sm font-normal text-muted">{formatMoney(cost)} HTVA</span>}
+                  {effects !== "" && <span className="mt-0.5 block text-sm font-normal text-muted">{effects}</span>}
                 </Button>
               );
             })}

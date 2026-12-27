@@ -10,6 +10,8 @@ import { openForBusiness } from "../engine/contracts";
 import { negotiatePaymentPlan } from "../engine/debts";
 import { acceptCustomerOffer, declineOpportunity, sendQuote, type QuoteTerms } from "../engine/quotes";
 import { resolveEvent } from "../engine/events";
+import { advanceToNextEvent } from "../engine/fastForward";
+import { buyLifestyle, injectSavings, payDividend } from "../engine/personal";
 import { extendProtection, openReorganisation, proposePlan, type ReorganisationPlan } from "../engine/insolvency";
 import { acquirePermit, setPolicy } from "../engine/mechanics";
 import { createNewGame, type NewGameOptions } from "../engine/newGame";
@@ -22,7 +24,7 @@ import { voicemailFor } from "../engine/voicemail";
 import { vibrate, type HapticCue } from "../platform/haptics";
 import type { AppSettings, Asset, AudioSettings, Cents, GameState, Policies, VatTreatment } from "../types/game";
 import { engineConfigFor } from "./engineConfig";
-import { feedbackFor, newCriticalEvents, summarise, type PeriodSummary } from "./feedback";
+import { feedbackFor, eventsToShow, summarise, type PeriodSummary } from "./feedback";
 
 export interface GameStore {
   readonly phase: "loading" | "launch" | "playing";
@@ -43,6 +45,10 @@ export interface GameStore {
   readonly saveNow: () => Promise<void>;
 
   readonly advance: (days: number) => void;
+  readonly advanceToNextEvent: () => void;
+  readonly buyLifestyle: (itemId: string) => void;
+  readonly injectSavings: (amount: Cents) => void;
+  readonly payDividend: (gross: Cents) => void;
   readonly sendQuote: (quoteId: string, terms: QuoteTerms) => void;
   readonly acceptCustomerOffer: (quoteId: string, vatTreatment: VatTreatment) => void;
   readonly declineOpportunity: (quoteId: string) => void;
@@ -69,6 +75,7 @@ export interface GameStore {
 
   readonly updateAudio: (changes: Partial<AudioSettings>) => void;
   readonly setHaptics: (enabled: boolean) => void;
+  readonly setFastForwardDays: (days: number) => void;
   readonly testSfx: () => void;
 }
 
@@ -105,12 +112,12 @@ export const useGameStore = create<GameStore>()((set, get) => {
     const next = action(game, config);
     if (next === game) return cue("sfx_error", "error");
 
-    const critical = newCriticalEvents(game, next).map(({ id }) => id);
-    set({ game: next, openEventIds: [...openEventIds, ...critical] });
+    const shown = eventsToShow(game, next).map(({ id }) => id);
+    set({ game: next, openEventIds: [...openEventIds, ...shown] });
     const feedback = feedbackFor(game, next);
     if (feedback !== null) cue(feedback.sfx, feedback.haptic);
     else if (tapFeedback) cue("sfx_click", "tap");
-    if (openEventIds.length === 0 && critical.length > 0) announceFirstEvent();
+    if (openEventIds.length === 0 && shown.length > 0) announceFirstEvent();
   };
 
   return {
@@ -180,6 +187,20 @@ export const useGameStore = create<GameStore>()((set, get) => {
       const after = get().game;
       if (before !== null && after !== null && before !== after) set({ summary: summarise(before, after) });
     },
+    advanceToNextEvent: () => {
+      const before = get().game;
+      let stop: PeriodSummary["stop"] = null;
+      apply((game, config) => {
+        const result = advanceToNextEvent(game, get().settings.fastForwardDays, config);
+        stop = { reason: result.reason, label: result.label };
+        return result.state;
+      }, true);
+      const after = get().game;
+      if (before !== null && after !== null && before !== after) set({ summary: summarise(before, after, stop) });
+    },
+    buyLifestyle: (itemId) => apply((game) => buyLifestyle(game, itemId), true),
+    injectSavings: (amount) => apply((game) => injectSavings(game, amount), true),
+    payDividend: (gross) => apply((game, config) => payDividend(game, gross, config), true),
     sendQuote: (quoteId, terms) => apply((game, config) => sendQuote(game, quoteId, terms, config), true),
     acceptCustomerOffer: (quoteId, vatTreatment) =>
       apply((game, config) => acceptCustomerOffer(game, quoteId, config, vatTreatment)),
@@ -221,6 +242,10 @@ export const useGameStore = create<GameStore>()((set, get) => {
     setHaptics: (hapticsEnabled) => {
       set({ settings: { ...get().settings, hapticsEnabled } });
       void vibrate("tap", hapticsEnabled);
+    },
+    setFastForwardDays: (fastForwardDays) => {
+      set({ settings: { ...get().settings, fastForwardDays } });
+      cue("sfx_click", "tap");
     },
     testSfx: () => void audio.playSfx("sfx_notification"),
   };

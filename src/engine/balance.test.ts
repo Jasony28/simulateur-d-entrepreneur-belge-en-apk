@@ -181,14 +181,14 @@ describe("coûts réels de la croissance", () => {
     const config = configFor("construction");
     let reworked = 0;
     let isFairlyBilled = true;
-    playBot(startGame("construction", { seed: 3 }), "2027-12-31", config, (state) => {
+    playBot(startGame("construction", { seed: 3 }), "2027-12-31", config, { onDay: (state) => {
       if (state.events.some(({ title, raisedOn }) => title === "Malfaçon à reprendre" && raisedOn === state.currentDate)) reworked += 1;
       for (const { id, status, netPrice, reworkHours } of state.contracts) {
         if (status !== "completed" || (reworkHours ?? 0) === 0) continue;
         const billed = sumCents(state.invoices.filter(({ contractId }) => contractId === id).map(({ netAmount }) => netAmount));
         if (billed > netPrice) isFairlyBilled = false;
       }
-    });
+    } });
     expect(reworked).toBeGreaterThan(0);
     expect(isFairlyBilled).toBe(true);
   });

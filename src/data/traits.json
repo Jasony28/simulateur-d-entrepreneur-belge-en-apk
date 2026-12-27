@@ -1,0 +1,62 @@
+[
+  {
+    "id": "loyal",
+    "label": "Fidèle",
+    "description": "Résiste aux offres d'ailleurs",
+    "productivity": 0,
+    "morale": 4,
+    "error": 1,
+    "departure": 0.35,
+    "demand": 0
+  },
+  {
+    "id": "hard_worker",
+    "label": "Bosseur",
+    "description": "Abat un peu plus de travail",
+    "productivity": 0.04,
+    "morale": 0,
+    "error": 1,
+    "departure": 1.1,
+    "demand": 0
+  },
+  {
+    "id": "grumbler",
+    "label": "Râleur",
+    "description": "Moral fragile, mais franc",
+    "productivity": 0,
+    "morale": -8,
+    "error": 0.95,
+    "departure": 1.2,
+    "demand": 0
+  },
+  {
+    "id": "absent_minded",
+    "label": "Tête en l'air",
+    "description": "Plus de travail à reprendre",
+    "productivity": -0.03,
+    "morale": 2,
+    "error": 1.5,
+    "departure": 0.9,
+    "demand": 0
+  },
+  {
+    "id": "talker",
+    "label": "Bon tchatcheur",
+    "description": "Ramène quelques demandes",
+    "productivity": -0.02,
+    "morale": 2,
+    "error": 1,
+    "departure": 1.1,
+    "demand": 0.02
+  },
+  {
+    "id": "resourceful",
+    "label": "Débrouillard",
+    "description": "Moins d'erreurs, trouve des solutions",
+    "productivity": 0.01,
+    "morale": 0,
+    "error": 0.75,
+    "departure": 1,
+    "demand": 0
+  }
+]

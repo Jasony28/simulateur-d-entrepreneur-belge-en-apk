@@ -1,0 +1,894 @@
+[
+  {
+    "id": "conflict",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Ambiance au vestiaire",
+    "body": "{cible} ne se parlent plus depuis mardi. L'origine : une tasse, ou un planning. Les versions divergent.",
+    "dailyProbability": 0,
+    "cooldownDays": 200,
+    "requires": "two_employees",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "mediate",
+        "label": "Les réunir autour d'un café",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -6
+          },
+          {
+            "kind": "morale",
+            "delta": 4,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "warn",
+        "label": "Un avertissement chacun",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -7,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "separate",
+        "label": "Les séparer sur le planning",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": -0.03,
+            "days": 40,
+            "label": "Équipes séparées"
+          },
+          {
+            "kind": "morale",
+            "delta": 1,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 1.4,
+      "months": []
+    }
+  },
+  {
+    "id": "rival_offer",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "{rival} appelle votre équipe",
+    "body": "{cible} a reçu une offre de {rival}. L'annonce est faite en face, ce qui mérite au moins un café.",
+    "dailyProbability": 0,
+    "cooldownDays": 240,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "raise",
+        "label": "Augmenter son salaire de 5 %",
+        "effects": [
+          {
+            "kind": "raise_wage",
+            "rate": 0.05
+          },
+          {
+            "kind": "morale",
+            "delta": 8,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "car",
+        "label": "Offrir un avantage : voiture ou mobilité",
+        "effects": [
+          {
+            "kind": "perk",
+            "monthly": 290
+          },
+          {
+            "kind": "morale",
+            "delta": 12,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "Accepter son départ, avec préavis",
+        "effects": [
+          {
+            "kind": "employee_resigns"
+          },
+          {
+            "kind": "rival_form",
+            "delta": 4
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "wage_advance",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Une avance, si possible",
+    "body": "{cible} demande un acompte sur son salaire du mois. Sa chaudière a pris sa décision sans lui.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "accept",
+        "label": "Verser l'acompte",
+        "effects": [
+          {
+            "kind": "wage_advance",
+            "share": 0.3
+          },
+          {
+            "kind": "morale",
+            "delta": 8,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "Refuser, la règle est la règle",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -8,
+            "scope": "target"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "flexible_hours",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Le mercredi après-midi",
+    "body": "{cible} voudrait adapter son horaire pour aller chercher les enfants.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "shift",
+        "label": "Décaler ses heures",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -3
+          },
+          {
+            "kind": "morale",
+            "delta": 9,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "part_time",
+        "label": "Passer à un horaire réduit",
+        "effects": [
+          {
+            "kind": "work_share",
+            "delta": -0.2
+          },
+          {
+            "kind": "morale",
+            "delta": 14,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "Garder l'horaire actuel",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -9,
+            "scope": "target"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "year_end_dinner",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Le souper de fin d'année",
+    "body": "L'équipe a déjà créé un groupe de discussion. Il ne manque que le restaurant, et quelqu'un pour payer.",
+    "dailyProbability": 0,
+    "cooldownDays": 330,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "sandwiches",
+        "label": "Pains surprises à l'atelier",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Souper d'équipe",
+            "amount": {
+              "basis": "headcount",
+              "share": 0.15,
+              "min": 30,
+              "max": 300
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "morale",
+            "delta": 4,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "restaurant",
+        "label": "Vrai restaurant, menu complet",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Souper d'équipe",
+            "amount": {
+              "basis": "headcount",
+              "share": 0.6,
+              "min": 90,
+              "max": 900
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "morale",
+            "delta": 11,
+            "scope": "team"
+          },
+          {
+            "kind": "schedule",
+            "days": 1,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.7
+              },
+              {
+                "templateId": "party_slip",
+                "weight": 0.3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "none",
+        "label": "« L'année a été difficile »",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -9,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 6,
+      "months": [
+        12
+      ]
+    }
+  },
+  {
+    "id": "summer_barbecue",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Barbecue de juillet",
+    "body": "Quelqu'un a apporté un barbecue. Quelqu'un d'autre demande qui apporte la viande.",
+    "dailyProbability": 0,
+    "cooldownDays": 330,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "drinks",
+        "label": "Payer les boissons",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Moment d'équipe",
+            "amount": {
+              "basis": "headcount",
+              "share": 0.08,
+              "min": 20,
+              "max": 150
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "morale",
+            "delta": 3,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "all",
+        "label": "Offrir tout le repas",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Moment d'équipe",
+            "amount": {
+              "basis": "headcount",
+              "share": 0.25,
+              "min": 50,
+              "max": 400
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "morale",
+            "delta": 7,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "work",
+        "label": "Rappeler l'heure",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -5,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 2,
+      "months": [
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  {
+    "id": "loyal_tip",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Un bon tuyau",
+    "body": "{cible} connaît quelqu'un qui cherche une entreprise sérieuse. Votre nom est venu en premier.",
+    "dailyProbability": 0,
+    "cooldownDays": 240,
+    "requires": "loyal_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "call",
+        "label": "Appeler ce contact",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -2
+          },
+          {
+            "kind": "qualified_opportunity"
+          },
+          {
+            "kind": "morale",
+            "delta": 5,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "thank",
+        "label": "Dire merci, sans suite",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": 2,
+            "scope": "target"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 0.8,
+      "months": []
+    }
+  },
+  {
+    "id": "training",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Envie d'apprendre",
+    "body": "{cible} a trouvé une formation. Elle dure deux jours et le programme contient peu de mots anglais, c'est bon signe.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "later",
+        "label": "En reparler au trimestre prochain",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -2,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "pay",
+        "label": "Payer la formation",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Formation",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.03,
+              "min": 220,
+              "max": 850
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": 0.02,
+            "days": 180,
+            "label": "Formation"
+          },
+          {
+            "kind": "morale",
+            "delta": 9,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "Refuser",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -7,
+            "scope": "target"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "late_mornings",
+    "kind": "team_drama",
+    "severity": "critical",
+    "title": "Encore neuf heures moins une",
+    "body": "{cible} arrive en retard pour la troisième fois. Cette fois, c'est la faute d'un pont mobile.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "talk",
+        "label": "En parler calmement",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -3
+          },
+          {
+            "kind": "morale",
+            "delta": 2,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "warn",
+        "label": "Avertissement écrit",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -9,
+            "scope": "target"
+          },
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": 0.01,
+            "days": 60,
+            "label": "Ponctualité retrouvée"
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "Fermer les yeux",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -2,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "drama",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "party_slip",
+    "kind": "team_drama",
+    "severity": "info",
+    "title": "Karaoké",
+    "body": "Le souper s'est terminé en karaoké. Une vidéo circule. Vous y chantez, et plutôt fort.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "morale",
+        "delta": 3,
+        "scope": "team"
+      },
+      {
+        "kind": "energy",
+        "delta": -3
+      },
+      {
+        "kind": "reputation",
+        "delta": -1
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "happy_customer",
+    "kind": "good_news",
+    "severity": "info",
+    "title": "Un client ravi",
+    "body": "{cible} parle de vous à ses connaissances. Une demande sérieuse arrive déjà.",
+    "dailyProbability": 0,
+    "cooldownDays": 240,
+    "requires": "running_contract",
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": 2
+      },
+      {
+        "kind": "qualified_opportunity"
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "good_news",
+      "sectors": [],
+      "weight": 0.7,
+      "months": []
+    }
+  },
+  {
+    "id": "supplier_rebate",
+    "kind": "good_news",
+    "severity": "info",
+    "title": "Remise de fidélité",
+    "body": "Votre fournisseur vous accorde une remise. Il a même souri, d'après plusieurs témoins.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "material_purchases",
+    "onRaise": [
+      {
+        "kind": "boost",
+        "boost": "materials",
+        "rate": -0.03,
+        "days": 120,
+        "label": "Remise de fidélité"
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "good_news",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "team_praised",
+    "kind": "good_news",
+    "severity": "info",
+    "title": "Équipe félicitée",
+    "body": "Un client a écrit pour remercier l'équipe. La lettre est affichée à côté de la machine à café.",
+    "dailyProbability": 0,
+    "cooldownDays": 200,
+    "requires": "available_employee",
+    "onRaise": [
+      {
+        "kind": "boost",
+        "boost": "sickness",
+        "rate": -0.2,
+        "days": 90,
+        "label": "Équipe motivée"
+      },
+      {
+        "kind": "morale",
+        "delta": 6,
+        "scope": "team"
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "good_news",
+      "sectors": [],
+      "weight": 1.2,
+      "months": []
+    }
+  },
+  {
+    "id": "local_press",
+    "kind": "good_news",
+    "severity": "info",
+    "title": "Article dans le journal local",
+    "body": "Une demi-page sur votre entreprise, entre la brocante et les résultats du club de balle pelote.",
+    "dailyProbability": 0,
+    "cooldownDays": 360,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": 3
+      },
+      {
+        "kind": "boost",
+        "boost": "demand",
+        "rate": 0.08,
+        "days": 30,
+        "label": "Article de presse"
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "good_news",
+      "sectors": [],
+      "weight": 0.7,
+      "months": []
+    }
+  },
+  {
+    "id": "rival_trouble",
+    "kind": "rival",
+    "severity": "critical",
+    "title": "{rival} a des soucis",
+    "body": "{rival} a perdu un gros client et son planning avec. Ses clients cherchent, son équipe aussi.",
+    "dailyProbability": 0,
+    "cooldownDays": 360,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "leave",
+        "label": "Ne pas en profiter",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "customer",
+        "label": "Appeler un client hésitant",
+        "effects": [
+          {
+            "kind": "qualified_opportunity"
+          },
+          {
+            "kind": "energy",
+            "delta": -5
+          },
+          {
+            "kind": "rival_form",
+            "delta": -8
+          }
+        ]
+      },
+      {
+        "id": "recruit",
+        "label": "Recruter un de ses travailleurs",
+        "effects": [
+          {
+            "kind": "recruit"
+          },
+          {
+            "kind": "rival_form",
+            "delta": -8
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "good_news",
+      "sectors": [],
+      "weight": 0.8,
+      "months": []
+    }
+  },
+  {
+    "id": "rival_big_deal",
+    "kind": "rival",
+    "severity": "info",
+    "title": "{rival} rafle un gros contrat",
+    "body": "Le contrat dont tout le monde parlait est allé à {rival}. Le patron a posté une photo avec un casque trop propre.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "rival_form",
+        "delta": 8
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "good_news",
+      "sectors": [],
+      "weight": 0.6,
+      "months": []
+    }
+  },
+  {
+    "id": "missed_call",
+    "kind": "owner_health",
+    "severity": "warning",
+    "title": "Un rappel oublié",
+    "body": "Vous aviez promis de rappeler un client lundi. Nous sommes jeudi, et ce n'est pas le même mois.",
+    "dailyProbability": 0,
+    "cooldownDays": 25,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -3
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "slip",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "double_booking",
+    "kind": "owner_health",
+    "severity": "warning",
+    "title": "Deux rendez-vous à 9 h",
+    "body": "La fatigue a rempli votre agenda. Il faut dédommager l'un des deux.",
+    "dailyProbability": 0,
+    "cooldownDays": 40,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "cost",
+        "label": "Geste commercial",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.02,
+          "min": 60,
+          "max": 400
+        },
+        "hasVat": true
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "slip",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "burnout",
+    "kind": "owner_health",
+    "severity": "critical",
+    "title": "Le corps a dit stop",
+    "body": "Le médecin vous prescrit une semaine d'arrêt et vous confisque le téléphone. L'entreprise tourne sans vous, un peu moins vite.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "owner_rest",
+        "days": 7,
+        "energy": 30
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  }
+]

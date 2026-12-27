@@ -1,14 +1,15 @@
 import { useState } from "react";
+import { FAST_FORWARD_CHOICES } from "../../engine/fastForward";
 import { useGameStore } from "../../store/gameStore";
 import { AudioInventory } from "../components/AudioInventory";
-import { Button } from "../components/controls";
+import { Button, Segmented } from "../components/controls";
 import { Row, Section, Sheet } from "../components/layout";
 import { formatPercent } from "../format";
 
 export function SettingsScreen() {
-  const { audio, hapticsEnabled } = useGameStore((state) => state.settings);
+  const { audio, hapticsEnabled, fastForwardDays } = useGameStore((state) => state.settings);
   const saveStatus = useGameStore((state) => state.saveStatus);
-  const { updateAudio, setHaptics, testSfx, saveNow, leaveToLaunch, resetGame } = useGameStore.getState();
+  const { updateAudio, setHaptics, setFastForwardDays, testSfx, saveNow, leaveToLaunch, resetGame } = useGameStore.getState();
   const [isResetting, setIsResetting] = useState(false);
 
   return (
@@ -18,6 +19,15 @@ export function SettingsScreen() {
         <Volume label="Effets sonores" value={audio.sfxVolume} disabled={audio.muted} onChange={(sfxVolume) => updateAudio({ sfxVolume })} onRelease={testSfx} />
         <Toggle label="Couper tous les sons" checked={audio.muted} onChange={(muted) => updateAudio({ muted })} />
         <Toggle label="Vibrations" checked={hapticsEnabled} onChange={setHaptics} />
+      </Section>
+
+      <Section title="Rythme de jeu">
+        <Segmented
+          label="« Prochain événement » avance au maximum de"
+          options={FAST_FORWARD_CHOICES.map((days) => ({ value: String(days), label: `${days} jours` }))}
+          value={String(fastForwardDays)}
+          onChange={(days) => setFastForwardDays(Number(days))}
+        />
       </Section>
 
       <AudioInventory />

@@ -1,0 +1,82 @@
+{
+  "bosses": [
+    "Didier Maréchal",
+    "Bart Verstappel",
+    "Carine Dumoulin",
+    "Rudy Lenaert",
+    "Sabrina Colpin",
+    "Yves Tordoir"
+  ],
+  "names": {
+    "cleaning": {
+      "wallonia": [
+        "Net & Sans Bavure",
+        "Propreté Mosane"
+      ],
+      "brussels": [
+        "Brusselclean & Fils",
+        "Zinneke Propreté"
+      ],
+      "flanders": [
+        "Blinkend Schoon",
+        "De Gouden Dweil"
+      ]
+    },
+    "landscaping": {
+      "wallonia": [
+        "Les Haies d'Honneur",
+        "Vert de Terre"
+      ],
+      "brussels": [
+        "Le Buis Bruxellois",
+        "Pelouse Royale"
+      ],
+      "flanders": [
+        "Groen & Gras",
+        "De Scherpe Haag"
+      ]
+    },
+    "transport": {
+      "wallonia": [
+        "Trans-Wallonie Express",
+        "Les Routiers du Condroz"
+      ],
+      "brussels": [
+        "Ring Zéro Logistics",
+        "Canal Express"
+      ],
+      "flanders": [
+        "Vlotte Vracht",
+        "Snel & Zonen"
+      ]
+    },
+    "construction": {
+      "wallonia": [
+        "Brique & Broque",
+        "Toitures Lejeune-Ancien"
+      ],
+      "brussels": [
+        "Fritte & Béton",
+        "Marolles Rénovation"
+      ],
+      "flanders": [
+        "Baksteen & Co",
+        "Rechtdoor Bouw"
+      ]
+    },
+    "tech": {
+      "wallonia": [
+        "Pixel Ardent",
+        "Gaufre Numérique"
+      ],
+      "brussels": [
+        "Agence Octet Royal",
+        "Zwanze Digital"
+      ],
+      "flanders": [
+        "Klikklaar",
+        "Bits & Frieten"
+      ]
+    }
+  }
+}

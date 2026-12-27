@@ -1,4 +1,5 @@
 import type { Cents, Company, GameState, IsoDate, LawConfig, LegalForm, Region, SectorId } from "../types/game";
+import { createLife } from "./life";
 import { toCents } from "./money";
 import { emptyFiscalYear, postToBank, recordExpense, refreshCashPosition } from "./state";
 
@@ -89,6 +90,7 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
     events: [],
     ledger: [],
     monthlyMetrics: [],
+    life: createLife(options.seed, company, options.startDate, 1),
   };
 
   const funded = postToBank(empty, "equity", options.startingEquity, "Apport de départ");

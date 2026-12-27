@@ -1,0 +1,78 @@
+{
+  "startingSavings": 2500,
+  "monthlyLivingCost": 1150,
+  "items": [
+    {
+      "id": "day_off",
+      "label": "Un vendredi pour souffler",
+      "description": "Téléphone coupé, conscience tranquille.",
+      "price": 0,
+      "energy": 8,
+      "daysOff": 1,
+      "cooldownDays": 14,
+      "kind": "break",
+      "monthlyPayment": 0,
+      "monthlyRent": 0
+    },
+    {
+      "id": "ardennes",
+      "label": "Week-end en Ardenne",
+      "description": "Deux nuits, une marche, trois gaufres.",
+      "price": 390,
+      "energy": 16,
+      "daysOff": 3,
+      "cooldownDays": 30,
+      "kind": "break",
+      "monthlyPayment": 0,
+      "monthlyRent": 0
+    },
+    {
+      "id": "sun_week",
+      "label": "Une semaine au soleil",
+      "description": "Le comptable a promis de ne pas appeler.",
+      "price": 1900,
+      "energy": 45,
+      "daysOff": 7,
+      "cooldownDays": 120,
+      "kind": "break",
+      "monthlyPayment": 0,
+      "monthlyRent": 0
+    },
+    {
+      "id": "cushion",
+      "label": "Coussin de sécurité privé",
+      "description": "Mis de côté. Une longue crise vous fatigue deux fois moins.",
+      "price": 6000,
+      "energy": 5,
+      "daysOff": 0,
+      "cooldownDays": 0,
+      "kind": "cushion",
+      "monthlyPayment": 0,
+      "monthlyRent": 0
+    },
+    {
+      "id": "car",
+      "label": "Voiture confortable",
+      "description": "Chauffage qui fonctionne. Vous vous fatiguez moins chaque jour.",
+      "price": 14500,
+      "energy": 8,
+      "daysOff": 0,
+      "cooldownDays": 0,
+      "kind": "car",
+      "monthlyPayment": 0,
+      "monthlyRent": 0
+    },
+    {
+      "id": "premises",
+      "label": "Votre propre dépôt",
+      "description": "Apport privé, puis crédit de 690 € par mois. La société vous loue le lieu 850 € par mois.",
+      "price": 28000,
+      "energy": 5,
+      "daysOff": 0,
+      "cooldownDays": 0,
+      "kind": "premises",
+      "monthlyPayment": 690,
+      "monthlyRent": 850
+    }
+  ]
+}

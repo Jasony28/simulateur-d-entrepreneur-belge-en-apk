@@ -12,6 +12,7 @@ import {
 import { addDays, nextBusinessDay } from "./calendar";
 import { toCents } from "./money";
 import { createDice } from "./random";
+import { drawTraits, STARTING_MORALE } from "./team";
 import { addAccruals, addLiability, recordExpense, refreshCashPosition, type EngineConfig } from "./state";
 
 const DAYS_PER_WEEK = 7;
@@ -62,7 +63,10 @@ function buildEmployee(state: GameState, options: HireOptions, config: EngineCon
     dimonaFiledOn: options.fileDimona ? state.currentDate : null,
     firstHireRank: availableFirstHireRank(state, config),
     skill: 50,
-    morale: 50,
+    morale: STARTING_MORALE,
+    traits: drawTraits(createDice(state.life.rngState)),
+    monthlyPerk: 0,
+    wageAdvance: 0,
     absence: null,
     weatherDays: [],
     holidayDaysLeft: Math.round(config.law.holidays.annualDaysFullTime.value * options.workShare),
@@ -94,8 +98,11 @@ export function hireEmployee(state: GameState, options: HireOptions, config: Eng
   if (employee === null) return state;
   const dice = createDice(state.rngState);
   dice.roll();
+  const lifeDice = createDice(state.life.rngState);
+  drawTraits(lifeDice);
   return {
     ...state,
+    life: { ...state.life, rngState: lifeDice.state() },
     rngState: dice.state(),
     nextId: state.nextId + 1,
     employees: [...state.employees, employee],

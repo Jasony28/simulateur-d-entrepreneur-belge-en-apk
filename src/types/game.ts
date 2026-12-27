@@ -101,6 +101,7 @@ export interface LawConfig {
     readonly ossThreshold: LawParam<Euros>;
     readonly ossAverageRate: LawParam<Rate>;
     readonly underchargedVatPenaltyRate: LawParam<Rate>;
+    readonly fraudPenaltyRate: LawParam<Rate>;
   };
   readonly invoicing: {
     readonly defaultPaymentTermDays: LawParam<number>;
@@ -128,6 +129,8 @@ export interface LawConfig {
     readonly vvprBisRate: LawParam<Rate>;
     readonly requiresNetAssetAndLiquidityTests: LawParam<boolean>;
     readonly liquidityTestMonths: LawParam<number>;
+    readonly withholdingDueDays: LawParam<number>;
+    readonly vvprBisFromFiscalYear: LawParam<number>;
   };
   readonly personalIncomeTax: {
     readonly brackets: LawParam<readonly TaxBracket[]>;
@@ -206,6 +209,12 @@ export interface LawConfig {
     readonly presenceFineMin: LawParam<Euros>;
     readonly presenceFineMax: LawParam<Euros>;
     readonly taxInspectionMonthlyProbability: LawParam<Rate>;
+    readonly environmentFineMin: LawParam<Euros>;
+    readonly environmentFineMax: LawParam<Euros>;
+    readonly overloadFineMin: LawParam<Euros>;
+    readonly overloadFineMax: LawParam<Euros>;
+    readonly privacyFineMin: LawParam<Euros>;
+    readonly privacyFineMax: LawParam<Euros>;
   };
   readonly lateCharges: {
     readonly vatInterestRate: LawParam<Rate>;
@@ -498,6 +507,8 @@ export interface SectorConfig {
   readonly permits: readonly PermitTemplate[];
   readonly mechanics: readonly SectorMechanic[];
   readonly events: readonly RandomEventTemplate[];
+  /** Dilemmes, vie d'équipe et nouvelles tirés par stories.ts ; aussi présents dans `events`. */
+  readonly stories: readonly StoryTemplate[];
   readonly startingCapital: { readonly recommended: Euros; readonly minimum: Euros };
   readonly market: MarketConfig;
 }
@@ -568,7 +579,13 @@ export interface Employee {
   /** Rang pour la réduction « premiers engagements » ; null si aucun droit. */
   readonly firstHireRank: number | null;
   readonly skill: number;
+  /** 0 à 100. */
   readonly morale: number;
+  readonly traits: readonly TraitId[];
+  /** Coût mensuel HTVA d'un avantage accordé. */
+  readonly monthlyPerk: Cents;
+  /** Acompte déjà versé, retenu sur la prochaine paie. */
+  readonly wageAdvance: Cents;
   readonly absence: {
     readonly kind: "sickness" | "holiday" | "weather_unemployment";
     readonly from: IsoDate;
@@ -892,6 +909,7 @@ export type LedgerCategory =
   | "customer_payment"
   | "loan"
   | "owner_draw"
+  | "dividend"
   | LiabilityKind;
 
 /** Mouvement bancaire. La somme du journal égale toujours le solde bancaire. */
@@ -989,7 +1007,14 @@ export type EventKind =
   | "employee_departure"
   | "price_increase"
   | "contribution_regularisation"
-  | "sector_specific";
+  | "sector_specific"
+  | "dilemma"
+  | "team_drama"
+  | "good_news"
+  | "rival"
+  | "owner_health"
+  | "goal_reached"
+  | "badge_earned";
 
 /** Ce à quoi se mesure un montant : un petit indépendant ne paie pas la facture d'une PME. */
 export type AmountBasis =
@@ -1001,7 +1026,9 @@ export type AmountBasis =
   | "contract_value"
   | "invoice_value"
   /** Chiffre d'affaires mensuel moyen des trois derniers mois. */
-  | "monthly_revenue";
+  | "monthly_revenue"
+  /** Cent euros par travailleur en service. */
+  | "headcount";
 
 export interface ScaledAmount {
   readonly basis: AmountBasis;
@@ -1012,7 +1039,39 @@ export interface ScaledAmount {
 
 /** Montants en euros : les effets viennent des fichiers de données. */
 export type EventEffect =
-  | { readonly kind: "cost"; readonly label: string; readonly amount: ScaledAmount }
+  | {
+      readonly kind: "cost";
+      readonly label: string;
+      readonly amount: ScaledAmount;
+      /** Faux si la TVA n'est pas récupérable : le montant est alors tout compris. Vrai par défaut. */
+      readonly hasVat?: boolean;
+    }
+  | { readonly kind: "energy"; readonly delta: number }
+  | { readonly kind: "morale"; readonly delta: number; readonly scope: "team" | "target" }
+  | { readonly kind: "boost"; readonly boost: BoostKind; readonly rate: Rate; readonly days: number; readonly label: string }
+  | { readonly kind: "end_boost"; readonly label: string }
+  /** Travail en plus pour le client visé, facturé normalement. */
+  | { readonly kind: "bonus_invoice"; readonly amount: ScaledAmount }
+  | { readonly kind: "price_cut"; readonly share: Rate }
+  /** Une part du prix sort des livres ; le client la règle en liquide, moins une ristourne. */
+  | { readonly kind: "off_book_deal"; readonly share: Rate; readonly discount: Rate }
+  /** Achat fictif déduit ; une part revient en liquide. */
+  | { readonly kind: "padded_invoice"; readonly label: string; readonly amount: ScaledAmount; readonly returnedShare: Rate }
+  | { readonly kind: "undeclared_cash"; readonly amount: ScaledAmount }
+  /** Retrait sans justificatif : ce n'est pas une charge déductible. */
+  | { readonly kind: "cash_withdrawal"; readonly label: string; readonly amount: ScaledAmount }
+  /** TVA éludée sur tous les montants dissimulés, avec l'amende pour fraude. */
+  | { readonly kind: "fraud_adjustment" }
+  | { readonly kind: "undeclared_sanction" }
+  | { readonly kind: "law_fine"; readonly fine: LawFine; readonly label: string }
+  | { readonly kind: "qualified_opportunity" }
+  | { readonly kind: "rival_form"; readonly delta: number }
+  | { readonly kind: "recruit" }
+  | { readonly kind: "perk"; readonly monthly: Euros }
+  /** Part du salaire brut mensuel versée tout de suite. */
+  | { readonly kind: "wage_advance"; readonly share: Rate }
+  | { readonly kind: "work_share"; readonly delta: number }
+  | { readonly kind: "owner_rest"; readonly days: number; readonly energy: number }
   | {
       readonly kind: "liability";
       readonly liability: LiabilityKind;
@@ -1047,6 +1106,10 @@ export type EventEffect =
       readonly outcomes: readonly { readonly templateId: string; readonly weight: number }[];
     };
 
+export type BoostKind = "productivity" | "demand" | "sickness" | "materials";
+/** Fourchettes d'amendes de belgium.json, section compliance. */
+export type LawFine = "environment" | "overload" | "privacy";
+
 /** Ce qui doit exister pour que l'événement survienne ; l'élément tiré remplace {cible} dans le texte. */
 export type EventRequirement =
   | "available_employee"
@@ -1057,6 +1120,9 @@ export type EventRequirement =
   | "material_purchases"
   /** Une mission ponctuelle est en cours. */
   | "running_mission"
+  | "running_contract"
+  | "two_employees"
+  | "loyal_employee"
   | "fuel";
 
 export interface EventChoice {
@@ -1079,6 +1145,18 @@ export interface RandomEventTemplate {
   readonly onRaise: readonly EventEffect[];
   readonly choices: readonly EventChoice[];
   readonly voicemailTriggerId: string | null;
+}
+
+export type StoryGroup = "dilemma" | "drama" | "good_news" | "slip";
+
+/** Histoire tirée par stories.ts. Listes vides = aucun filtre. `story` null = suite d'une autre histoire. */
+export interface StoryTemplate extends RandomEventTemplate {
+  readonly story: {
+    readonly group: StoryGroup;
+    readonly sectors: readonly SectorId[];
+    readonly weight: number;
+    readonly months: readonly number[];
+  } | null;
 }
 
 /** Événement survenu en jeu, aléatoire ou produit par une règle du moteur. */
@@ -1138,6 +1216,195 @@ export interface AudioSettings {
 export interface AppSettings {
   readonly audio: AudioSettings;
   readonly hapticsEnabled: boolean;
+  /** Nombre maximal de jours passés par « Avancer jusqu'au prochain événement ». */
+  readonly fastForwardDays: number;
+}
+
+// ---------------------------------------------------------------------------
+// Vie du patron, équipe, rival, objectifs (src/data/*.json)
+// ---------------------------------------------------------------------------
+
+export type TraitId = "loyal" | "hard_worker" | "grumbler" | "absent_minded" | "talker" | "resourceful";
+
+export interface Trait {
+  readonly id: TraitId;
+  readonly label: string;
+  readonly description: string;
+  /** S'ajoute au rendement (0,04 = +4 %). */
+  readonly productivity: Rate;
+  /** S'ajoute au moral vers lequel le travailleur revient. */
+  readonly morale: number;
+  /** Multiplie le risque de travail à reprendre. */
+  readonly error: number;
+  /** Multiplie le risque d'accepter une offre ailleurs. */
+  readonly departure: number;
+  /** S'ajoute au nombre de demandes de clients. */
+  readonly demand: Rate;
+}
+
+export type LifestyleKind = "break" | "cushion" | "car" | "premises";
+
+export interface LifestyleItem {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  readonly price: Euros;
+  readonly energy: number;
+  readonly daysOff: number;
+  readonly cooldownDays: number;
+  readonly kind: LifestyleKind;
+  readonly monthlyPayment: Euros;
+  /** Loyer payé par la société au dirigeant. */
+  readonly monthlyRent: Euros;
+}
+
+export interface LifestyleConfig {
+  readonly startingSavings: Euros;
+  readonly monthlyLivingCost: Euros;
+  readonly items: readonly LifestyleItem[];
+}
+
+export interface NewsTemplate {
+  readonly id: string;
+  readonly headline: string;
+  readonly body: string;
+  readonly sectors: readonly SectorId[];
+  readonly regions: readonly Region[];
+  readonly months: readonly number[];
+  readonly weathers: readonly Weather[];
+  readonly trigger: "rival_up" | "rival_down" | null;
+}
+
+export type Metric =
+  | "signed"
+  | "recurring_signed"
+  | "missions"
+  | "collected"
+  | "vat_on_time"
+  | "winters"
+  | "staff"
+  | "recurring_running"
+  | "reputation"
+  | "morale"
+  | "energy"
+  | "monthly_revenue"
+  | "total_revenue"
+  | "available_cash"
+  | "profit_streak"
+  | "profit_years"
+  | "dividends"
+  | "rival_lead"
+  | "vat_clean_days"
+  | "zen_days"
+  | "premises";
+
+export interface GoalTemplate {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly metric: Metric;
+  readonly target: number;
+  /** Proposé seulement à partir de cette valeur ; null = toujours. */
+  readonly offeredFrom: number | null;
+  readonly legalForm: LegalForm | null;
+  readonly sectors: readonly SectorId[];
+  readonly months: readonly number[];
+  readonly isRepeatable: boolean;
+  readonly reward: readonly EventEffect[];
+}
+
+export interface BadgeTemplate {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly metric: Metric;
+  readonly target: number;
+}
+
+export interface Boost {
+  readonly kind: BoostKind;
+  readonly rate: Rate;
+  readonly until: IsoDate;
+  readonly label: string;
+}
+
+export interface Rival {
+  readonly name: string;
+  readonly boss: string;
+  /** Santé commerciale, 0 à 100. */
+  readonly form: number;
+  readonly reputation: number;
+}
+
+export interface NewsItem {
+  readonly id: string;
+  readonly headline: string;
+  readonly body: string;
+  readonly on: IsoDate;
+}
+
+export interface ActiveGoal {
+  readonly id: string;
+  readonly startedOn: IsoDate;
+  /** Valeur du compteur au départ ; 0 pour un niveau à atteindre. */
+  readonly baseline: number;
+}
+
+export interface PersonalMovement {
+  readonly date: IsoDate;
+  readonly amount: Cents;
+  readonly label: string;
+}
+
+/** Argent privé du dirigeant : jamais mêlé à la banque de l'entreprise. */
+export interface PersonalWealth {
+  readonly savings: Cents;
+  /** Coussin mis de côté, en plus de l'épargne. */
+  readonly cushion: Cents;
+  /** Liquide non déclaré : ne peut pas entrer dans l'épargne, il ne paie que la vie courante. */
+  readonly undeclaredCash: Cents;
+  readonly ownedItemIds: readonly string[];
+  readonly lastBoughtOn: Readonly<Record<string, IsoDate>>;
+  readonly movements: readonly PersonalMovement[];
+  readonly grossDividends: Cents;
+  /** Apports privés versés à l'entreprise depuis sa création. */
+  readonly injected: Cents;
+}
+
+export interface CareerStats {
+  readonly signed: number;
+  readonly recurringSigned: number;
+  readonly missions: number;
+  readonly collected: number;
+  readonly vatOnTime: number;
+  readonly winters: number;
+  /** Début de la période sans retard de TVA. */
+  readonly vatCleanSince: IsoDate;
+  /** Début de la période d'énergie suffisante ; null sous le seuil. */
+  readonly zenSince: IsoDate | null;
+}
+
+export interface Life {
+  /** Tirages séparés : les histoires ne changent pas les tirages économiques. */
+  readonly rngState: number;
+  /** 0 à 100. */
+  readonly energy: number;
+  /** Dernier jour de repos ; null au travail. */
+  readonly offUntil: IsoDate | null;
+  readonly boosts: readonly Boost[];
+  /** Montants HTVA cachés à l'administration depuis le dernier redressement. */
+  readonly concealed: Cents;
+  readonly personal: PersonalWealth;
+  readonly rival: Rival;
+  /** De la plus ancienne à la plus récente. */
+  readonly news: readonly NewsItem[];
+  readonly goals: readonly ActiveGoal[];
+  /** Nombre de fois où chaque objectif a été atteint. */
+  readonly completedGoals: Readonly<Record<string, number>>;
+  readonly badges: readonly { readonly id: string; readonly earnedOn: IsoDate }[];
+  readonly stats: CareerStats;
+  /** Premier numéro d'événement pas encore compté dans `stats`. */
+  readonly eventCursor: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -1169,6 +1436,7 @@ export interface GameState {
   readonly events: readonly RandomEvent[];
   readonly ledger: readonly LedgerEntry[];
   readonly monthlyMetrics: readonly MonthlyMetrics[];
+  readonly life: Life;
 }
 
 export interface SaveFile {

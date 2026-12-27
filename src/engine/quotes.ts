@@ -3,6 +3,7 @@ import type { BillingModel, Cents, GameState, Quote, Rate, SectorConfig, VatTrea
 import { vatRate } from "./belgianTax";
 import { addDays, nextBusinessDay } from "./calendar";
 import { canFollowFuel, customerName, isFeasible, replaceQuote, roundPrice, serviceOf, winContract } from "./contracts";
+import { changeRivalForm, isExhausted } from "./life";
 import { mechanicOf } from "./mechanics";
 import { counterOfferSeverity } from "./pacing";
 import { createDice } from "./random";
@@ -11,6 +12,8 @@ import { changeReputation, raiseEvent, type EngineConfig } from "./state";
 // Réglages d'équilibrage de la négociation.
 const TERM_PENALTY_PER_DAY = 0.004;
 const TERM_BONUS_PER_DAY = 0.002;
+/** Un dirigeant épuisé négocie moins bien. */
+const EXHAUSTION_PENALTY = 0.07;
 const REVISION_CLAUSE_PENALTY = 0.03;
 /** Part des refus qui deviennent une contre-offre. */
 const COUNTER_OFFER_SHARE = 0.4;
@@ -21,6 +24,7 @@ const COUNTER_OFFER_VALIDITY_DAYS = 10;
 const CUSTOMER_CONCESSION = 0.35;
 const GOODWILL = 0.15;
 const FOLLOW_UP_DAYS = { min: 1, max: 3 };
+const STRONG_RIVAL = 55;
 /** Au-delà de ce multiple du prix du marché, un refus nuit à la réputation. */
 const EXCESSIVE_PRICE_FACTOR = 1.25;
 
@@ -85,7 +89,8 @@ export function acceptanceProbability(state: GameState, quote: Quote, terms: Quo
     priceEffect -
     depositEffect +
     termEffect -
-    clauseEffect(state, quote, terms, config);
+    clauseEffect(state, quote, terms, config) -
+    (isExhausted(state) ? EXHAUSTION_PENALTY : 0);
   return Math.min(0.98, Math.max(0.02, probability));
 }
 
@@ -170,13 +175,19 @@ function rejectQuote(state: GameState, quote: Quote): GameState {
   const isExcessive = quote.netPrice > quote.marketPrice * EXCESSIVE_PRICE_FACTOR;
   const rejected = replaceQuote(state, { ...quote, status: "rejected" });
   const name = customerName(state, quote.customerId);
-  return raiseEvent(isExcessive ? changeReputation(rejected, -1) : rejected, {
+  // Un rival en forme rafle les devis perdus, et s'en nourrit.
+  const { rival } = state.life;
+  const isTaken = !isExcessive && rival.name !== "" && rival.form >= STRONG_RIVAL;
+  const lost = isTaken ? changeRivalForm(rejected, 1) : rejected;
+  return raiseEvent(isExcessive ? changeReputation(lost, -1) : lost, {
     kind: "quote_rejected",
     severity: "info",
     title: "Devis refusé",
     body: isExcessive
       ? `${name} juge votre prix excessif et le dit autour de lui.`
-      : `${name} a choisi un autre prestataire.`,
+      : isTaken
+        ? `${name} a choisi ${rival.name}.`
+        : `${name} a choisi un autre prestataire.`,
     relatedEntityId: quote.id,
   });
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { belgianLaw as law } from "../data/laws";
-import type { SaveFile } from "../types/game";
+import type { Employee, SaveFile } from "../types/game";
 import { createNewGame } from "./newGame";
 import {
   CURRENT_SCHEMA_VERSION,
@@ -75,7 +75,9 @@ describe("sauvegarde", () => {
     expect(migrated.game.contracts).toEqual(
       current.contracts.map((contract) => ({ ...contract, priceRatio: 1, reworkHours: null })),
     );
-    expect(migrated.game.employees).toEqual(current.employees);
+    // Le caractère est tiré à la migration ; le contrat de travail ne change pas.
+    const job = ({ traits: _traits, morale: _morale, ...rest }: Employee) => rest;
+    expect(migrated.game.employees.map(job)).toEqual(current.employees.map(job));
     const later = playBot(migrated.game, "2027-09-30", config);
     expect(later.currentDate).toBe("2027-09-30");
     expect(Number.isInteger(later.finances.bankBalance)).toBe(true);

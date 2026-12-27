@@ -1,13 +1,15 @@
 /** Aléas du secteur, contrôle ONSS et décisions du joueur. */
-import type { Cents, Euros, EventRequirement, GameState, RandomEventTemplate } from "../types/game";
+import type { Cents, Euros, EventKind, EventRequirement, GameState, RandomEventTemplate } from "../types/game";
 import { dimonaExposure, dimonaSanction } from "./belgianPayroll";
 import { addDays, daysBetween, isBusinessDay, yearMonthOf } from "./calendar";
 import { applyEffects, raiseTemplateEvent, scheduleEvent } from "./eventTemplates";
+import { boostFactor } from "./life";
 import { drivingTime, hasPermit, mechanicOf } from "./mechanics";
 import { toCents } from "./money";
 import { isHazardPostponed } from "./pacing";
 import { createDice } from "./random";
 import { isAtWork } from "./staffing";
+import { departureRisk, errorFactor } from "./team";
 import { addLiability, isReceivable, refreshCashPosition, type EngineConfig } from "./state";
 
 const BUSINESS_DAYS_PER_MONTH = 21;
@@ -16,12 +18,13 @@ const FINE_DUE_DAYS = 30;
 const FOLLOW_UP_INSPECTION_DAYS = 75;
 /** Mémoire du fisc : une erreur récente rend un contrôle plus sévère. */
 const TAX_RECORD_DAYS = 365;
+const HAPPY_MORALE = 55;
 /** À partir de cette part du prix, une prestation dépend de ses fournisseurs. */
 const SIGNIFICANT_MATERIAL_SHARE = 0.1;
 /** Un retard annoncé concerne une facture qui arrive à échéance dans ces jours-ci. */
 const PENDING_INVOICE_HORIZON_DAYS = 10;
 
-interface Target {
+export interface Target {
   readonly id: string;
   readonly name: string;
 }
@@ -29,10 +32,11 @@ interface Target {
 /** La condition est remplie, sans personne ni objet précis. */
 const NO_TARGET: Target = { id: "", name: "" };
 
-function possibleTargets(
+/** Éléments de la partie qui remplissent une condition. */
+export function possibleTargets(
   state: GameState,
   requirement: EventRequirement,
-  { sector }: EngineConfig,
+  { law, sector }: EngineConfig,
 ): readonly Target[] {
   const { currentDate } = state;
   switch (requirement) {
@@ -74,9 +78,18 @@ function possibleTargets(
       );
       return isExposed ? [NO_TARGET] : [];
     }
+    case "two_employees": {
+      const [first, second] = possibleTargets(state, "available_employee", { law, sector });
+      return first === undefined || second === undefined ? [] : [{ id: first.id, name: `${first.name} et ${second.name}` }];
+    }
+    case "loyal_employee":
+      return state.employees.filter(
+        (employee) => isAtWork(employee, currentDate) && employee.traits.includes("loyal") && employee.morale >= HAPPY_MORALE,
+      );
     case "running_mission":
+    case "running_contract":
       return state.contracts
-        .filter(({ status, billing }) => status === "active" && billing === "one_off")
+        .filter(({ status, billing }) => status === "active" && (requirement === "running_contract" || billing === "one_off"))
         .map(({ id, customerId }) => ({
           id,
           name: state.customers.find((customer) => customer.id === customerId)?.name ?? "Client",
@@ -103,7 +116,8 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
       template.kind === "tax_inspection"
         ? law.compliance.taxInspectionMonthlyProbability.value
         : law.compliance.onssInspectionMonthlyProbability.value;
-    const probability = template.dailyProbability ?? monthly / BUSINESS_DAYS_PER_MONTH;
+    const usual = template.dailyProbability ?? monthly / BUSINESS_DAYS_PER_MONTH;
+    const probability = usual * riskFactor(state, template.kind);
     if (probability === 0 || dice.roll() >= probability || isCoolingDown(state, template)) continue;
     if (isPrevented(state, template, config) || isHazardPostponed(state, template.kind)) continue;
     const target = template.requires === null ? null : dice.pick(possibleTargets(state, template.requires, config));
@@ -111,6 +125,9 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
 
     const severity = dice.roll();
     const rolled = { ...state, rngState: dice.state() };
+    // Une personne attachée à l'entreprise décline l'offre sans même en parler.
+    const approached = template.kind === "employee_departure" && state.employees.find(({ id }) => id === target?.id);
+    if (approached && severity >= departureRisk(approached)) return rolled;
     if (template.kind === "social_inspection") return inspectCompany(rolled, template, severity, config);
     const templateId = template.kind === "tax_inspection" && hasTaxRecord(state) ? TARGETED_TAX_INSPECTION : template.id;
     return raiseTemplateEvent(rolled, templateId, target?.id || null, target?.name ?? "", config);
@@ -118,17 +135,34 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
   return { ...state, rngState: dice.state() };
 }
 
+/** Les offres refusées par les fidèles sont compensées : le nombre moyen de départs ne change pas. */
+const APPROACH_FACTOR = 1.25;
+
+/** L'équipe motivée est moins absente ; la fatigue et les étourderies créent des litiges. */
+function riskFactor(state: GameState, kind: EventKind): number {
+  switch (kind) {
+    case "worker_sick":
+      return boostFactor(state, "sickness");
+    case "customer_dispute":
+      return errorFactor(state);
+    case "employee_departure":
+      return APPROACH_FACTOR;
+    default:
+      return 1;
+  }
+}
+
 const TARGETED_TAX_INSPECTION = "tax_inspection_targeted";
 
-/** Erreur de TVA ou dette de TVA en retard : le contrôle suivant est plus sévère. */
-export function hasTaxRecord({ events, liabilities, finances, currentDate }: GameState): boolean {
+/** Erreur de TVA, montants dissimulés ou dette de TVA en retard : le contrôle suivant est plus sévère. */
+export function hasTaxRecord({ events, liabilities, finances, currentDate, life }: GameState): boolean {
   const hadError = events.some(
     ({ kind, raisedOn }) => kind === "vat_error" && daysBetween(raisedOn, currentDate) < TAX_RECORD_DAYS,
   );
   const isLate = liabilities.some(
     ({ kind, status, noticeSentOn }) => kind === "vat" && (status === "overdue" || noticeSentOn !== null),
   );
-  return hadError || isLate || finances.brokenPlans.includes("vat");
+  return hadError || isLate || life.concealed > 0 || finances.brokenPlans.includes("vat");
 }
 
 /** Suites de décisions passées, à la date prévue. Un nouveau contrôle ONSS est une vraie visite. */
@@ -168,7 +202,7 @@ export const needsPresenceRegistration = (state: GameState, { law, sector }: Eng
     return status === "active" && Math.max(netPrice, toCents(siteValue)) >= threshold;
   });
 
-const fineBetween = (min: Euros, max: Euros, roll: number): Cents => toCents(min + (max - min) * roll ** 3);
+export const fineBetween = (min: Euros, max: Euros, roll: number): Cents => toCents(min + (max - min) * roll ** 3);
 
 /** Un jour ouvrable avec dépassement toléré du temps de conduite, un contrôle routier est possible. */
 export function checkDrivingTime(state: GameState, config: EngineConfig): GameState {

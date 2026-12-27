@@ -1,0 +1,388 @@
+[
+  {
+    "id": "drache",
+    "headline": "Drache nationale, chantiers à l'arrêt",
+    "body": "Il pleut depuis 7 heures. Les bâches aussi ont renoncé.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [
+      "rain",
+      "storm"
+    ],
+    "trigger": null
+  },
+  {
+    "id": "drache_july",
+    "headline": "21 juillet : la drache est au rendez-vous",
+    "body": "Le défilé a eu lieu. Les spectateurs avaient prévu des bottes.",
+    "sectors": [],
+    "regions": [],
+    "months": [
+      7
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "frost",
+    "headline": "Gel : les ponts brillent",
+    "body": "Les services communaux annoncent du sel. Bientôt.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [
+      "frost",
+      "snow"
+    ],
+    "trigger": null
+  },
+  {
+    "id": "snow",
+    "headline": "Trois centimètres, le pays s'arrête",
+    "body": "Les écoles hésitent, les trottinettes non.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [
+      "snow"
+    ],
+    "trigger": null
+  },
+  {
+    "id": "heat",
+    "headline": "Canicule : pauses à l'ombre conseillées",
+    "body": "Encore faut-il trouver de l'ombre sur le zoning.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [
+      "heatwave"
+    ],
+    "trigger": null
+  },
+  {
+    "id": "ring",
+    "headline": "Ring de Bruxelles : tout est bloqué",
+    "body": "Un camion, un pont et une hauteur mal estimée.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "ring_east",
+    "headline": "Ring : 1 h 40 de files",
+    "body": "Rien de particulier. C'est mardi.",
+    "sectors": [],
+    "regions": [
+      "brussels",
+      "flanders"
+    ],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "e411",
+    "headline": "E411 : les travaux prolongés",
+    "body": "Fin prévue « après les congés », sans préciser lesquels.",
+    "sectors": [],
+    "regions": [
+      "wallonia"
+    ],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "ghent",
+    "headline": "Gand : le plan de circulation change",
+    "body": "Les livreurs demandent une carte, puis un psychologue.",
+    "sectors": [],
+    "regions": [
+      "flanders"
+    ],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "tunnel",
+    "headline": "Bruxelles : un tunnel fermé cette nuit",
+    "body": "Les autres font ce qu'ils peuvent.",
+    "sectors": [],
+    "regions": [
+      "brussels"
+    ],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "diesel",
+    "headline": "Gasoil : le prix bouge encore",
+    "body": "Jamais dans le sens espéré, selon les habitués de la pompe.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "indexation",
+    "headline": "L'indexation revient dans les discussions",
+    "body": "Les travailleurs calculent, les patrons recalculent.",
+    "sectors": [],
+    "regions": [],
+    "months": [
+      11,
+      12,
+      1,
+      6
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "accountant",
+    "headline": "Comptable injoignable jusqu'au 16 août",
+    "body": "Son répondeur souhaite de bonnes vacances à tous.",
+    "sectors": [],
+    "regions": [],
+    "months": [
+      7,
+      8
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "building_break",
+    "headline": "Congé du bâtiment : les grues au repos",
+    "body": "Les voisins redécouvrent le silence.",
+    "sectors": [
+      "construction",
+      "landscaping"
+    ],
+    "regions": [],
+    "months": [
+      7
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "strike",
+    "headline": "Grève nationale vendredi",
+    "body": "Le piquet sera chauffé. Le café aussi.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "bridge",
+    "headline": "Le long week-end commence",
+    "body": "Trois jours de pont et une seule éclaircie annoncée.",
+    "sectors": [],
+    "regions": [],
+    "months": [
+      5,
+      11
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "saint_nicolas",
+    "headline": "Saint-Nicolas passe dans les bureaux",
+    "body": "Rupture de stock de massepain dans la région.",
+    "sectors": [],
+    "regions": [],
+    "months": [
+      12
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "town_works",
+    "headline": "La commune rouvre la rue",
+    "body": "Elle la rouvre au marteau-piqueur, pour les égouts.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "fries",
+    "headline": "La friterie de la place change de patron",
+    "body": "La sauce andalouse, elle, reste en fonction.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "peppol",
+    "headline": "Peppol : « J'ai envoyé un PDF »",
+    "body": "Un indépendant découvre la facture électronique. Courage à lui.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cleaning_windows",
+    "headline": "Vitres : les pigeons reprennent l'avantage",
+    "body": "Le secteur du nettoyage parle d'un match nul.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cleaning_badge",
+    "headline": "Il nettoyait depuis un an sans badge",
+    "body": "Tout le monde pensait qu'il était directeur.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "garden_hedge",
+    "headline": "Haie mitoyenne : 40 cm de discorde",
+    "body": "Le juge de paix demande un mètre et un café.",
+    "sectors": [
+      "landscaping"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "garden_mower",
+    "headline": "La tondeuse du dimanche refait débat",
+    "body": "Un quartier vote. Le gazon continue de pousser.",
+    "sectors": [
+      "landscaping"
+    ],
+    "regions": [],
+    "months": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "transport_bridge",
+    "headline": "Le pont a encore gagné",
+    "body": "Hauteur affichée : 3,40 m. Hauteur du camion : 3,60 m.",
+    "sectors": [
+      "transport"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "transport_parcel",
+    "headline": "Colis livré « chez le voisin »",
+    "body": "Aucun voisin n'a encore avoué.",
+    "sectors": [
+      "transport"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "site_brick",
+    "headline": "Brique : les délais s'allongent",
+    "body": "Le fournisseur promet lundi. Il ne dit pas lequel.",
+    "sectors": [
+      "construction"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "site_plan",
+    "headline": "Plan B, version 7, finale, la vraie",
+    "body": "L'architecte confirme : c'était la version 6.",
+    "sectors": [
+      "construction"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "tech_logo",
+    "headline": "« Le logo, un peu plus grand »",
+    "body": "La phrase reste en tête du baromètre des agences.",
+    "sectors": [
+      "tech"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "tech_password",
+    "headline": "Le mot de passe était Bienvenue1",
+    "body": "L'audit de sécurité a duré quatre minutes.",
+    "sectors": [
+      "tech"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "rival_up",
+    "headline": "{rival} recrute",
+    "body": "Affiche géante au rond-point. Le téléphone est faux.",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": "rival_up"
+  },
+  {
+    "id": "rival_down",
+    "headline": "{rival} s'essouffle",
+    "body": "Le patron évoque « une année de transition ».",
+    "sectors": [],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": "rival_down"
+  }
+]

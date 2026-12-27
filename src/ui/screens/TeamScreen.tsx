@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usualMonthlyCost } from "../../engine/belgianPayroll";
 import { currentStaff, isAtWork, previewDismissal, previewHire, wageCategoryOf } from "../../engine/staffing";
+import { traitsOf } from "../../engine/team";
 import { useGameStore } from "../../store/gameStore";
 import type { Employee } from "../../types/game";
 import { Button, Segmented } from "../components/controls";
@@ -35,7 +36,14 @@ export function TeamScreen() {
                   <span className="font-semibold">{employee.name}</span> <StatusTag employee={employee} />
                 </>
               }
-              detail={`${wageCategoryOf(employee, config)?.label}, ${formatPercent(employee.workShare)}`}
+              detail={
+                <>
+                  {wageCategoryOf(employee, config)?.label}, {formatPercent(employee.workShare)}
+                  <span className="block">
+                    {traitsOf(employee).map(({ label }) => label).join(", ")}, moral {Math.round(employee.morale)}
+                  </span>
+                </>
+              }
               value={formatMoney(costOf(employee))}
               valueDetail="coût par mois"
             />
@@ -241,6 +249,12 @@ function EmployeeSheet({ employee, onClose }: { readonly employee: Employee; rea
       <p className="mb-1">
         <StatusTag employee={employee} />
       </p>
+      <Row label="Moral" value={`${Math.round(employee.morale)} / 100`} tone={employee.morale < 35 ? "danger" : "normal"} />
+      {traitsOf(employee).map(({ id, label, description }) => (
+        <Row key={id} label={label} detail={description} />
+      ))}
+      {employee.monthlyPerk > 0 && <Row label="Avantage accordé" value={`${formatMoney(employee.monthlyPerk)}/mois HTVA`} />}
+      {employee.wageAdvance > 0 && <Row label="Acompte déjà versé" detail="Retenu sur la prochaine paie" value={formatMoney(employee.wageAdvance)} />}
       <Row label="Entrée en service" value={formatDateWithYear(employee.startsOn)} />
       <Row
         label="Temps de travail"

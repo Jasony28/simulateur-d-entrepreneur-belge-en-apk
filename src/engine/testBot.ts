@@ -1,7 +1,7 @@
 /** Robot de test : joue une partie entière, pour vérifier les comptes et l'équilibre d'un secteur. */
 import { belgianLaw as law } from "../data/laws";
 import { sectors } from "../data/sectors";
-import type { GameState, LegalForm, Quote, SectorId } from "../types/game";
+import type { EventKind, GameState, LedgerEntry, LegalForm, Quote, SectorId } from "../types/game";
 import { acquireAsset, missingAssets } from "./assets";
 import { assessCredit, requestCredit } from "./banking";
 import { pursueInvoice } from "./collections";
@@ -12,6 +12,7 @@ import { frozenDebt, proposePlan } from "./insolvency";
 import { acquirePermit, missingPermits } from "./mechanics";
 import { sumCents, toCents } from "./money";
 import { acceptCustomerOffer, sendQuote } from "./quotes";
+import { buyLifestyle } from "./personal";
 import { createNewGame } from "./newGame";
 import { advanceDay } from "./simulation";
 import { currentStaff, hireEmployee, isAtWork } from "./staffing";
@@ -38,16 +39,32 @@ export function startGame(sectorId: SectorId, { seed, legalForm = "sole_propriet
   return openForBusiness(createNewGame(options, law), config);
 }
 
-export const answerEvents = (state: GameState, config: EngineConfig): GameState =>
+const STORY_KINDS: readonly EventKind[] = ["dilemma", "team_drama", "rival"];
+
+/** Répond par le premier choix, le plus sage ; `isTempted` prend le dernier de chaque histoire, le plus risqué. */
+export const answerEvents = (state: GameState, config: EngineConfig, isTempted = false): GameState =>
   state.events
     .filter((event) => event.choices.length > 0 && event.chosenOptionId === null)
-    .reduce((current, event) => resolveEvent(current, event.id, event.choices[0]?.id ?? "", config), state);
+    .reduce((current, { id, kind, choices }) => {
+      const choice = isTempted && STORY_KINDS.includes(kind) ? choices.at(-1) : choices[0];
+      return resolveEvent(current, id, choice?.id ?? "", config);
+    }, state);
+
+export interface BotOptions {
+  readonly onDay?: (state: GameState) => void;
+  /** Choix risqué dans chaque histoire. */
+  readonly isTempted?: boolean;
+  /** Action supplémentaire du joueur, chaque matin. */
+  readonly act?: (state: GameState) => GameState;
+}
 
 const MAX_STAFF = 6;
 /** Un salaire et ses cotisations se paient bien avant la première facture. */
 const CASH_TO_HIRE = 1_200_000;
 const CREDIT_LINE = 1_000_000;
 const REORGANISATION_PLAN = { repaymentShare: 0.7, years: 3 };
+/** Le robot prudent prend alors le vendredi de repos gratuit. */
+const TIRED_ENERGY = 50;
 const CASH_TO_INVEST = 800_000;
 
 /** Relance les clients en retard, garde une ligne de crédit et dépose un plan en cas de PRJ. */
@@ -64,16 +81,17 @@ export function playBot(
   initial: GameState,
   until: string,
   config: EngineConfig,
-  onDay: (state: GameState) => void = () => undefined,
+  { onDay = () => undefined, isTempted = false, act = (state) => state }: BotOptions = {},
 ): GameState {
   const { jointCommittee } = config.sector;
   const workShare = jointCommittee.minimumPartTimeShare <= 0.5 && jointCommittee.code === "121" ? 0.5 : 1;
   const wageCategoryCode = jointCommittee.wageCategories[0]?.code ?? "";
   let state = initial;
   while (state.currentDate < until) {
-    state = answerEvents(state, config);
+    state = act(answerEvents(state, config, isTempted));
     if (state.company.status === "bankrupt") return state;
     state = manageMoney(state, config);
+    if (state.life.energy < TIRED_ENERGY) state = buyLifestyle(state, "day_off");
     const { weeklyCapacityHours, weeklyCommittedHours: current, peakWeeklyHours, fleet } = workload(state, config);
     const weeklyCommittedHours = Math.max(current, peakWeeklyHours);
     const isVehicleFull = (quote: Quote): boolean => {
@@ -117,16 +135,19 @@ export function playBot(
 }
 
 /** Écart entre la valeur réelle de l'entreprise et celle qu'expliquent ses résultats ; 0 si les comptes sont justes. */
-export function accountingGap(initial: GameState, until: string, config: EngineConfig): { gap: number; state: GameState } {
+export function accountingGap(
+  initial: GameState,
+  until: string,
+  config: EngineConfig,
+  options: Omit<BotOptions, "onDay"> = {},
+): { gap: number; state: GameState } {
   // Les écritures anciennes sont archivées : on les relève au fil des jours.
-  let drawn = 0;
+  const draws = new Set<LedgerEntry>();
   const fines = new Map<string, number>();
   let frozen = 0;
   let forgiven = 0;
-  const state = playBot(initial, until, config, (day) => {
-    for (const { date, category, amount } of day.ledger) {
-      if (date === day.currentDate && category === "owner_draw") drawn += amount;
-    }
+  const onDay = (day: GameState): void => {
+    for (const entry of day.ledger) if (entry.category === "owner_draw") draws.add(entry);
     // Un plan de PRJ efface une part des dettes sans passer par le résultat.
     if (day.company.judicialReorganisation?.planApprovedOn === day.currentDate) {
       const planned = day.liabilities.filter(({ planId }) => planId === REORGANISATION_PLAN_ID);
@@ -135,7 +156,8 @@ export function accountingGap(initial: GameState, until: string, config: EngineC
     frozen = frozenDebt(day);
     // Une amende n'est pas déductible : elle réduit la valeur sans passer par le résultat.
     for (const { id, kind, amount } of day.liabilities) if (kind === "fine") fines.set(id, amount);
-  });
+  };
+  const state = playBot(initial, until, config, { ...options, onDay });
   const { finances } = state;
   const receivables = sumCents(state.invoices.filter(isReceivable).map(grossAmount));
   const bookValue = sumCents(state.assets.map((asset) => (asset.financing === "owned" ? asset.bookValue : 0)));
@@ -145,7 +167,9 @@ export function accountingGap(initial: GameState, until: string, config: EngineC
   const taxes = sumCents(finances.closedFiscalYears.map(({ incomeTax }) => incomeTax));
   const borrowed = sumCents(state.loans.map(({ outstanding }) => outstanding));
   const actual = finances.bankBalance + receivables + bookValue - unpaid - accrued - borrowed;
-  const explained = initial.company.startingEquity + profits - taxes + drawn + forgiven - sumCents([...fines.values()]);
+  const { grossDividends, injected } = state.life.personal;
+  const equity = initial.company.startingEquity + injected - grossDividends;
+  const explained = equity + profits - taxes + sumCents([...draws].map(({ amount }) => amount)) + forgiven - sumCents([...fines.values()]);
   return { gap: actual - explained, state };
 }
 
@@ -160,7 +184,7 @@ export function playCareless(initial: GameState, until: string, config: EngineCo
     state = hireEmployee(state, { wageCategoryCode, workShare: 1, fileDimona: true }, config);
   }
   while (state.currentDate < until && state.company.status !== "bankrupt") {
-    state = answerEvents(state, config);
+    state = answerEvents(state, config, true);
     const { weeklyCapacityHours, weeklyCommittedHours } = workload(state, config);
     const draft = openOpportunities(state).find(({ status }) => status === "draft");
     if (draft !== undefined && weeklyCommittedHours < weeklyCapacityHours) {

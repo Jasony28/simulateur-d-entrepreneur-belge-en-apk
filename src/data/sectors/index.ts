@@ -1,4 +1,5 @@
 import type { RandomEventTemplate, SectorConfig, SectorId } from "../../types/game";
+import { stories } from "../life";
 import type { Widen } from "../widen";
 import commonEventsJson from "../commonEvents.json";
 import cleaningJson from "./cleaning.json";
@@ -7,8 +8,10 @@ import landscapingJson from "./landscaping.json";
 import techJson from "./tech.json";
 import transportJson from "./transport.json";
 
+type SectorFile = Omit<SectorConfig, "stories">;
+
 // La compilation échoue ici si un fichier ne respecte pas SectorConfig.
-const checked: Readonly<Record<SectorId, Widen<SectorConfig>>> = {
+const checked: Readonly<Record<SectorId, Widen<SectorFile>>> = {
   cleaning: cleaningJson,
   landscaping: landscapingJson,
   transport: transportJson,
@@ -20,12 +23,12 @@ const checked: Readonly<Record<SectorId, Widen<SectorConfig>>> = {
 const checkedEvents: readonly Widen<RandomEventTemplate>[] = commonEventsJson;
 const commonEvents = checkedEvents as readonly RandomEventTemplate[];
 
-const withCommonEvents = (sector: SectorConfig): SectorConfig => ({
-  ...sector,
-  events: [...sector.events, ...commonEvents],
-});
+const withCommonEvents = (sector: SectorFile): SectorConfig => {
+  const own = stories.filter(({ story }) => story === null || story.sectors.length === 0 || story.sectors.includes(sector.id));
+  return { ...sector, stories: own, events: [...sector.events, ...commonEvents, ...own] };
+};
 
-const own = checked as Readonly<Record<SectorId, SectorConfig>>;
+const own = checked as Readonly<Record<SectorId, SectorFile>>;
 
 export const sectors: Readonly<Record<SectorId, SectorConfig>> = {
   cleaning: withCommonEvents(own.cleaning),

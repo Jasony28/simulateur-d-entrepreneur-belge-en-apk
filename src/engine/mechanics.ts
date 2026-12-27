@@ -16,6 +16,7 @@ import type {
   SectorMechanic,
   ServiceTemplate,
 } from "../types/game";
+import { boostFactor } from "./life";
 import { doubleHolidayPay, isEmployedOn, type PayrollRun } from "./belgianPayroll";
 import { addDays, addMonths, isMonthEnd, yearOf } from "./calendar";
 import { applyRate, sumCents, toCents } from "./money";
@@ -231,10 +232,11 @@ function roadCostsOf(
   return { fuel: toCents(litres * (state.operations.fuelPrice ?? 0)), kilometreCharge: toCents(kilometres * kilometreRate) };
 }
 
-const materialPriceFactor = ({ operations, currentDate }: GameState): number =>
-  operations.materialShock !== null && operations.materialShock.until >= currentDate
-    ? 1 + operations.materialShock.rate
-    : 1;
+const materialPriceFactor = (state: GameState): number => {
+  const { materialShock } = state.operations;
+  const shock = materialShock !== null && materialShock.until >= state.currentDate ? 1 + materialShock.rate : 1;
+  return shock * boostFactor(state, "materials");
+};
 
 /** Prospection et avant-vente d'un contrat signé à ce prix, HTVA. */
 export function acquisitionCostOf(service: ServiceTemplate, netPrice: Cents, { sector }: EngineConfig): Cents {

@@ -1,5 +1,6 @@
 /** Montants d'événements à l'échelle de l'entreprise. */
 import type { AmountBasis, Cents, EventChoice, GameState, ScaledAmount } from "../types/game";
+import { isEmployedOn } from "./belgianPayroll";
 import { sumCents, toCents } from "./money";
 import type { EngineConfig } from "./state";
 
@@ -28,6 +29,8 @@ function basisValue(state: GameState, basis: AmountBasis, targetId: string | nul
       return state.invoices.find(({ id }) => id === targetId)?.netAmount ?? 0;
     case "monthly_revenue":
       return averageMonthlyRevenue(state);
+    case "headcount":
+      return state.employees.filter((employee) => isEmployedOn(employee, state.currentDate)).length * HEADCOUNT_UNIT;
   }
 }
 
@@ -42,6 +45,8 @@ export function scaledCents(
   return Math.min(toCents(max), Math.max(toCents(min), raw));
 }
 
+const HEADCOUNT_UNIT = toCents(100);
+
 /** Ce que coûte un choix tout de suite, HTVA ; 0 s'il ne coûte rien de connu. */
 export const choiceCost = (
   state: GameState,
@@ -51,6 +56,38 @@ export const choiceCost = (
 ): Cents =>
   sumCents(
     choice.effects.map((effect) =>
-      effect.kind === "cost" || effect.kind === "liability" ? scaledCents(state, effect.amount, targetId, config) : 0,
+      effect.kind === "cost" || effect.kind === "liability" || effect.kind === "cash_withdrawal" || effect.kind === "padded_invoice" ? scaledCents(state, effect.amount, targetId, config) : 0,
     ),
   );
+
+export interface ChoicePreview {
+  readonly cost: Cents;
+  /** Vrai si la TVA récupérable s'ajoute au coût. */
+  readonly isCostBeforeVat: boolean;
+  /** À facturer en plus, HTVA. */
+  readonly revenue: Cents;
+  readonly energy: number;
+  readonly morale: number;
+  readonly reputation: number;
+  /** Une suite inconnue peut arriver plus tard. */
+  readonly isUncertain: boolean;
+}
+
+/** Ce que le joueur peut savoir avant de choisir. */
+export function previewChoice(state: GameState, choice: EventChoice, targetId: string | null, config: EngineConfig): ChoicePreview {
+  const total = (kind: "energy" | "morale" | "reputation"): number =>
+    choice.effects.reduce((sum, effect) => sum + (effect.kind === kind ? effect.delta : 0), 0);
+  return {
+    cost: choiceCost(state, choice, targetId, config),
+    isCostBeforeVat: !choice.effects.some(
+      (effect) => effect.kind === "cash_withdrawal" || effect.kind === "liability" || (effect.kind === "cost" && effect.hasVat === false),
+    ),
+    revenue: sumCents(
+      choice.effects.map((effect) => (effect.kind === "bonus_invoice" ? scaledCents(state, effect.amount, targetId, config) : 0)),
+    ),
+    energy: total("energy"),
+    morale: total("morale"),
+    reputation: total("reputation"),
+    isUncertain: choice.effects.some(({ kind }) => kind === "schedule"),
+  };
+}

@@ -1,24 +1,30 @@
 /** Transforme un modèle d'événement du secteur en événement de partie, avec ses effets. */
-import type { Cents, Employee, EventEffect, GameState, IsoDate, Rate } from "../types/game";
+import type { Cents, Employee, EventEffect, GameState, IsoDate, LawFine, Rate } from "../types/game";
 import { signCredit } from "./banking";
-import { resignationNoticeWeeks } from "./belgianPayroll";
+import { fullTimeMonthlyGross, resignationNoticeWeeks } from "./belgianPayroll";
 import { vatOn } from "./belgianTax";
 import { addDays, monthsBetween } from "./calendar";
 import { issueCreditNote } from "./collections";
+import { addQualifiedOpportunity, cutContractPrice, invoiceExtraWork, serviceOf } from "./contracts";
 import { negotiatePaymentPlan } from "./debts";
+import { fineBetween } from "./events";
 import { declareBankruptcy, openReorganisation } from "./insolvency";
+import { addBoost, changeEnergy, changeRivalForm, endBoost, restOwner, updateLife } from "./life";
 import { setPolicy, shockFuelPrice } from "./mechanics";
-import { applyRate, sumCents } from "./money";
+import { applyRate, sumCents, toCents } from "./money";
 import { negotiateQuote } from "./quotes";
 import { createDice } from "./random";
 import { scaledCents } from "./scaling";
 import { takeOverEmployee } from "./staffing";
-import { addLiability, buyOnCredit, changeReputation, raiseEvent, recordExpense, revenueWhere, type EngineConfig } from "./state";
+import { changeMorale } from "./team";
+import { addLiability, buyOnCredit, canPay, changeReputation, postToBank, raiseEvent, recordExpense, revenueWhere, type EngineConfig } from "./state";
 import { settleSubcontractor } from "./subcontractorPayment";
 
 const YEAR_IN_DAYS = 365;
 const ADJUSTMENT_DUE_DAYS = 30;
 const TARGET_PLACEHOLDER = "{cible}";
+const RIVAL_PLACEHOLDER = "{rival}";
+const FINE_DUE_DAYS = 30;
 
 export function raiseTemplateEvent(
   state: GameState,
@@ -30,15 +36,17 @@ export function raiseTemplateEvent(
 ): GameState {
   const template = config.sector.events.find(({ id }) => id === templateId);
   if (template === undefined) return state;
+  const named = (text: string): string =>
+    text.replaceAll(TARGET_PLACEHOLDER, targetName).replaceAll(RIVAL_PLACEHOLDER, state.life.rival.name);
   const raised = raiseEvent(state, {
     templateId: template.id,
     kind: template.kind,
     severity: template.severity,
-    title: template.title,
-    body: template.body.replaceAll(TARGET_PLACEHOLDER, targetName),
+    title: named(template.title),
+    body: named(template.body),
     amount,
     relatedEntityId: targetId,
-    choices: template.choices,
+    choices: template.choices.map((choice) => ({ ...choice, label: named(choice.label) })),
     voicemailTriggerId: template.voicemailTriggerId,
   });
   const applied = applyEffects(raised, template.onRaise, targetId, config);
@@ -73,7 +81,7 @@ function applyEffect(
     case "cost":
       return buyOnCredit(
         state,
-        { label: effect.label, net: scaledCents(state, effect.amount, targetId, config), hasVat: true, dueOn: currentDate },
+        { label: effect.label, net: scaledCents(state, effect.amount, targetId, config), hasVat: effect.hasVat ?? true, dueOn: currentDate },
         config.law,
       );
     case "liability":
@@ -149,6 +157,54 @@ function applyEffect(
       return adjustVat(state, effect.revenueShare, config);
     case "schedule":
       return scheduleOutcome(state, effect, targetId);
+    case "energy":
+      return changeEnergy(state, effect.delta);
+    case "morale":
+      return changeMorale(state, effect.delta, effect.scope === "team" ? null : (targetId ?? ""));
+    case "boost":
+      return addBoost(state, effect.boost, effect.rate, effect.days, effect.label);
+    case "end_boost":
+      return endBoost(state, effect.label);
+    case "bonus_invoice":
+      return targetId === null ? state : invoiceExtraWork(state, targetId, scaledCents(state, effect.amount, targetId, config), config);
+    case "price_cut":
+      return targetId === null ? state : cutContractPrice(state, targetId, effect.share).state;
+    case "off_book_deal":
+      return targetId === null ? state : takeOffBook(state, targetId, effect.share, effect.discount, config);
+    case "padded_invoice": {
+      const net = scaledCents(state, effect.amount, targetId, config);
+      const bought = buyOnCredit(state, { label: effect.label, net, hasVat: true, dueOn: currentDate }, config.law);
+      return hideCash(bought, net, applyRate(net, effect.returnedShare));
+    }
+    case "undeclared_cash": {
+      const amount = scaledCents(state, effect.amount, targetId, config);
+      return hideCash(state, amount, amount);
+    }
+    case "cash_withdrawal":
+      return postToBank(state, "owner_draw", -scaledCents(state, effect.amount, targetId, config), effect.label);
+    case "fraud_adjustment":
+      return adjustFraud(state, config);
+    case "undeclared_sanction":
+      return sanctionUndeclaredWork(state, config);
+    case "law_fine":
+      return chargeLawFine(state, effect.fine, effect.label, config);
+    case "qualified_opportunity":
+      return addQualifiedOpportunity(state, config);
+    case "rival_form":
+      return changeRivalForm(state, effect.delta);
+    case "recruit":
+      return recruitExperienced(state, config);
+    case "perk":
+      return updateEmployee(state, targetId, (employee) => ({ ...employee, monthlyPerk: employee.monthlyPerk + toCents(effect.monthly) }));
+    case "wage_advance":
+      return advanceWage(state, targetId, effect.share, config);
+    case "work_share":
+      return updateEmployee(state, targetId, (employee) => {
+        const minimum = Math.min(employee.workShare, config.sector.jointCommittee.minimumPartTimeShare);
+        return { ...employee, workShare: Math.max(minimum, Math.round((employee.workShare + effect.delta) * 100) / 100) };
+      });
+    case "owner_rest":
+      return restOwner(state, effect.days, effect.energy);
   }
 }
 
@@ -172,6 +228,72 @@ function adjustVat(state: GameState, revenueShare: Rate, { law }: EngineConfig):
   const dueOn = addDays(state.currentDate, ADJUSTMENT_DUE_DAYS);
   const adjusted = recordExpense(addLiability(state, "vat", "Redressement TVA", vat, dueOn), vat);
   return addLiability(adjusted, "fine", "Amende TVA", applyRate(vat, law.vat.underchargedVatPenaltyRate.value), dueOn);
+}
+
+const hideCash = (state: GameState, concealed: Cents, cash: Cents): GameState =>
+  updateLife(state, {
+    concealed: state.life.concealed + concealed,
+    personal: { ...state.life.personal, undeclaredCash: state.life.personal.undeclaredCash + cash },
+  });
+
+/** Une part du prix disparaît des livres ; ses fournitures, elles, restent à payer par l'entreprise. */
+function takeOffBook(state: GameState, contractId: string, share: Rate, discount: Rate, config: EngineConfig): GameState {
+  const contract = state.contracts.find(({ id }) => id === contractId);
+  const { state: reduced, cut } = cutContractPrice(state, contractId, share);
+  if (contract === undefined || cut === 0) return state;
+  const materialShare = serviceOf(contract.serviceTemplateId, config)?.materialShare ?? 0;
+  const supplied = buyOnCredit(
+    reduced,
+    { label: "Fournitures", net: applyRate(cut, materialShare), hasVat: true, dueOn: state.currentDate },
+    config.law,
+  );
+  return hideCash(supplied, cut, applyRate(cut, 1 - discount));
+}
+
+/** TVA éludée sur tout ce qui a été caché, et amende pour fraude, non déductible. */
+function adjustFraud(state: GameState, { law }: EngineConfig): GameState {
+  const { concealed } = state.life;
+  const vat = vatOn(concealed, "standard_21", law);
+  const dueOn = addDays(state.currentDate, ADJUSTMENT_DUE_DAYS);
+  const adjusted = recordExpense(addLiability(state, "vat", "TVA éludée", vat, dueOn), vat);
+  const fined = addLiability(adjusted, "fine", "Amende TVA pour fraude", applyRate(vat, law.vat.fraudPenaltyRate.value), dueOn);
+  return updateLife(fined, { concealed: 0 });
+}
+
+/** Même sanction que pour une Dimona oubliée, sans travailleur à régulariser. */
+function sanctionUndeclaredWork(state: GameState, { law }: EngineConfig): GameState {
+  const { dimonaFineMin, dimonaFineMax, dimonaSolidarityContribution } = law.compliance;
+  const dice = createDice(state.rngState);
+  const fine = fineBetween(dimonaFineMin.value, dimonaFineMax.value, dice.roll());
+  const dueOn = addDays(state.currentDate, FINE_DUE_DAYS);
+  const fined = addLiability({ ...state, rngState: dice.state() }, "fine", "Amende Dimona", fine, dueOn);
+  const solidarity = toCents(dimonaSolidarityContribution.value);
+  return recordExpense(
+    addLiability(fined, "social_security", "Cotisation ONSS travailleur non déclaré", solidarity, dueOn),
+    solidarity,
+  );
+}
+
+function chargeLawFine(state: GameState, fine: LawFine, label: string, { law }: EngineConfig): GameState {
+  const dice = createDice(state.rngState);
+  const amount = fineBetween(law.compliance[`${fine}FineMin`].value, law.compliance[`${fine}FineMax`].value, dice.roll());
+  return addLiability({ ...state, rngState: dice.state() }, "fine", label, amount, addDays(state.currentDate, FINE_DUE_DAYS));
+}
+
+/** Travailleur expérimenté venu d'ailleurs : temps plein, déclaré, barème de la deuxième catégorie si elle existe. */
+function recruitExperienced(state: GameState, config: EngineConfig): GameState {
+  const [basic, skilled = basic] = config.sector.jointCommittee.wageCategories;
+  return skilled === undefined ? state : takeOverEmployee(state, skilled.code, 1, config);
+}
+
+/** Acompte versé aujourd'hui, retenu sur la paie de fin de mois. */
+function advanceWage(state: GameState, employeeId: string | null, share: Rate, { sector }: EngineConfig): GameState {
+  const employee = state.employees.find(({ id, endsOn }) => id === employeeId && endsOn === null);
+  if (employee === undefined) return state;
+  const amount = applyRate(fullTimeMonthlyGross(employee, sector.jointCommittee) * employee.workShare, share);
+  if (!canPay(state, amount)) return state;
+  const paid = postToBank(state, "wages", -amount, `Acompte sur salaire ${employee.name}`);
+  return updateEmployee(paid, employee.id, (current) => ({ ...current, wageAdvance: current.wageAdvance + amount }));
 }
 
 /** Tire l'issue tout de suite ; le joueur ne la découvre qu'à la date prévue. */

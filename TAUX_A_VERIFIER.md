@@ -46,6 +46,7 @@ ligne ici.
 | `compliance.dimonaSolidarityContribution` | 3674.09 | EUR/employee | Cotisation ONSS minimale pour travailleur non déclaré, 2026. |
 | `compliance.presenceFineMin` | 800 | EUR | Présences de chantier non enregistrées : sanction de niveau 3, amende administrative minimale. |
 | `compliance.presenceFineMax` | 8000 | EUR | Même infraction, amende administrative maximale. Check-in et check-out obligatoires dès le 01/04/2027. |
+| `dividends.vvprBisFromFiscalYear` | 3 | fiscalYear | Le jeu applique le taux réduit dès que l'exercice clôturé distribué est au moins le 3e. À confirmer selon la date des apports. |
 | `kilometreCharge.euro6RatesPerKm` | voir le fichier | EUR/km | Tarifs mi-2026, une seule source. Bruxelles au-dessus de 12 t : valeur flamande reprise faute de donnée. |
 | `kilometreCharge.regionsWithVat` | ["wallonia"] | region | En Wallonie, la redevance est soumise à la TVA ; à Bruxelles et en Flandre, c'est une taxe sans TVA. |
 | `incorporation.vatActivationCost` | 77.5 | EUR | Activation TVA par un guichet ; gratuit si vous le faites vous-même. |
@@ -70,6 +71,12 @@ La loi ne fixe pas ces montants : ils servent à la simulation.
 | `wageIndexation.defaultAnnualRate` | 0.02 | rate/year | Inflation de jeu par défaut. CP 200 : environ 4,3 à 4,4 % prévus en janvier 2027 selon les secrétariats sociaux. |
 | `compliance.onssInspectionMonthlyProbability` | 0.01 | rate/month | Probabilité mensuelle d'un contrôle ONSS. |
 | `compliance.taxInspectionMonthlyProbability` | 0.012 | rate | Probabilité mensuelle d'un contrôle TVA. |
+| `compliance.environmentFineMin` | 500 | EUR | Déchets, produits interdits ou amiante. Les amendes réelles varient selon la région et la gravité. Minimum du jeu. |
+| `compliance.environmentFineMax` | 5000 | EUR | Déchets, produits interdits ou amiante. Les amendes réelles varient selon la région et la gravité. Maximum du jeu. |
+| `compliance.overloadFineMin` | 300 | EUR | Véhicule surchargé. Le montant réel dépend du dépassement constaté. Minimum du jeu. |
+| `compliance.overloadFineMax` | 3000 | EUR | Véhicule surchargé. Le montant réel dépend du dépassement constaté. Maximum du jeu. |
+| `compliance.privacyFineMin` | 1000 | EUR | RGPD, petite entreprise. Les plafonds légaux sont bien plus élevés ; l'autorité fixe le montant. Minimum du jeu. |
+| `compliance.privacyFineMax` | 10000 | EUR | RGPD, petite entreprise. Les plafonds légaux sont bien plus élevés ; l'autorité fixe le montant. Maximum du jeu. |
 | `incorporation.srlTotalCost` | 2600 | EUR | Notaire, publication, plan financier. Sources : environ 1 600 à 3 700 EUR hors apports. |
 | `insolvency.paymentDefaultDaysBeforeBankruptcy` | 60 | days | Durée de défaut de paiement avant citation en faillite dans le jeu. En droit : cessation persistante des paiements et crédit ébranlé. |
 | `transport.tachographFineMin` | 300 | EUR | Le barème réel dépend des heures dépassées (AR du 08/12/2024, annexe non consultée). |

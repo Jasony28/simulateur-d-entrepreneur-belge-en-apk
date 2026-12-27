@@ -477,7 +477,7 @@ describe("contrôles et événements différés", () => {
       expect(ids.size).toBe(events.length);
       const effects = events.flatMap(({ onRaise, choices }) => [...onRaise, ...choices.flatMap((choice) => choice.effects)]);
       for (const effect of effects) {
-        if (effect.kind === "schedule") for (const { templateId } of effect.outcomes) expect(ids).toContain(templateId);
+        if (effect.kind === "schedule") for (const { templateId } of effect.outcomes) expect([...ids, "nothing"]).toContain(templateId);
       }
     }
     expect(sectorChoices).toHaveLength(5);

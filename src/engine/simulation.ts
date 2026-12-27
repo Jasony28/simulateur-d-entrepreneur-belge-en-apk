@@ -55,6 +55,10 @@ import {
   type EngineConfig,
 } from "./state";
 
+import { reviewCareer, trackCareer } from "./career";
+import { moveRival, publishNews } from "./life";
+import { chargePremisesRent, OWNER_DRAW_LABEL, OWNER_PAY_LABEL, payPrivateLife, receiveOwnerIncome } from "./personal";
+import { livePeople, rollStories } from "./stories";
 import { performSubcontractWork, receiveSubcontractorInvoices } from "./subcontracting";
 import { rollWeather } from "./weather";
 
@@ -73,6 +77,7 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   decideQuotes,
   raiseScheduledEvents,
   rollRandomEvents,
+  rollStories,
   checkDrivingTime,
   performSubcontractWork,
   performContractWork,
@@ -84,6 +89,8 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   markOverdueInvoices,
   runPayroll,
   chargeFixedCosts,
+  chargePremisesRent,
+  livePeople,
   renewPermits,
   updateAssets,
   decideCreditApplication,
@@ -96,9 +103,16 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   fileTaxReturns,
   announceRegularisations,
   settleDueLiabilities,
+  receiveOwnerIncome,
+  payPrivateLife,
   refreshCashPosition,
   assessFinancialHealth,
   closeMonth,
+  moveRival,
+  publishNews,
+  trackCareer,
+  reviewCareer,
+  refreshCashPosition,
   archiveOldRecords,
 ];
 
@@ -200,8 +214,15 @@ export function runPayroll(state: GameState, { law, sector }: EngineConfig): Gam
   const run = computePayrollRun(state.employees, state.currentDate, sector.jointCommittee, law);
   // Le précompte est retenu au travailleur, mais une part reste à l'entreprise si elle fait de la recherche.
   const exemption = researchExemption(state, run, { law, sector });
-  const cleared = { ...state, employees: state.employees.map((employee) => ({ ...employee, weatherDays: [] })) };
-  let next = addLiability(cleared, "wages", "Salaires nets", run.netWages, state.currentDate);
+  const cleared = {
+    ...state,
+    employees: state.employees.map((employee) => ({ ...employee, weatherDays: [], wageAdvance: 0 })),
+  };
+  // Un acompte dépassant la paie, par exemple après un départ, est perdu : c'est une charge.
+  const advances = sumCents(state.employees.map(({ wageAdvance }) => wageAdvance));
+  const withheld = Math.min(advances, run.netWages);
+  let next = addLiability(cleared, "wages", "Salaires nets", run.netWages - withheld, state.currentDate);
+  next = recordExpense(next, advances - withheld);
   next = addAccruals(next, {
     withholdingTax: run.withholdingTax - exemption,
     socialSecurity: run.socialSecurity,
@@ -217,11 +238,11 @@ function payOwner(state: GameState, law: LawConfig): GameState {
   if (ownerMonthlyDraw <= 0) return state;
   if (legalForm === "sole_proprietor") {
     return canPay(state, ownerMonthlyDraw)
-      ? postToBank(state, "owner_draw", -ownerMonthlyDraw, "Prélèvement privé")
+      ? postToBank(state, "owner_draw", -ownerMonthlyDraw, OWNER_DRAW_LABEL)
       : state;
   }
   const payslip = computeDirectorPayslip(ownerMonthlyDraw, law);
-  const owed = addLiability(state, "wages", "Rémunération nette du dirigeant", payslip.net, state.currentDate);
+  const owed = addLiability(state, "wages", OWNER_PAY_LABEL, payslip.net, state.currentDate);
   const accrued = recordExpense(addAccruals(owed, { withholdingTax: payslip.withholdingTax }), payslip.gross);
   return updateFiscalYear(accrued, {
     ownerRemuneration: accrued.finances.fiscalYear.ownerRemuneration + payslip.gross,

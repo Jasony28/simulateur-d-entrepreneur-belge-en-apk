@@ -11,6 +11,7 @@ import type {
   JobQuantities,
   LawConfig,
   Quote,
+  Rate,
   ServiceTemplate,
   VatTreatment,
 } from "../types/game";
@@ -31,6 +32,9 @@ import {
 import { raiseTemplateEvent } from "./eventTemplates";
 import { acquisitionCostOf, directCosts, fuelAdjustment, mechanicOf, missingPermits } from "./mechanics";
 import { applyRate, sumCents, toCents } from "./money";
+import { countMission } from "./career";
+import { boostFactor, isOwnerOff } from "./life";
+import { errorFactor, personalProductivity, teamDemand } from "./team";
 import { contractLostSeverity } from "./pacing";
 import { createDice, type Dice } from "./random";
 import { isAtWork, marketGross, wageCategoryOf } from "./staffing";
@@ -105,7 +109,8 @@ export function generateOpportunities(state: GameState, config: EngineConfig): G
   const dice = createDice(state.rngState);
   const season = seasonality[monthOf(currentDate) - 1] ?? 1;
   const reputationFactor = 0.5 + state.company.reputation / 100;
-  const probability = (market.opportunitiesPerMonth * season * reputationFactor) / BUSINESS_DAYS_PER_MONTH;
+  const attraction = boostFactor(state, "demand") * teamDemand(state);
+  const probability = (market.opportunitiesPerMonth * season * reputationFactor * attraction) / BUSINESS_DAYS_PER_MONTH;
   const hasNewRequest = dice.roll() < probability;
   const rolled = { ...expired, rngState: dice.state() };
   return hasNewRequest ? addOpportunity(rolled, config, false) : rolled;
@@ -119,6 +124,7 @@ export const isFeasible = (state: GameState, service: ServiceTemplate, config: E
 const isTrusted = (state: GameState, service: ServiceTemplate, config: EngineConfig): boolean =>
   daysBetween(state.company.foundedOn, state.currentDate) >= service.availableAfterDays || isFeasible(state, service, config);
 
+const QUALIFIED_RELIABILITY = 0.9;
 const NEW_DWELLING_AGE = { min: 1, max: 9 };
 const OLD_DWELLING_EXTRA_AGE = { min: 0, max: 60 };
 
@@ -235,6 +241,33 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
     customers: [...state.customers, customer],
     quotes: [...state.quotes, quote],
   };
+}
+
+/** Demande sérieuse : réalisable, au prix du marché, d'un client fiable. */
+export function addQualifiedOpportunity(state: GameState, config: EngineConfig): GameState {
+  const added = addOpportunity(state, config, true);
+  const quote = added === state ? undefined : added.quotes.at(-1);
+  if (quote === undefined) return state;
+  return {
+    ...replaceQuote(added, { ...quote, customerCounterOffer: quote.marketPrice }),
+    customers: added.customers.map((customer) =>
+      customer.id === quote.customerId ? { ...customer, paymentReliability: QUALIFIED_RELIABILITY } : customer,
+    ),
+  };
+}
+
+/** Travail en plus pour un client existant, facturé avec le régime de TVA de son contrat. */
+export function invoiceExtraWork(state: GameState, contractId: string, net: Cents, config: EngineConfig): GameState {
+  const contract = state.contracts.find(({ id }) => id === contractId);
+  return contract === undefined ? state : emitInvoice(state, contract, net, contract.paymentTermDays, config);
+}
+
+/** Retire une part du prix d'un contrat, sans descendre sous l'acompte déjà facturé. Renvoie aussi le montant retiré. */
+export function cutContractPrice(state: GameState, contractId: string, share: Rate): { readonly state: GameState; readonly cut: Cents } {
+  const contract = state.contracts.find(({ id }) => id === contractId);
+  if (contract === undefined) return { state, cut: 0 };
+  const cut = Math.max(0, Math.min(applyRate(contract.netPrice, share), contract.netPrice - contract.depositInvoiced));
+  return { state: replaceContract(state, { ...contract, netPrice: contract.netPrice - cut }), cut };
 }
 
 /** Arrondi à 5 euros. */
@@ -398,9 +431,11 @@ export function dailyCapacityHours(state: GameState, date: IsoDate, config: Engi
         employee.workShare *
         market.productiveShare *
         (wageCategoryOf(employee, config)?.productivity ?? 1) *
+        personalProductivity(employee) *
         bonus,
     );
-  const everyone = [market.ownerDailyHours, ...staffHours];
+  const pace = boostFactor(state, "productivity");
+  const everyone = [isOwnerOff(state, date) ? 0 : market.ownerDailyHours, ...staffHours].map((hours) => hours * pace);
   const driving = mechanicOf(config.sector, "driving_time");
   if (driving === undefined) return sumHours(everyone);
 
@@ -546,7 +581,7 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
     // À la première livraison, des défauts peuvent imposer des heures non facturées.
     const isFirstDelivery = isDelivered && contract.reworkHours === null && rework !== undefined;
     const reworkHours =
-      isFirstDelivery && dice.roll() < rework.probability
+      isFirstDelivery && dice.roll() < rework.probability * errorFactor(state)
         ? Math.ceil(contract.requiredHours * dice.between(rework.hoursShare))
         : (contract.reworkHours ?? (isDelivered ? 0 : null));
     const isFinished = isDelivered && reworkHours === (contract.reworkHours ?? 0);
@@ -640,7 +675,9 @@ function emitInvoice(
   config: EngineConfig,
 ): GameState {
   const { law, sector } = config;
-  const { currentDate } = state;
+  // Le soir du dernier jour, les comptes du mois sont clôturés : la facture part le lendemain.
+  const isMonthClosed = state.monthlyMetrics.at(-1)?.month === yearMonthOf(state.currentDate);
+  const issuedOn = isMonthClosed ? addDays(state.currentDate, 1) : state.currentDate;
   const service = serviceOf(contract.serviceTemplateId, config);
   const customer = state.customers.find(({ id }) => id === contract.customerId);
   if (service === undefined || customer === undefined || netAmount <= 0) return state;
@@ -651,20 +688,20 @@ function emitInvoice(
   const vatAmount = vatOn(netAmount, vatTreatment, law);
 
   const dice = createDice(state.rngState);
-  const dueOn = addDays(currentDate, paymentTermDays);
+  const dueOn = addDays(issuedOn, paymentTermDays);
   const unreliability = 1 - customer.paymentReliability;
   const isDefaulting = dice.roll() < unreliability * sector.market.worstDefaultRate;
   const isLate = dice.roll() < unreliability;
   const delay = isLate ? dice.integer({ min: 1, max: sector.market.maxPaymentDelayDays }) : 0;
-  const year = yearOf(currentDate);
-  const sequence = state.invoices.filter(({ issuedOn }) => yearOf(issuedOn) === year).length + 1;
+  const year = yearOf(issuedOn);
+  const sequence = state.invoices.filter((existing) => yearOf(existing.issuedOn) === year).length + 1;
   const invoice: Invoice = {
     id: `invoice-${state.nextId}`,
     number: `${year}-${String(sequence).padStart(3, "0")}`,
     customerId: customer.id,
     contractId: contract.id,
     status: "open",
-    issuedOn: currentDate,
+    issuedOn,
     dueOn,
     netAmount,
     vatTreatment,
@@ -723,7 +760,7 @@ function reviewMonth(state: GameState, contract: ClientContract, config: EngineC
 
 function closeMission(state: GameState, contract: ClientContract): GameState {
   const isLate = contract.endsOn !== null && contract.endsOn < state.currentDate;
-  return replaceContract(changeReputation(state, isLate ? -5 : 2), {
+  return replaceContract(countMission(changeReputation(state, isLate ? -5 : 2)), {
     ...contract,
     status: "completed",
     nextInvoiceOn: null,

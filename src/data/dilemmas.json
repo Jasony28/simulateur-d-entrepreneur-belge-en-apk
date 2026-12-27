@@ -1,0 +1,1967 @@
+[
+  {
+    "id": "friday_rush",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Vendredi, 17 h 10",
+    "body": "{cible} a une urgence pour demain matin. Bien payée, évidemment. Votre équipe a déjà éteint son téléphone.",
+    "dailyProbability": 0,
+    "cooldownDays": 150,
+    "requires": "running_contract",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "decline",
+        "label": "Refuser poliment",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "agency",
+        "label": "Prendre des intérimaires",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.12,
+              "min": 300,
+              "max": 2500
+            }
+          },
+          {
+            "kind": "cost",
+            "label": "Intérim de week-end",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.09,
+              "min": 230,
+              "max": 1900
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "energy",
+            "delta": -4
+          }
+        ]
+      },
+      {
+        "id": "self",
+        "label": "Y aller vous-même",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.12,
+              "min": 300,
+              "max": 2500
+            }
+          },
+          {
+            "kind": "energy",
+            "delta": -14
+          }
+        ]
+      },
+      {
+        "id": "undeclared",
+        "label": "Appeler le cousin, sans le déclarer",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.12,
+              "min": 300,
+              "max": 2500
+            }
+          },
+          {
+            "kind": "cash_withdrawal",
+            "label": "Retrait en liquide",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.03,
+              "min": 100,
+              "max": 600
+            }
+          },
+          {
+            "kind": "schedule",
+            "days": 40,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.6
+              },
+              {
+                "templateId": "undeclared_caught",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [],
+      "weight": 1.4,
+      "months": []
+    }
+  },
+  {
+    "id": "dodgy_equipment",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Une affaire sur un parking",
+    "body": "Un homme pressé vous propose du matériel professionnel à un tiers du prix. Il n'a pas de facture, mais il a une camionnette qui tourne.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "decline",
+        "label": "Passer votre chemin",
+        "effects": []
+      },
+      {
+        "id": "invoice",
+        "label": "Chercher la même chose, avec facture",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Matériel d'occasion garanti",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.07,
+              "min": 450,
+              "max": 2400
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": 0.03,
+            "days": 180,
+            "label": "Matériel d'occasion"
+          },
+          {
+            "kind": "energy",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "buy",
+        "label": "Payer en liquide, sans question",
+        "effects": [
+          {
+            "kind": "cash_withdrawal",
+            "label": "Retrait en liquide",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.03,
+              "min": 180,
+              "max": 900
+            }
+          },
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": 0.03,
+            "days": 180,
+            "label": "Matériel sans facture"
+          },
+          {
+            "kind": "schedule",
+            "days": 60,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.5
+              },
+              {
+                "templateId": "stolen_goods",
+                "weight": 0.3
+              },
+              {
+                "templateId": "gear_breaks",
+                "weight": 0.2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "off_book_discount",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "« On peut s'arranger ? »",
+    "body": "{cible} trouve la TVA très théorique et propose de régler une partie en liquide, contre un petit geste.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "running_mission",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "refuse",
+        "label": "Tout facturer, comme prévu",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "gesture",
+        "label": "Accorder 5 % de remise, facturée",
+        "effects": [
+          {
+            "kind": "price_cut",
+            "share": 0.05
+          },
+          {
+            "kind": "reputation",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "accept",
+        "label": "Prendre l'enveloppe",
+        "effects": [
+          {
+            "kind": "off_book_deal",
+            "share": 0.35,
+            "discount": 0.2
+          },
+          {
+            "kind": "schedule",
+            "days": 120,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.5
+              },
+              {
+                "templateId": "tax_fraud",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [],
+      "weight": 1.2,
+      "months": []
+    }
+  },
+  {
+    "id": "padded_invoice",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Une facture généreuse",
+    "body": "Un sous-traitant propose de gonfler sa facture : vous déduisez plus, il vous rend la différence en liquide. Il appelle cela de l'optimisation.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "refuse",
+        "label": "Refuser, et le garder à l'œil",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "replace",
+        "label": "Changer de sous-traitant",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Recherche de sous-traitant",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.02,
+              "min": 90,
+              "max": 500
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "reputation",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "accept",
+        "label": "Accepter l'arrangement",
+        "effects": [
+          {
+            "kind": "padded_invoice",
+            "label": "Sous-traitance",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.12,
+              "min": 400,
+              "max": 3500
+            },
+            "returnedShare": 0.7
+          },
+          {
+            "kind": "schedule",
+            "days": 140,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.55
+              },
+              {
+                "templateId": "tax_fraud",
+                "weight": 0.45
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "construction",
+        "landscaping",
+        "transport"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "supplier_exclusivity",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "L'exclusivité du fournisseur",
+    "body": "Votre fournisseur local offre de meilleurs prix si vous n'achetez plus que chez lui. Il a apporté le contrat, et un stylo.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "material_purchases",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "decline",
+        "label": "Garder votre liberté",
+        "effects": []
+      },
+      {
+        "id": "short",
+        "label": "Négocier trois mois à l'essai",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "materials",
+            "rate": -0.03,
+            "days": 90,
+            "label": "Remise à l'essai"
+          },
+          {
+            "kind": "energy",
+            "delta": -3
+          }
+        ]
+      },
+      {
+        "id": "sign",
+        "label": "Signer pour un an",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "materials",
+            "rate": -0.06,
+            "days": 150,
+            "label": "Remise d'exclusivité"
+          },
+          {
+            "kind": "schedule",
+            "days": 150,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.5
+              },
+              {
+                "templateId": "supplier_squeeze",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "municipal_tender",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le marché de la commune",
+    "body": "La commune cherche un prestataire. Le délai est flou et le cahier des charges décrit étrangement bien {rival}.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "skip",
+        "label": "Laisser passer",
+        "effects": []
+      },
+      {
+        "id": "bid",
+        "label": "Remettre une offre dans les règles",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Dossier d'offre",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.02,
+              "min": 90,
+              "max": 450
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "energy",
+            "delta": -7
+          },
+          {
+            "kind": "schedule",
+            "days": 45,
+            "outcomes": [
+              {
+                "templateId": "tender_won",
+                "weight": 0.4
+              },
+              {
+                "templateId": "tender_lost",
+                "weight": 0.6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lunch",
+        "label": "Inviter l'échevin au restaurant",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Repas d'affaires",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.02,
+              "min": 110,
+              "max": 320
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "energy",
+            "delta": -3
+          },
+          {
+            "kind": "schedule",
+            "days": 45,
+            "outcomes": [
+              {
+                "templateId": "tender_won",
+                "weight": 0.55
+              },
+              {
+                "templateId": "tender_scandal",
+                "weight": 0.45
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning",
+        "landscaping",
+        "construction",
+        "tech"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "brother_in_law",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le beau-frère",
+    "body": "Votre beau-frère a « juste une petite bricole » à vous confier. Il a déjà dit à toute la famille que vous étiez d'accord.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "refuse",
+        "label": "Envoyer un devis normal",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "free",
+        "label": "Le faire gratuitement, un samedi",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -9
+          },
+          {
+            "kind": "schedule",
+            "days": 50,
+            "outcomes": [
+              {
+                "templateId": "family_referral",
+                "weight": 0.5
+              },
+              {
+                "templateId": "nothing",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [],
+      "weight": 0.8,
+      "months": []
+    }
+  },
+  {
+    "id": "fake_reviews",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Cinq étoiles à la douzaine",
+    "body": "Un client mécontent vous a mis une étoile. Une agence propose cinquante avis enthousiastes, livrés avant lundi.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "answer",
+        "label": "Répondre poliment au client",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -2
+          },
+          {
+            "kind": "reputation",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "Ne rien faire",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "buy",
+        "label": "Commander les cinquante avis",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Communication en ligne",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.01,
+              "min": 120,
+              "max": 300
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "reputation",
+            "delta": 6
+          },
+          {
+            "kind": "schedule",
+            "days": 50,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.5
+              },
+              {
+                "templateId": "reviews_exposed",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "client_list",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "La clé USB",
+    "body": "Un ancien de {rival} vous tend une clé USB avec toute la liste des clients. « Cadeau. »",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "return",
+        "label": "La rendre à {rival}",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "id": "decline",
+        "label": "Ne pas y toucher",
+        "effects": []
+      },
+      {
+        "id": "use",
+        "label": "Appeler toute la liste",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "demand",
+            "rate": 0.2,
+            "days": 60,
+            "label": "Liste de clients"
+          },
+          {
+            "kind": "rival_form",
+            "delta": -8
+          },
+          {
+            "kind": "energy",
+            "delta": -4
+          },
+          {
+            "kind": "schedule",
+            "days": 75,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.4
+              },
+              {
+                "templateId": "unfair_competition",
+                "weight": 0.6
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "unlabelled_cans",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Bidons sans étiquette",
+    "body": "Un grossiste liquide des produits d'entretien concentrés. Très concentrés. L'étiquette est restée chez le fabricant.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "decline",
+        "label": "Garder vos produits habituels",
+        "effects": []
+      },
+      {
+        "id": "sample",
+        "label": "Faire tester un bidon",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Analyse de produit",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.01,
+              "min": 60,
+              "max": 180
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "boost",
+            "boost": "materials",
+            "rate": -0.04,
+            "days": 90,
+            "label": "Produits testés"
+          }
+        ]
+      },
+      {
+        "id": "buy",
+        "label": "Prendre toute la palette",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "materials",
+            "rate": -0.12,
+            "days": 120,
+            "label": "Produits sans étiquette"
+          },
+          {
+            "kind": "schedule",
+            "days": 45,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.45
+              },
+              {
+                "templateId": "product_damage",
+                "weight": 0.55
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "faster_rounds",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Dix minutes par local",
+    "body": "En sautant les plinthes et le dessus des armoires, chaque tournée irait plus vite. Personne ne regarde au-dessus des armoires. Presque personne.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "running_contract",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "refuse",
+        "label": "Garder le travail complet",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": 2,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "organise",
+        "label": "Revoir les tournées avec l'équipe",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -6
+          },
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": 0.02,
+            "days": 120,
+            "label": "Tournées réorganisées"
+          }
+        ]
+      },
+      {
+        "id": "cut",
+        "label": "Sauter les plinthes",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": 0.06,
+            "days": 75,
+            "label": "Tournées raccourcies"
+          },
+          {
+            "kind": "morale",
+            "delta": -6,
+            "scope": "team"
+          },
+          {
+            "kind": "schedule",
+            "days": 50,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.3
+              },
+              {
+                "templateId": "corners_cut",
+                "weight": 0.7
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "green_waste",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "La remorque de trop",
+    "body": "Le parc à conteneurs ferme et la remorque déborde. Un agriculteur connaît un petit bois où « ça ne gêne personne ».",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Payer un centre agréé",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Déchets verts en urgence",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.02,
+              "min": 80,
+              "max": 480
+            },
+            "hasVat": true
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "label": "Garder la remorque pleine jusqu'à lundi",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": -0.05,
+            "days": 5,
+            "label": "Remorque pleine"
+          },
+          {
+            "kind": "energy",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "dump",
+        "label": "Vider dans le petit bois",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 30,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.6
+              },
+              {
+                "templateId": "waste_fined",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "landscaping"
+      ],
+      "weight": 1,
+      "months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    }
+  },
+  {
+    "id": "banned_weedkiller",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le bidon du grand-père",
+    "body": "{cible} veut une allée sans une herbe pour samedi. Dans le garage, un vieux bidon de désherbant interdit, « le seul qui marche ».",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "running_contract",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "manual",
+        "label": "Désherber à la main",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -6
+          },
+          {
+            "kind": "reputation",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "decline",
+        "label": "Expliquer l'interdiction et facturer l'essentiel",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "spray",
+        "label": "Pulvériser vite et bien",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.05,
+              "min": 120,
+              "max": 700
+            }
+          },
+          {
+            "kind": "schedule",
+            "days": 40,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.65
+              },
+              {
+                "templateId": "weedkiller_fined",
+                "weight": 0.35
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "landscaping"
+      ],
+      "weight": 1,
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  },
+  {
+    "id": "overloaded_van",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "« Ça passe encore »",
+    "body": "{cible} a 400 kilos de plus que prévu. En deux trajets, c'est légal. En un seul, c'est rentable.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "running_contract",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "two_trips",
+        "label": "Faire deux trajets",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Second trajet",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.02,
+              "min": 60,
+              "max": 380
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "energy",
+            "delta": -3
+          },
+          {
+            "kind": "reputation",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "Laisser le surplus au quai",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "load",
+        "label": "Tout charger",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.06,
+              "min": 120,
+              "max": 900
+            }
+          },
+          {
+            "kind": "schedule",
+            "days": 10,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.6
+              },
+              {
+                "templateId": "overload_fined",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "transport"
+      ],
+      "weight": 1.3,
+      "months": []
+    }
+  },
+  {
+    "id": "orphan_pallet",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "La palette orpheline",
+    "body": "Une palette sans adresse dort au fond du véhicule. Machines à café, neuves. Personne n'a appelé.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "return",
+        "label": "Retrouver le propriétaire",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -3
+          },
+          {
+            "kind": "reputation",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "label": "La garder au dépôt et attendre",
+        "effects": []
+      },
+      {
+        "id": "sell",
+        "label": "La vendre en ligne",
+        "effects": [
+          {
+            "kind": "undeclared_cash",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.04,
+              "min": 150,
+              "max": 800
+            }
+          },
+          {
+            "kind": "schedule",
+            "days": 25,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.45
+              },
+              {
+                "templateId": "pallet_claimed",
+                "weight": 0.55
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "transport"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "suspicious_panel",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "La plaque suspecte",
+    "body": "Sous le plancher de {cible}, une plaque grise qui ressemble fort à de l'amiante. Le client regarde ailleurs avec application.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "running_contract",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "test",
+        "label": "Arrêter et faire analyser",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Analyse d'amiante",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.03,
+              "min": 180,
+              "max": 850
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "energy",
+            "delta": -3
+          },
+          {
+            "kind": "reputation",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "inform",
+        "label": "Prévenir le client par écrit et contourner la zone",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": -0.06,
+            "days": 12,
+            "label": "Zone condamnée"
+          }
+        ]
+      },
+      {
+        "id": "continue",
+        "label": "Recouvrir et continuer",
+        "effects": [
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": 0.04,
+            "days": 20,
+            "label": "Chantier sans arrêt"
+          },
+          {
+            "kind": "schedule",
+            "days": 30,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.55
+              },
+              {
+                "templateId": "asbestos_stopped",
+                "weight": 0.45
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "construction"
+      ],
+      "weight": 1.3,
+      "months": []
+    }
+  },
+  {
+    "id": "shared_licence",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Une licence pour tous",
+    "body": "Toute l'équipe travaille avec le même compte logiciel, au nom d'un certain « Admin ». L'éditeur n'a rien vu. Pour l'instant.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Acheter les licences manquantes",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Licences logicielles",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.03,
+              "min": 180,
+              "max": 950
+            },
+            "hasVat": true
+          }
+        ]
+      },
+      {
+        "id": "open_source",
+        "label": "Passer à un outil libre",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -6
+          },
+          {
+            "kind": "boost",
+            "boost": "productivity",
+            "rate": -0.03,
+            "days": 20,
+            "label": "Changement d'outil"
+          }
+        ]
+      },
+      {
+        "id": "share",
+        "label": "Garder « Admin »",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 90,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.55
+              },
+              {
+                "templateId": "licence_audit",
+                "weight": 0.45
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "tech"
+      ],
+      "weight": 1.3,
+      "months": []
+    }
+  },
+  {
+    "id": "scraped_contacts",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Douze mille adresses",
+    "body": "{cible} veut importer 12 000 adresses « récupérées ici et là » dans sa nouvelle lettre d'information. Le RGPD ? Entendu parler, oui. En bien.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "running_contract",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "refuse",
+        "label": "Refuser et expliquer pourquoi",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "clean",
+        "label": "Proposer une vraie campagne d'inscription",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -5
+          },
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.05,
+              "min": 150,
+              "max": 800
+            }
+          }
+        ]
+      },
+      {
+        "id": "import",
+        "label": "Importer sans commentaire",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.1,
+              "min": 250,
+              "max": 1600
+            }
+          },
+          {
+            "kind": "schedule",
+            "days": 45,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.55
+              },
+              {
+                "templateId": "privacy_fined",
+                "weight": 0.45
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "tech"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "undeclared_caught",
+    "kind": "dimona_missing",
+    "severity": "critical",
+    "title": "Travail non déclaré constaté",
+    "body": "Un inspecteur a croisé le cousin, qui a tout raconté avec enthousiasme. L'ONSS vous adresse la sanction.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "undeclared_sanction"
+      },
+      {
+        "kind": "reputation",
+        "delta": -5
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": "onss_dimona_missing",
+    "story": null
+  },
+  {
+    "id": "stolen_goods",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le matériel avait un propriétaire",
+    "body": "La police récupère le matériel. Vous perdez l'outil, l'argent, et une matinée d'audition.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "end_boost",
+        "label": "Matériel sans facture"
+      },
+      {
+        "kind": "energy",
+        "delta": -6
+      },
+      {
+        "kind": "reputation",
+        "delta": -4
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "gear_breaks",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Fin de carrière",
+    "body": "Le matériel sans facture a rendu l'âme, sans garantie non plus.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "end_boost",
+        "label": "Matériel sans facture"
+      },
+      {
+        "kind": "cost",
+        "label": "Remplacement d'outillage",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.03,
+          "min": 150,
+          "max": 900
+        },
+        "hasVat": true
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "tax_fraud",
+    "kind": "tax_inspection",
+    "severity": "critical",
+    "title": "Contrôle : montants dissimulés",
+    "body": "L'administration a recoupé les paiements. La TVA éludée est réclamée, avec l'amende prévue en cas de fraude.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "fraud_adjustment"
+      },
+      {
+        "kind": "reputation",
+        "delta": -6
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "supplier_squeeze",
+    "kind": "price_increase",
+    "severity": "critical",
+    "title": "Le prix de la fidélité",
+    "body": "Votre fournisseur exclusif augmente ses tarifs. Le contrat, relu ce matin, le permet très clairement.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "material_shock",
+        "rate": 0.1,
+        "days": 90
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "tender_won",
+    "kind": "good_news",
+    "severity": "info",
+    "title": "Marché remporté",
+    "body": "La commune retient votre dossier et vous transmet une demande sérieuse. Le paiement suivra, à son rythme.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "qualified_opportunity"
+      },
+      {
+        "kind": "reputation",
+        "delta": 2
+      },
+      {
+        "kind": "rival_form",
+        "delta": -4
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "tender_lost",
+    "kind": "rival",
+    "severity": "info",
+    "title": "Marché perdu",
+    "body": "La commune a choisi {rival}, « au terme d'une analyse approfondie ».",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "rival_form",
+        "delta": 5
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "tender_scandal",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le repas de trop",
+    "body": "La presse locale publie l'addition du restaurant. Le marché est annulé, votre nom non.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -10
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "family_referral",
+    "kind": "good_news",
+    "severity": "info",
+    "title": "La famille parle",
+    "body": "Le beau-frère raconte partout que vous êtes le meilleur. Pour une fois, il a raison.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "qualified_opportunity"
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "reviews_exposed",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Cinquante clients imaginaires",
+    "body": "Un internaute remarque que tous vos avis viennent de la même ville, où vous n'avez jamais travaillé.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -13
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "unfair_competition",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Concurrence déloyale",
+    "body": "L'avocat de {rival} vous écrit. Votre avocat vous répond aussi, et facture les deux courriers.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "cost",
+        "label": "Frais d'avocat",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.12,
+          "min": 700,
+          "max": 5000
+        },
+        "hasVat": true
+      },
+      {
+        "kind": "reputation",
+        "delta": -5
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "product_damage",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le sol a changé de couleur",
+    "body": "Le produit sans étiquette a attaqué un revêtement. Le client préférait l'ancienne couleur.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "end_boost",
+        "label": "Produits sans étiquette"
+      },
+      {
+        "kind": "cost",
+        "label": "Remise en état",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.06,
+          "min": 300,
+          "max": 2200
+        },
+        "hasVat": true
+      },
+      {
+        "kind": "reputation",
+        "delta": -5
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "corners_cut",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Quelqu'un a regardé",
+    "body": "Un client a passé un doigt sur une armoire. Il vous a envoyé la photo du doigt.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -7
+      },
+      {
+        "kind": "cost",
+        "label": "Passage de rattrapage",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.03,
+          "min": 120,
+          "max": 900
+        },
+        "hasVat": true
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "waste_fined",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le petit bois avait une caméra",
+    "body": "La commune vous identifie grâce à la remorque, où figure votre numéro de téléphone.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "law_fine",
+        "fine": "environment",
+        "label": "Amende dépôt de déchets"
+      },
+      {
+        "kind": "reputation",
+        "delta": -5
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "weedkiller_fined",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Produit interdit",
+    "body": "Un voisin a photographié le bidon. L'allée est impeccable, le dossier aussi.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "law_fine",
+        "fine": "environment",
+        "label": "Amende produit interdit"
+      },
+      {
+        "kind": "reputation",
+        "delta": -4
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "overload_fined",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Pesée surprise",
+    "body": "La police a installé une balance sur l'aire de repos. « Ça passe encore » n'est pas une unité de mesure.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "law_fine",
+        "fine": "overload",
+        "label": "Amende surcharge"
+      },
+      {
+        "kind": "energy",
+        "delta": -3
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "pallet_claimed",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le propriétaire a retrouvé sa palette",
+    "body": "Elle avait un traceur. Vous remboursez, et vous présentez des excuses détaillées.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "cost",
+        "label": "Remboursement de marchandise",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.06,
+          "min": 300,
+          "max": 1500
+        },
+        "hasVat": false
+      },
+      {
+        "kind": "reputation",
+        "delta": -8
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "asbestos_stopped",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Chantier arrêté",
+    "body": "L'inspection a trouvé la plaque. Le chantier s'arrête, et tout le monde avait bien vu.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "law_fine",
+        "fine": "environment",
+        "label": "Amende amiante"
+      },
+      {
+        "kind": "boost",
+        "boost": "productivity",
+        "rate": -0.12,
+        "days": 20,
+        "label": "Chantier arrêté"
+      },
+      {
+        "kind": "reputation",
+        "delta": -6
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "licence_audit",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "L'éditeur aimerait parler à « Admin »",
+    "body": "Un audit constate huit personnes derrière un seul compte. La régularisation est rétroactive.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "cost",
+        "label": "Régularisation de licences",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.1,
+          "min": 700,
+          "max": 4500
+        },
+        "hasVat": true
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "privacy_fined",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Plainte à l'Autorité de protection des données",
+    "body": "Parmi les 12 000 adresses, il y avait celle d'un juriste.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "law_fine",
+        "fine": "privacy",
+        "label": "Amende RGPD"
+      },
+      {
+        "kind": "reputation",
+        "delta": -5
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  }
+]

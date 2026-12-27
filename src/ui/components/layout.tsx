@@ -54,6 +54,13 @@ export function Row({ label, detail, value, valueDetail, tone = "normal", isTota
   );
 }
 
+/** Jauge de 0 à 1 ; la valeur est toujours écrite à côté. */
+export const Meter = ({ value, isAlert = false }: { readonly value: number; readonly isAlert?: boolean }) => (
+  <div className="h-2 overflow-hidden rounded-sm bg-line" aria-hidden="true">
+    <div className={`h-full ${isAlert ? "bg-danger" : "bg-accent"}`} style={{ width: `${100 * Math.min(1, Math.max(0, value))}%` }} />
+  </div>
+);
+
 export const Empty = ({ children }: { readonly children: ReactNode }) => (
   <p className="py-2 text-[15px] text-muted">{children}</p>
 );

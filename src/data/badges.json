@@ -1,0 +1,86 @@
+[
+  {
+    "id": "first_employee",
+    "title": "Employeur",
+    "description": "Premier travailleur déclaré",
+    "metric": "staff",
+    "target": 1
+  },
+  {
+    "id": "first_profit",
+    "title": "Dans le vert",
+    "description": "Premier bilan annuel positif",
+    "metric": "profit_years",
+    "target": 1
+  },
+  {
+    "id": "revenue_100k",
+    "title": "Six chiffres",
+    "description": "100 000 € facturés depuis la création",
+    "metric": "total_revenue",
+    "target": 100000
+  },
+  {
+    "id": "first_dividend",
+    "title": "Actionnaire comblé",
+    "description": "Premier dividende légal de SRL",
+    "metric": "dividends",
+    "target": 1
+  },
+  {
+    "id": "vat_year",
+    "title": "Ami du SPF",
+    "description": "Un an sans retard de TVA",
+    "metric": "vat_clean_days",
+    "target": 365
+  },
+  {
+    "id": "winter",
+    "title": "Hiver passé",
+    "description": "Un hiver complet sans déposer le bilan",
+    "metric": "winters",
+    "target": 1
+  },
+  {
+    "id": "zen",
+    "title": "Patron zen",
+    "description": "90 jours de suite à 70 d'énergie ou plus",
+    "metric": "zen_days",
+    "target": 90
+  },
+  {
+    "id": "team_five",
+    "title": "Chef de file",
+    "description": "5 travailleurs déclarés",
+    "metric": "staff",
+    "target": 5
+  },
+  {
+    "id": "reputation_90",
+    "title": "Réputation en or",
+    "description": "90 de réputation",
+    "metric": "reputation",
+    "target": 90
+  },
+  {
+    "id": "ten_contracts",
+    "title": "Carnet plein",
+    "description": "10 contrats récurrents en cours",
+    "metric": "recurring_running",
+    "target": 10
+  },
+  {
+    "id": "own_premises",
+    "title": "Dans ses murs",
+    "description": "Propriétaire de son dépôt",
+    "metric": "premises",
+    "target": 1
+  },
+  {
+    "id": "revenue_500k",
+    "title": "Un demi-million",
+    "description": "500 000 € facturés depuis la création",
+    "metric": "total_revenue",
+    "target": 500000
+  }
+]

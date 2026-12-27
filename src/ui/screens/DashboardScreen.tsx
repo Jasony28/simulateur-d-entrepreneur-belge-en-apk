@@ -5,10 +5,14 @@ import { isAwaitingAnswer } from "../../engine/pacing";
 import { isBlocked } from "../../engine/simulation";
 import { voicemailFor } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
+import type { PeriodSummary } from "../../store/feedback";
 import type { RandomEvent } from "../../types/game";
 import { Button } from "../components/controls";
 import { BankruptcyReport } from "../components/CrisisSections";
 import { HistoryButton } from "../components/History";
+import { CareerSection } from "../components/CareerSection";
+import { LocalNews } from "../components/LocalNews";
+import { OwnerSection } from "../components/OwnerSection";
 import { Empty, Row, Section } from "../components/layout";
 import { SectorPanel } from "../components/SectorPanel";
 import { formatDate, formatMoney, formatNumber } from "../format";
@@ -16,6 +20,21 @@ import { useGame } from "../useGame";
 
 const ALERT_DAYS = 14;
 const MAX_ALERTS = 6;
+
+function describeStop({ reason, label }: NonNullable<PeriodSummary["stop"]>): string {
+  switch (reason) {
+    case "event":
+      return `Arrêt : ${label ?? "un événement"}.`;
+    case "tax_deadline":
+      return `Arrêt : ${label ?? "une échéance"} à payer demain.`;
+    case "cash_alert":
+      return "Arrêt : risque de découvert dans les prochaines semaines.";
+    case "limit":
+      return "Rien de particulier pendant cette période.";
+    case "blocked":
+      return "Une décision vous attend.";
+  }
+}
 
 export function DashboardScreen() {
   const { game, config } = useGame();
@@ -29,17 +48,21 @@ export function DashboardScreen() {
 
   return (
     <>
+      <LocalNews />
       {summary !== null && (
         <p className="px-4 text-sm text-muted" role="status">
           {summary.days} jour{summary.days > 1 ? "s" : ""} passé{summary.days > 1 ? "s" : ""}. Encaissé :{" "}
           <strong className="text-ink">{formatMoney(summary.received)}</strong>
           {summary.signed > 0 && `. Devis signés : ${summary.signed}`}
           {summary.rejected > 0 && `. Devis refusés : ${summary.rejected}`}
+          {summary.stop !== null && <span className="block">{describeStop(summary.stop)}</span>}
         </p>
       )}
 
       <BankruptcyReport />
       <Alerts />
+      <CareerSection />
+      <OwnerSection />
 
       <Section title="Situation">
         <Row
@@ -147,6 +170,7 @@ function Alerts() {
 export function TimeControls() {
   const { game } = useGame();
   const advance = useGameStore((state) => state.advance);
+  const advanceToNextEvent = useGameStore((state) => state.advanceToNextEvent);
   const leaveToLaunch = useGameStore((state) => state.leaveToLaunch);
   const blocked = isBlocked(game);
   const isOver = game.company.status === "bankrupt";
@@ -160,11 +184,14 @@ export function TimeControls() {
         ) : (
           <>
             {blocked && <p className="mb-2 text-sm text-danger">Une décision vous attend dans les alertes.</p>}
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="secondary" disabled={blocked} onClick={() => advance(1)}>
+            <div className="grid grid-cols-2 gap-2">
+              <Button className="col-span-2 px-2!" disabled={blocked} onClick={advanceToNextEvent}>
+                Avancer jusqu'au prochain événement
+              </Button>
+              <Button variant="secondary" className="px-1!" disabled={blocked} onClick={() => advance(1)}>
                 Jour suivant
               </Button>
-              <Button disabled={blocked} onClick={() => advance(7)}>
+              <Button variant="secondary" className="px-1!" disabled={blocked} onClick={() => advance(7)}>
                 Semaine suivante
               </Button>
             </div>

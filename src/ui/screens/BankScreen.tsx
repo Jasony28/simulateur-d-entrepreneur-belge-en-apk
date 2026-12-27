@@ -8,6 +8,7 @@ import { CreditSection } from "../components/CreditSection";
 import { OverdueDebts, ReorganisationSection } from "../components/CrisisSections";
 import { FinanceSection } from "../charts/FinanceSection";
 import { HistoryButton } from "../components/History";
+import { DividendSection } from "../components/OwnerSection";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
 import { formatDate, formatDateWithYear, formatExactMoney, formatMoney } from "../format";
 import { useGame } from "../useGame";
@@ -79,6 +80,8 @@ export function BankScreen() {
           Modifier
         </Button>
       </Section>
+
+      <DividendSection />
 
       <Section title="Derniers mouvements">
         {movements.length === 0 && <Empty>Aucun mouvement.</Empty>}

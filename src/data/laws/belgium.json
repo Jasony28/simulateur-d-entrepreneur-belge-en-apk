@@ -37,7 +37,11 @@
       "Dettes en retard : intérêts simples par jour, tous déductibles. Les amendes TVA pour paiement tardif ne sont pas modélisées.",
       "PRJ : seule la voie de l'accord collectif existe ; les salaires et les crédits bancaires ne sont pas réduits. Sans plan homologué à la fin du sursis, le jeu prononce la faillite.",
       "Les réductions de dettes obtenues par un plan de PRJ sont traitées comme exonérées d'impôt.",
-      "Faillite d'une personne physique : l'effacement du solde est mentionné, mais la partie s'arrête au jugement."
+      "Faillite d'une personne physique : l'effacement du solde est mentionné, mais la partie s'arrête au jugement.",
+      "Montants dissimulés : TVA éludée et amende pour fraude ; le redressement d'impôt sur le revenu et les poursuites pénales ne sont pas modélisés.",
+      "Dividende de SRL : la partie distribuable est limitée aux bénéfices clôturés, et le test de liquidité est estimé avec les dettes et crédits connus.",
+      "Loyer versé au dirigeant : ni l'impôt privé sur le loyer ni sa requalification en rémunération ne sont modélisés.",
+      "Avantage en nature du travailleur : coût mensuel forfaitaire, sans calcul de l'avantage de toute nature."
     ]
   },
   "publicHolidays": {
@@ -171,6 +175,15 @@
         "reform"
       ],
       "note": "Amende proportionnelle de base quand trop peu de TVA a été facturée. Barème réel progressif selon la récidive."
+    },
+    "fraudPenaltyRate": {
+      "value": 2,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Amende proportionnelle en cas d'intention d'éluder la TVA : 200 % des droits (AR n° 41)."
     }
   },
   "invoicing": {
@@ -386,6 +399,24 @@
         "reform"
       ],
       "note": "Test de liquidité : la SRL doit pouvoir payer ses dettes pendant au moins 12 mois après la distribution."
+    },
+    "withholdingDueDays": {
+      "value": 15,
+      "unit": "days",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Précompte mobilier à verser dans les 15 jours de l'attribution du dividende."
+    },
+    "vvprBisFromFiscalYear": {
+      "value": 3,
+      "unit": "fiscalYear",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Le jeu applique le taux réduit dès que l'exercice clôturé distribué est au moins le 3e. À confirmer selon la date des apports."
     }
   },
   "personalIncomeTax": {
@@ -1140,6 +1171,60 @@
       "status": "game_estimate",
       "varies": [],
       "note": "Probabilité mensuelle d'un contrôle TVA."
+    },
+    "environmentFineMin": {
+      "value": 500,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Déchets, produits interdits ou amiante. Les amendes réelles varient selon la région et la gravité. Minimum du jeu."
+    },
+    "environmentFineMax": {
+      "value": 5000,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Déchets, produits interdits ou amiante. Les amendes réelles varient selon la région et la gravité. Maximum du jeu."
+    },
+    "overloadFineMin": {
+      "value": 300,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Véhicule surchargé. Le montant réel dépend du dépassement constaté. Minimum du jeu."
+    },
+    "overloadFineMax": {
+      "value": 3000,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Véhicule surchargé. Le montant réel dépend du dépassement constaté. Maximum du jeu."
+    },
+    "privacyFineMin": {
+      "value": 1000,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "RGPD, petite entreprise. Les plafonds légaux sont bien plus élevés ; l'autorité fixe le montant. Minimum du jeu."
+    },
+    "privacyFineMax": {
+      "value": 10000,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "RGPD, petite entreprise. Les plafonds légaux sont bien plus élevés ; l'autorité fixe le montant. Maximum du jeu."
     }
   },
   "kilometreCharge": {

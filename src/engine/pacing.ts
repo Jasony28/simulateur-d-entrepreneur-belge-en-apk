@@ -49,13 +49,16 @@ export const formalNoticeSeverity = (state: GameState, isSupplier: boolean): Eve
     ? "warning"
     : "critical";
 
+/** Histoires de stories.ts : elles ont leur propre rythme et ne retardent pas les aléas. */
+const STORY_KINDS: readonly EventKind[] = ["dilemma", "team_drama", "good_news", "rival", "owner_health", "goal_reached", "badge_earned"];
+
 /** Vrai si un aléa facultatif doit attendre ; un contrôle ONSS ou TVA n'attend jamais. */
 export const isHazardPostponed = (state: GameState, kind: EventKind): boolean =>
   !INSPECTION_KINDS.includes(kind) &&
   interruptedSince(
     state,
     spacingFor(state, HAZARD_SPACING),
-    (event) => event.templateId !== null && !INSPECTION_KINDS.includes(event.kind),
+    ({ templateId, kind: past }) => templateId !== null && !INSPECTION_KINDS.includes(past) && !STORY_KINDS.includes(past),
   );
 
 /** Allonge le silence d'une voix répétée pendant une crise. */

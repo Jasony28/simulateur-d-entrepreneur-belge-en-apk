@@ -20,8 +20,10 @@ const TOPIC_KINDS: Readonly<Record<Exclude<HistoryTopic, "all">, readonly EventK
     "contribution_regularisation",
     "vat_deadline",
   ],
-  team: ["worker_sick", "employee_departure", "wage_indexation", "weather_stop"],
+  team: ["team_drama", "owner_health", "worker_sick", "employee_departure", "wage_indexation", "weather_stop"],
   customers: [
+    "good_news",
+    "rival",
     "quote_signed",
     "quote_rejected",
     "quote_counter_offer",
@@ -30,7 +32,7 @@ const TOPIC_KINDS: Readonly<Record<Exclude<HistoryTopic, "all">, readonly EventK
     "contract_lost",
     "invoice_written_off",
   ],
-  controls: ["social_inspection", "dimona_missing", "tax_inspection", "vat_error", "tachograph", "subcontractor_debt"],
+  controls: ["dilemma", "social_inspection", "dimona_missing", "tax_inspection", "vat_error", "tachograph", "subcontractor_debt"],
 };
 
 export interface HistoryEntry {

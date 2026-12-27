@@ -29,6 +29,9 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   │   ├── tech.json           ✔   CP 200
     │   │   └── index.ts            ✔   contrôle du JSON, secteurs jouables
     │   ├── commonEvents.json       ✔   aléas communs à tous les secteurs
+    │   ├── dilemmas.json, teamEvents.json ✔ histoires, choix et suites
+    │   ├── traits, rivals, news, goals, badges, lifestyle (.json) ✔ étape 7
+    │   ├── life.ts                 ✔   contrôle de ces fichiers
     │   └── audioManifest.ts        ✔   sons, transcriptions, déclencheurs
     ├── engine/                     fonctions pures, sans React (sauf audio.ts et storage.ts)
     │   ├── simulation.ts           ✔   boucle journalière
@@ -64,6 +67,13 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── charts.ts               ✔   séries et graduations des graphiques
     │   ├── audioCheck.ts           ✔   contrôle des MP3 embarqués
     │   ├── balance.test.ts         ✔   tests de l'étape 6, bornes d'équilibre
+    │   ├── life.ts                 ✔   énergie, élans temporaires, rival, fil local
+    │   ├── stories.ts              ✔   choix et rythme des histoires
+    │   ├── team.ts                 ✔   traits et moral
+    │   ├── personal.ts             ✔   épargne privée, boutique, dividendes, apports
+    │   ├── career.ts               ✔   compteurs, objectifs, badges
+    │   ├── fastForward.ts          ✔   avance jusqu'au prochain événement
+    │   ├── life.test.ts            ✔   tests de l'étape 7
     │   ├── history.ts              ✔   journal des événements et décisions
     │   └── crisis.test.ts          ✔   tests de l'étape 5
     ├── platform/
@@ -108,6 +118,14 @@ simulateur-d-entrepreneur-belge-en-apk/
 - Seul un événement `critical` arrête le temps ; un `warning` avec des choix attend dans les alertes.
 - Une urgence (découvert, ONSS, TVA, PRJ, dette envers l'État) n'est jamais espacée par `pacing.ts`.
 - `operatingResult` est avant impôt, `netResult` après l'impôt estimé du mois.
+
+- L'étape 7 vit dans `game.life`, avec ses propres tirages : une histoire ne change pas le hasard économique.
+- Une histoire est un modèle d'événement avec un bloc `story` (groupe, secteurs, poids, mois) ; sans ce bloc, c'est une suite.
+- `stories.ts` décide du moment et de l'histoire ; la première réponse est la plus sage, la dernière la plus risquée.
+- L'épargne du dirigeant n'est créditée que par des sorties réelles de la banque : prélèvement, dividende, loyer.
+- L'argent caché ne passe jamais par la banque : `life.concealed` le garde en mémoire pour un contrôle.
+- Une facture décidée après la clôture du mois est datée du lendemain.
+- Un objectif ne donne jamais d'argent ; un objectif répétable devient plus ambitieux à chaque fois.
 
 ## Commandes
 
