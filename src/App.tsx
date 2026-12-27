@@ -1,0 +1,49 @@
+import { useEffect, useRef, useState } from "react";
+import { useGameStore } from "./store/gameStore";
+import { EventModal } from "./ui/components/EventModal";
+import { Hud } from "./ui/components/Hud";
+import { TabBar, type TabId } from "./ui/components/TabBar";
+import { BankScreen } from "./ui/screens/BankScreen";
+import { ContractsScreen } from "./ui/screens/ContractsScreen";
+import { DashboardScreen, TimeControls } from "./ui/screens/DashboardScreen";
+import { LaunchScreen } from "./ui/screens/LaunchScreen";
+import { SettingsScreen } from "./ui/screens/SettingsScreen";
+import { TeamScreen } from "./ui/screens/TeamScreen";
+
+const SCREENS: Readonly<Record<TabId, () => React.JSX.Element>> = {
+  dashboard: DashboardScreen,
+  contracts: ContractsScreen,
+  team: TeamScreen,
+  bank: BankScreen,
+  settings: SettingsScreen,
+};
+
+export function App() {
+  const phase = useGameStore((state) => state.phase);
+  if (phase === "loading") return <div className="h-full bg-slate-bar" />;
+  return phase === "launch" ? <LaunchScreen /> : <PlayScreen />;
+}
+
+function PlayScreen() {
+  const [tab, setTab] = useState<TabId>("dashboard");
+  const scroller = useRef<HTMLElement>(null);
+  const Screen = SCREENS[tab];
+  useEffect(() => {
+    // Accolades nécessaires : scrollTo renvoie une promesse sur les versions récentes de Chrome.
+    void scroller.current?.scrollTo(0, 0);
+  }, [tab]);
+
+  return (
+    <div className="flex h-full flex-col bg-paper">
+      <Hud />
+      <main ref={scroller} className="px-safe min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)] gap-3 py-3">
+          <Screen />
+        </div>
+      </main>
+      {tab === "dashboard" && <TimeControls />}
+      <TabBar active={tab} onChange={setTab} />
+      <EventModal />
+    </div>
+  );
+}

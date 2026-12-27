@@ -1,0 +1,86 @@
+import { voicemailFor, type Voicemail } from "../../engine/voicemail";
+import { useGameStore } from "../../store/gameStore";
+import { formatExactMoney, formatLongDate } from "../format";
+import { useGame } from "../useGame";
+import { Button } from "./controls";
+import { Sheet } from "./layout";
+
+/** Événement en tête de file : message vocal s'il en a un, puis explication et choix éventuel. */
+export function EventModal() {
+  const { game } = useGame();
+  const eventId = useGameStore((state) => state.openEventIds[0]);
+  const closeEvent = useGameStore((state) => state.closeEvent);
+  const chooseOption = useGameStore((state) => state.chooseOption);
+  const event = game.events.find(({ id }) => id === eventId);
+  if (event === undefined) return null;
+
+  const voicemail = voicemailFor(event, game.events);
+  const canChoose = event.choices.length > 0 && event.chosenOptionId === null;
+
+  return (
+    <Sheet
+      key={event.id}
+      title={event.title}
+      subtitle={formatLongDate(event.raisedOn)}
+      onClose={closeEvent}
+      footer={
+        canChoose ? (
+          <div className="grid gap-2">
+            {event.choices.map((choice) => (
+              <Button key={choice.id} variant="secondary" onClick={() => chooseOption(event.id, choice.id)}>
+                {choice.label}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <Button className="w-full" onClick={closeEvent}>
+            J'ai compris
+          </Button>
+        )
+      }
+    >
+      {voicemail !== null && <VoicemailPlayer voicemail={voicemail} />}
+      <p className="text-base leading-relaxed">{event.body}</p>
+      {event.amount !== null && <p className="mt-2 text-2xl font-bold">{formatExactMoney(event.amount)}</p>}
+    </Sheet>
+  );
+}
+
+function VoicemailPlayer({ voicemail: { voiceId, entry } }: { readonly voicemail: Voicemail }) {
+  const isPlaying = useGameStore((state) => state.playingVoice === voiceId);
+  const playVoice = useGameStore((state) => state.playVoice);
+  const stopVoice = useGameStore((state) => state.stopVoice);
+  return (
+    <section aria-label="Message vocal reçu" className="mb-4 rounded-lg bg-slate-bar p-4 text-white">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm text-on-slate">Message vocal reçu</p>
+          <p className="text-[17px] font-bold">{entry.callerLabel}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => (isPlaying ? stopVoice() : playVoice(voiceId))}
+          className="min-h-11 rounded-md border border-on-slate px-4 text-[15px] font-semibold active:bg-[#33424b]"
+        >
+          {isPlaying ? "Arrêter" : "Réécouter"}
+        </button>
+      </div>
+      <Waveform isPlaying={isPlaying} />
+      <p className="text-[15px] leading-relaxed">{entry.transcript}</p>
+    </section>
+  );
+}
+
+const WAVE_HEIGHTS = Array.from({ length: 40 }, (_, index) => 25 + ((index * 37 + index * index * 11) % 75));
+
+const Waveform = ({ isPlaying }: { readonly isPlaying: boolean }) => (
+  <div className="my-3 flex h-8 items-center gap-[3px]" aria-hidden="true">
+    {WAVE_HEIGHTS.map((height, index) => (
+      <span
+        key={index}
+        className={`flex-1 rounded-full ${isPlaying ? "wave-bar bg-on-slate-accent" : "bg-[#6a7b84]"}`}
+        style={{ height: `${height}%`, animationDelay: `${(index % 7) * -90}ms` }}
+      />
+    ))}
+  </div>
+);

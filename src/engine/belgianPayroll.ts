@@ -24,7 +24,10 @@ const MONTHS_PER_QUARTER = 3;
 // ---------------------------------------------------------------------------
 
 /** Brut mensuel moyen à temps plein : un ouvrier est payé à l'heure, un employé au mois. */
-export function fullTimeMonthlyGross(employee: Employee, jointCommittee: JointCommitteeConfig): Cents {
+export function fullTimeMonthlyGross(
+  employee: Pick<Employee, "workerStatus" | "grossRate">,
+  jointCommittee: JointCommitteeConfig,
+): Cents {
   return employee.workerStatus === "blue_collar"
     ? Math.round((employee.grossRate * jointCommittee.weeklyHours * WEEKS_PER_YEAR) / MONTHS_PER_YEAR)
     : employee.grossRate;
@@ -33,7 +36,7 @@ export function fullTimeMonthlyGross(employee: Employee, jointCommittee: JointCo
 export const monthlyGross = (employee: Employee, jointCommittee: JointCommitteeConfig): Cents =>
   applyRate(fullTimeMonthlyGross(employee, jointCommittee), employee.workShare);
 
-const isEmployedOn = (employee: Employee, date: IsoDate): boolean =>
+export const isEmployedOn = (employee: Employee, date: IsoDate): boolean =>
   employee.startsOn <= date && (employee.endsOn === null || employee.endsOn >= date);
 
 // ---------------------------------------------------------------------------
@@ -280,6 +283,38 @@ export function computePayslip(
   };
 }
 
+export interface UsualMonthlyCost {
+  readonly gross: Cents;
+  readonly employerSocialSecurity: Cents;
+  readonly annualHolidayContribution: Cents;
+  readonly firstHireReduction: Cents;
+  readonly employerCost: Cents;
+}
+
+/** Coût patronal d'un mois ordinaire, sans absence ni prime annuelle. */
+export function usualMonthlyCost(
+  employee: Employee,
+  on: IsoDate,
+  jointCommittee: JointCommitteeConfig,
+  law: LawConfig,
+): UsualMonthlyCost {
+  const gross = monthlyGross(employee, jointCommittee);
+  const contributions = socialContributions(
+    gross,
+    employee.workerStatus,
+    jointCommittee.extraEmployerContributionRate,
+    firstHireMonthlyReduction(employee, on, law),
+    law,
+  );
+  return {
+    gross,
+    employerSocialSecurity: contributions.employer,
+    annualHolidayContribution: contributions.annualHolidayContribution,
+    firstHireReduction: contributions.reduction,
+    employerCost: gross + contributions.employer + contributions.annualHolidayContribution,
+  };
+}
+
 export interface PayrollRun {
   readonly payslips: readonly Payslip[];
   readonly netWages: Cents;
@@ -387,6 +422,9 @@ export function noticeWeeks(seniorityMonths: number, law: LawConfig): number {
 export interface DismissalIndemnity {
   readonly weeks: number;
   readonly gross: Cents;
+  readonly employeeSocialSecurity: Cents;
+  readonly withholdingTax: Cents;
+  readonly net: Cents;
   readonly employerSocialSecurity: Cents;
   readonly employerCost: Cents;
 }
@@ -402,14 +440,26 @@ export function dismissalIndemnity(
   const annualGross = monthlyGross(employee, jointCommittee) * MONTHS_PER_YEAR;
   const gross = Math.round((annualGross * weeks) / WEEKS_PER_YEAR);
   // Le plafond salarial, prévu pour un salaire trimestriel, n'est pas appliqué à l'indemnité.
-  const { baseEmployerRate, blueCollarBaseMultiplier } = law.employerContributions;
-  const base =
-    employee.workerStatus === "blue_collar" ? applyRate(gross, blueCollarBaseMultiplier.value) : gross;
+  const { baseEmployerRate, blueCollarBaseMultiplier, employeeRate } = law.employerContributions;
+  const baseOf = (amount: Cents): Cents =>
+    employee.workerStatus === "blue_collar" ? applyRate(amount, blueCollarBaseMultiplier.value) : amount;
+  const employeeSocialSecurity = applyRate(baseOf(gross), employeeRate.value);
   const employerSocialSecurity = applyRate(
-    base,
+    baseOf(gross),
     baseEmployerRate.value + jointCommittee.extraEmployerContributionRate,
   );
-  return { weeks, gross, employerSocialSecurity, employerCost: gross + employerSocialSecurity };
+  const monthly = monthlyGross(employee, jointCommittee);
+  const monthlyTaxable = monthly - applyRate(baseOf(monthly), employeeRate.value);
+  const withholdingTax = exceptionalWithholdingTax(monthlyTaxable, gross - employeeSocialSecurity, law);
+  return {
+    weeks,
+    gross,
+    employeeSocialSecurity,
+    withholdingTax,
+    net: gross - employeeSocialSecurity - withholdingTax,
+    employerSocialSecurity,
+    employerCost: gross + employerSocialSecurity,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -428,8 +478,11 @@ export interface DimonaExposure {
   readonly expectedMonthlyCost: Cents;
 }
 
+/** Une Dimona tardive reste une infraction, mais seul un travailleur encore non déclaré est sanctionné. */
 const undeclaredOn = (employees: readonly Employee[], on: IsoDate): readonly Employee[] =>
-  employees.filter((employee) => isEmployedOn(employee, on) && !isDimonaCompliant(employee));
+  employees.filter(
+    (employee) => isEmployedOn(employee, on) && (employee.dimonaFiledOn === null || employee.dimonaFiledOn > on),
+  );
 
 export function dimonaExposure(employees: readonly Employee[], on: IsoDate, law: LawConfig): DimonaExposure {
   const undeclared = undeclaredOn(employees, on);

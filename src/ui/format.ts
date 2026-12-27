@@ -1,0 +1,29 @@
+import type { Cents, IsoDate, VatTreatment } from "../types/game";
+
+const euros = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const exactEuros = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR" });
+const numbers = new Intl.NumberFormat("fr-BE", { maximumFractionDigits: 0 });
+const percents = new Intl.NumberFormat("fr-BE", { style: "percent", maximumFractionDigits: 0 });
+const inUtc = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-BE", { ...options, timeZone: "UTC" });
+const longDate = inUtc({ weekday: "short", day: "numeric", month: "long", year: "numeric" });
+const shortDate = inUtc({ day: "numeric", month: "short" });
+const shortDateWithYear = inUtc({ day: "numeric", month: "short", year: "numeric" });
+
+const toDate = (date: IsoDate): Date => new Date(`${date}T00:00:00Z`);
+
+export const formatMoney = (cents: Cents): string => euros.format(Math.round(cents / 100) + 0);
+export const formatExactMoney = (cents: Cents): string => exactEuros.format(cents / 100);
+export const formatNumber = (value: number): string => numbers.format(value);
+export const formatPercent = (rate: number): string => percents.format(rate);
+export const formatLongDate = (date: IsoDate): string => longDate.format(toDate(date));
+export const formatDate = (date: IsoDate): string => shortDate.format(toDate(date));
+export const formatDateWithYear = (date: IsoDate): string => shortDateWithYear.format(toDate(date));
+
+export const vatLabels: Readonly<Record<VatTreatment, string>> = {
+  standard_21: "TVA 21 %",
+  renovation_6: "TVA 6 %",
+  reverse_charge: "Autoliquidation, TVA due par le client",
+  intra_eu_reverse_charge: "Autoliquidation intracommunautaire",
+  oss: "Guichet unique OSS",
+  franchise: "Franchise de TVA",
+};

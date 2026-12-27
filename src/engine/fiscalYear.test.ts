@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { belgianLaw as law } from "../data/laws";
-import type { GameState, Invoice, LegalForm } from "../types/game";
+import type { GameState, Invoice, LegalForm, Liability } from "../types/game";
 import { addMonths } from "./calendar";
 import { createNewGame } from "./newGame";
 import { advanceDay, payTaxPrepayment, type EngineConfig } from "./simulation";
@@ -46,8 +46,8 @@ function newCompany(legalForm: LegalForm, months: number): GameState {
   return { ...game, invoices, employees: [blueCollar, whiteCollar] };
 }
 
-/** L'émission des factures n'existe qu'à l'étape 3 : on ajoute ici leur TVA le jour de l'émission. */
-function runUntil(state: GameState, date: string): GameState {
+/** Les factures de ce test ne viennent pas d'un contrat : on ajoute leur TVA le jour de l'émission. */
+function runUntil(state: GameState, date: string, onDay: (state: GameState) => void = () => undefined): GameState {
   let current = state;
   while (current.currentDate < date) {
     const next = advanceDay(current, config);
@@ -57,6 +57,7 @@ function runUntil(state: GameState, date: string): GameState {
       ...next,
       finances: { ...finances, accruals: { ...finances.accruals, outputVat: finances.accruals.outputVat + vat } },
     };
+    onDay(current);
   }
   return current;
 }
@@ -65,10 +66,16 @@ describe("trois années complètes", () => {
   it.each<LegalForm>(["srl", "sole_proprietor"])("équilibre les comptes au centime près (%s)", (legalForm) => {
     const start = newCompany(legalForm, 36);
     const company = legalForm === "srl" ? { ...start.company, ownerMonthlyDraw: 300_000 } : start.company;
-    let state = runUntil({ ...start, company }, "2028-04-05");
+    // Les écritures anciennes sont archivées : on les additionne au fil des jours.
+    let movements = sumCents(start.ledger.map((entry) => entry.amount));
+    const addMovements = (day: GameState): void => {
+      movements += sumCents(day.ledger.filter(({ date }) => date === day.currentDate).map((entry) => entry.amount));
+    };
+    let state = runUntil({ ...start, company }, "2028-04-05", addMovements);
     state = payTaxPrepayment(state, 500_000, law);
+    movements -= 500_000;
     expect(state.finances.fiscalYear.prepayments).toEqual([500_000, 0, 0, 0]);
-    state = runUntil(state, "2029-12-31");
+    state = runUntil(state, "2029-12-31", addMovements);
 
     const { finances } = state;
     const { accruals } = finances;
@@ -81,14 +88,17 @@ describe("trois années complètes", () => {
     expect(finances.closedFiscalYears.map((y) => y.year)).toEqual([2027, 2028, 2029]);
     expect(taxes).toBeGreaterThan(0);
     expect(finances.bankBalance - unpaid - accrued).toBe(EQUITY + profits - taxes);
-    expect(sumCents(state.ledger.map((entry) => entry.amount))).toBe(finances.bankBalance);
+    expect(movements).toBe(finances.bankBalance);
     expect(finances.availableCash).toBe(finances.bankBalance - finances.taxReserve);
   });
 });
 
 describe("échéances de la première année", () => {
-  const state = runUntil(newCompany("srl", 12), "2027-12-31");
-  const dueDates = (label: string) => state.liabilities.filter((l) => l.label === label).map((l) => l.dueOn);
+  const liabilities = new Map<string, Liability>();
+  const state = runUntil(newCompany("srl", 12), "2027-12-31", (day) => {
+    for (const liability of day.liabilities) liabilities.set(liability.id, liability);
+  });
+  const dueDates = (label: string) => [...liabilities.values()].filter((l) => l.label === label).map((l) => l.dueOn);
 
   it("place chaque dette à sa date", () => {
     expect(dueDates("Déclaration TVA")).toEqual(["2027-04-25", "2027-07-25", "2027-10-25", "2028-01-25"]);

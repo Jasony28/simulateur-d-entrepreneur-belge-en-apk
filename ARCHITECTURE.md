@@ -1,12 +1,13 @@
 # Architecture
 
-`✔` existe (étapes 1 et 2). `[n]` sera créé à l'étape n.
+`✔` existe (étapes 1 à 3). `[n]` sera créé à l'étape n.
 
 ```
 simulateur-d-entrepreneur-belge-en-apk/
 ├── ARCHITECTURE.md, ANDROID.md     ✔   structure ; construction de l'APK
 ├── package.json, tsconfig.json     ✔   TypeScript strict + Vitest
-├── vite.config.ts, index.html      [3]
+├── vite.config.ts, index.html      ✔
+├── .github/workflows/build-apk.yml ✔   APK construit à chaque push sur main
 ├── capacitor.config.ts             ✔   webDir: "dist"
 ├── android/                        ✔   généré par `npx cap add android`, versionné
 ├── public/audio/
@@ -19,12 +20,12 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   │   ├── belgium.json        ✔   taux et seuils, avec fiabilité et note
     │   │   └── index.ts            ✔   contrôle du JSON à la compilation
     │   ├── sectors/
-    │   │   ├── cleaning.json       [3]
+    │   │   ├── cleaning.json       ✔   CP 121
     │   │   ├── landscaping.json    [4]
     │   │   ├── transport.json      [4]
     │   │   ├── construction.json   [4]
     │   │   ├── tech.json           [4]
-    │   │   └── index.ts            [3]
+    │   │   └── index.ts            ✔   contrôle du JSON, secteurs jouables
     │   └── audioManifest.ts        ✔   sons, transcriptions, déclencheurs
     ├── engine/                     fonctions pures, sans React (sauf audio.ts et storage.ts)
     │   ├── simulation.ts           ✔   boucle journalière
@@ -37,22 +38,31 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── belgianTax.ts           ✔   TVA, ISoc, IPP, dividendes, 30bis
     │   ├── audio.ts                ✔   lecture des MP3
     │   ├── storage.ts              ✔   Preferences, repli localStorage, migrations
-    │   ├── contracts.ts            [3] prestations et facturation
+    │   ├── state.ts                ✔   banque, dettes, charges, réserve
+    │   ├── contracts.ts            ✔   demandes, devis simples, prestations, facturation
+    │   ├── staffing.ts             ✔   embauche, Dimona, licenciement
+    │   ├── assets.ts               ✔   achat, leasing, amortissement
+    │   ├── events.ts               ✔   aléas du secteur, contrôle ONSS, décisions
+    │   ├── eventTemplates.ts       ✔   effets des événements du JSON
+    │   ├── forecast.ts             ✔   échéances et risque de découvert
+    │   ├── voicemail.ts            ✔   message vocal d'un événement
     │   ├── mechanics.ts            [4] règles propres aux secteurs
-    │   ├── quotes.ts               [5] devis et négociation
+    │   ├── quotes.ts               [5] négociation
     │   ├── banking.ts              [5] crédits et refus
-    │   ├── insolvency.ts           [5] PRJ et faillite
-    │   └── events.ts               [5] contrôles et aléas
+    │   └── insolvency.ts           [5] PRJ et faillite
     ├── platform/
     │   ├── haptics.ts              ✔
     │   └── backButton.ts           ✔   pile de modales
-    ├── store/gameStore.ts          [3] Zustand : relie moteur, sauvegarde et UI
+    ├── store/
+    │   ├── gameStore.ts            ✔   Zustand : relie moteur, sauvegarde, son et UI
+    │   ├── engineConfig.ts         ✔   lois + secteur pour le moteur
+    │   └── feedback.ts             ✔   son et vibration selon ce qui a changé
     ├── ui/
-    │   ├── components/             [3] HUD, tableaux, modales, message vocal
-    │   ├── screens/                [3] nouvelle partie, tableau de bord, factures, équipe
+    │   ├── components/             ✔   HUD, onglets, panneaux, message vocal
+    │   ├── screens/                ✔   accueil, tableau de bord, contrats, équipe, banque, réglages
     │   └── charts/                 [6] Recharts
-    ├── main.tsx, App.tsx           [3]
-    └── index.css                   [3] Tailwind et safe-area
+    ├── main.tsx, App.tsx           ✔
+    └── index.css                   ✔   Tailwind, couleurs et safe-area
 ```
 
 ## Règles
@@ -64,13 +74,18 @@ simulateur-d-entrepreneur-belge-en-apk/
 - `trésorerie disponible = solde bancaire − réserve « TVA, précompte & cotisations dus »`.
 - Le jeu se met en pause sur un événement critique et attend si une décision est requise.
 - `addLiability` crée une dette à échéance, `recordExpense` une charge : payer n'est pas dépenser.
-- `issueInvoices` (étape 3) devra ajouter la TVA de chaque facture à `accruals.outputVat`.
+- `issueInvoices` ajoute la TVA de chaque facture à `accruals.outputVat`.
+- L'interface affiche et transmet ; tout calcul vient de `src/engine/`.
+- `archiveOldRecords` retire chaque mois les vieilles écritures closes : la sauvegarde reste petite.
+- L'équilibrage du marché (prix, retards, demandes) est dans `market` du secteur : hypothèses de jeu.
 - Une mécanique sectorielle est choisie par son `kind`, jamais par le nom du secteur.
 
 ## Commandes
 
 ```
 npm install
+npm run dev
 npm run typecheck
 npm test
+npm run build
 ```

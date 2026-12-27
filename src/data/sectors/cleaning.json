@@ -1,0 +1,607 @@
+{
+  "id": "cleaning",
+  "label": "Nettoyage professionnel et particuliers",
+  "jointCommittee": {
+    "code": "121",
+    "label": "CP 121 — Entreprises de nettoyage",
+    "workerStatus": "blue_collar",
+    "weeklyHours": 37,
+    "wageCategories": [
+      {
+        "code": "1A",
+        "label": "Agent d'entretien",
+        "minimumGross": 17.166,
+        "productivity": 1,
+        "teamBonus": 0
+      },
+      {
+        "code": "3A",
+        "label": "Nettoyeur spécialisé vitres et chantier",
+        "minimumGross": 19.5145,
+        "productivity": 1.2,
+        "teamBonus": 0
+      },
+      {
+        "code": "CE",
+        "label": "Chef d'équipe",
+        "minimumGross": 21.5,
+        "productivity": 1,
+        "teamBonus": 0.08
+      }
+    ],
+    "indexation": {
+      "months": [
+        1,
+        7
+      ],
+      "expectedAnnualRate": null
+    },
+    "yearEndBonusRate": 0.09,
+    "yearEndBonusPaidBy": "sector_fund",
+    "extraEmployerContributionRate": 0.11,
+    "weatherUnemploymentAllowed": false,
+    "minimumPartTimeShare": 0.3
+  },
+  "seasonality": [
+    0.85,
+    0.9,
+    1.1,
+    1.15,
+    1.1,
+    1.05,
+    0.8,
+    0.8,
+    1.15,
+    1.1,
+    1.05,
+    0.95
+  ],
+  "weatherSensitivity": 0,
+  "services": [
+    {
+      "id": "small_offices",
+      "label": "Entretien de bureaux",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 480,
+        "max": 1650
+      },
+      "labourHours": {
+        "min": 13,
+        "max": 45
+      },
+      "materialShare": 0.04,
+      "requiredAssetTemplateIds": [
+        "basic_kit"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false
+    },
+    {
+      "id": "large_offices",
+      "label": "Entretien de grandes surfaces",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 2200,
+        "max": 5400
+      },
+      "labourHours": {
+        "min": 62,
+        "max": 152
+      },
+      "materialShare": 0.05,
+      "requiredAssetTemplateIds": [
+        "basic_kit",
+        "scrubber"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false
+    },
+    {
+      "id": "public_buildings",
+      "label": "Entretien de bâtiments publics",
+      "customerKinds": [
+        "public"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 1800,
+        "max": 3900
+      },
+      "labourHours": {
+        "min": 52,
+        "max": 112
+      },
+      "materialShare": 0.05,
+      "requiredAssetTemplateIds": [
+        "basic_kit",
+        "scrubber"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false
+    },
+    {
+      "id": "co_ownership",
+      "label": "Communs d'immeuble",
+      "customerKinds": [
+        "association"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 390,
+        "max": 1350
+      },
+      "labourHours": {
+        "min": 11,
+        "max": 37
+      },
+      "materialShare": 0.04,
+      "requiredAssetTemplateIds": [
+        "basic_kit"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false
+    },
+    {
+      "id": "holiday_homes",
+      "label": "Entretien de gîtes",
+      "customerKinds": [
+        "private",
+        "business"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 560,
+        "max": 1500
+      },
+      "labourHours": {
+        "min": 15,
+        "max": 40
+      },
+      "materialShare": 0.06,
+      "requiredAssetTemplateIds": [
+        "basic_kit",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false
+    },
+    {
+      "id": "windows",
+      "label": "Lavage de vitres",
+      "customerKinds": [
+        "private",
+        "business"
+      ],
+      "billing": "one_off",
+      "durationDays": 10,
+      "marketPrice": {
+        "min": 180,
+        "max": 950
+      },
+      "labourHours": {
+        "min": 4,
+        "max": 21
+      },
+      "materialShare": 0.03,
+      "requiredAssetTemplateIds": [
+        "window_kit"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": true
+    },
+    {
+      "id": "post_construction",
+      "label": "Nettoyage de fin de chantier",
+      "customerKinds": [
+        "business",
+        "private"
+      ],
+      "billing": "one_off",
+      "durationDays": 14,
+      "marketPrice": {
+        "min": 750,
+        "max": 3600
+      },
+      "labourHours": {
+        "min": 18,
+        "max": 87
+      },
+      "materialShare": 0.08,
+      "requiredAssetTemplateIds": [
+        "basic_kit",
+        "van"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "basic_kit",
+      "label": "Matériel de base",
+      "kind": "machine",
+      "purchasePrice": 900,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 3,
+      "monthlyRunningCost": 25,
+      "massTonnes": null
+    },
+    {
+      "id": "window_kit",
+      "label": "Kit vitres et perche",
+      "kind": "machine",
+      "purchasePrice": 650,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 3,
+      "monthlyRunningCost": 10,
+      "massTonnes": null
+    },
+    {
+      "id": "scrubber",
+      "label": "Autolaveuse",
+      "kind": "machine",
+      "purchasePrice": 4200,
+      "monthlyLeasePrice": 135,
+      "leaseMonths": 36,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 35,
+      "massTonnes": null
+    },
+    {
+      "id": "van",
+      "label": "Utilitaire de tournée",
+      "kind": "vehicle",
+      "purchasePrice": 19500,
+      "monthlyLeasePrice": 430,
+      "leaseMonths": 48,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 290,
+      "massTonnes": 2.8
+    }
+  ],
+  "mechanics": [
+    {
+      "kind": "staff_transfer",
+      "probabilityOnContractWin": 0.3,
+      "minimumMonthlyHours": 60,
+      "eventTemplateId": "staff_transfer"
+    },
+    {
+      "kind": "subcontractor_withholding"
+    },
+    {
+      "kind": "presence_registration"
+    }
+  ],
+  "events": [
+    {
+      "severity": "critical",
+      "cooldownDays": 25,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 3
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_short",
+      "kind": "worker_sick",
+      "title": "Travailleur malade",
+      "body": "{cible} est absent 3 jours. Le salaire garanti reste à votre charge.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": "available_employee",
+      "onRaise": [
+        {
+          "kind": "employee_absence",
+          "days": 21
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "worker_sick",
+      "id": "worker_sick_long",
+      "kind": "worker_sick",
+      "title": "Absence prolongée",
+      "body": "{cible} est absent 3 semaines. Le salaire garanti de l'ouvrier diminue après 7 jours, puis après 14 jours.",
+      "dailyProbability": 0.002
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 120,
+      "requires": "vehicle",
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "fast",
+          "label": "Dépannage et réparation immédiate",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Dépannage et réparation",
+              "amount": 780
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "label": "Garage le moins cher, clients prévenus",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Réparation du véhicule",
+              "amount": 420
+            },
+            {
+              "kind": "reputation",
+              "delta": -4
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": "worker_breakdown",
+      "id": "van_breakdown",
+      "kind": "vehicle_breakdown",
+      "title": "Panne du véhicule",
+      "body": "{cible} : le moteur ne démarre plus. La tournée du jour est compromise.",
+      "dailyProbability": 0.004
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 180,
+      "requires": null,
+      "onRaise": [],
+      "choices": [],
+      "voicemailTriggerId": "onss_inspection",
+      "id": "onss_inspection",
+      "kind": "social_inspection",
+      "title": "Contrôle ONSS",
+      "body": "Registre des présences, contrats et Dimona sont en ordre. Aucune sanction.",
+      "dailyProbability": null
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 0,
+      "requires": null,
+      "onRaise": [
+        {
+          "kind": "reputation",
+          "delta": -10
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "onss_dimona_missing",
+      "id": "dimona_missing",
+      "kind": "dimona_missing",
+      "title": "Travail non déclaré constaté",
+      "body": "Aucune Dimona pour : {cible}. Une amende et une cotisation ONSS sont dues sous 30 jours. La situation est régularisée d'office.",
+      "dailyProbability": 0
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 45,
+      "requires": "pending_business_invoice",
+      "onRaise": [
+        {
+          "kind": "payment_delay",
+          "days": 15
+        }
+      ],
+      "choices": [],
+      "voicemailTriggerId": "client_late_payment",
+      "id": "late_customer",
+      "kind": "customer_payment_late",
+      "title": "Paiement retardé",
+      "body": "{cible} annonce 15 jours de retard sur votre facture.",
+      "dailyProbability": 0.012
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 0,
+      "requires": null,
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Reprendre l'agent (Dimona incluse)",
+          "effects": [
+            {
+              "kind": "take_over_employee",
+              "wageCategoryCode": "1A",
+              "workShare": 0.5
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Refuser et indemniser",
+          "effects": [
+            {
+              "kind": "liability",
+              "liability": "fine",
+              "label": "Indemnité pour refus de reprise",
+              "amount": 2800,
+              "dueInDays": 30
+            },
+            {
+              "kind": "reputation",
+              "delta": -6
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": null,
+      "id": "staff_transfer",
+      "kind": "sector_specific",
+      "title": "Reprise de personnel",
+      "body": "Vous succédez à un autre prestataire chez {cible}. La convention de la CP 121 prévoit la reprise de l'agent déjà en place, à mi-temps.",
+      "dailyProbability": 0
+    },
+    {
+      "severity": "critical",
+      "cooldownDays": 90,
+      "requires": "pending_business_invoice",
+      "onRaise": [],
+      "choices": [
+        {
+          "id": "redo",
+          "label": "Renvoyer une équipe à vos frais",
+          "effects": [
+            {
+              "kind": "cost",
+              "label": "Intervention de reprise",
+              "amount": 150
+            },
+            {
+              "kind": "reputation",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "Contester la réclamation",
+          "effects": [
+            {
+              "kind": "reputation",
+              "delta": -6
+            }
+          ]
+        }
+      ],
+      "voicemailTriggerId": null,
+      "id": "complaint",
+      "kind": "customer_dispute",
+      "title": "Réclamation sur la qualité",
+      "body": "Un client signale des sanitaires mal nettoyés et demande un geste.",
+      "dailyProbability": 0.003
+    }
+  ],
+  "startingCapital": {
+    "recommended": 15000,
+    "minimum": 6000
+  },
+  "market": {
+    "opportunitiesPerMonth": 7,
+    "maxOpenOpportunities": 6,
+    "startingOpportunities": 3,
+    "opportunityValidityDays": 14,
+    "decisionDays": {
+      "min": 1,
+      "max": 4
+    },
+    "baseAcceptance": 0.6,
+    "priceSensitivity": 3,
+    "customerBudget": {
+      "min": 0.84,
+      "max": 0.97
+    },
+    "startDelayDays": {
+      "min": 2,
+      "max": 8
+    },
+    "privatePaymentTermDays": 15,
+    "longPaymentTermShare": 0.25,
+    "maxPaymentDelayDays": 25,
+    "worstDefaultRate": 0.03,
+    "ownerDailyHours": 6,
+    "productiveShare": 0.92,
+    "priceIndexationShare": 0.8,
+    "startingOverdraftLimit": 2500,
+    "startingOwnerDraw": 1500,
+    "startingAssetTemplateIds": [
+      "basic_kit"
+    ],
+    "fixedCosts": [
+      {
+        "label": "Assurances RC et loi",
+        "monthlyNet": 85,
+        "hasVat": false
+      },
+      {
+        "label": "Comptable et secrétariat social",
+        "monthlyNet": 180,
+        "hasVat": true
+      },
+      {
+        "label": "Téléphone et logiciels",
+        "monthlyNet": 45,
+        "hasVat": true
+      }
+    ],
+    "customerNames": {
+      "private": [
+        "Famille Lambert",
+        "Mme Dubois",
+        "M. Peeters",
+        "Gîte des Trois Fontaines",
+        "Gîte du Vieux Pont",
+        "Famille Janssens",
+        "Mme Renard",
+        "Gîte La Bergerie"
+      ],
+      "business": [
+        "Cabinet Horizon",
+        "Menuiserie du Canal",
+        "Studio Meridien",
+        "Clinique dentaire du Parc",
+        "Garage de la Gare",
+        "Imprimerie du Centre",
+        "Bureau Alto Architectes",
+        "Ateliers du Sillon",
+        "Pharmacie des Tilleuls",
+        "Entrepôts du Nord"
+      ],
+      "public": [
+        "École communale du Bois",
+        "Bibliothèque communale",
+        "Maison communale",
+        "Centre sportif communal",
+        "Académie de musique"
+      ],
+      "association": [
+        "ACP Résidence Les Érables",
+        "ACP Le Belvédère",
+        "ACP Clos des Hêtres",
+        "ACP Quai 14",
+        "ACP Résidence du Lac"
+      ]
+    },
+    "workerNames": [
+      "Nadia B.",
+      "Kevin D.",
+      "Fatima E.",
+      "Luc M.",
+      "Ana R.",
+      "Yassine K.",
+      "Sofie V.",
+      "Marek W.",
+      "Christelle P.",
+      "Ibrahim S.",
+      "Inès L.",
+      "Wout G.",
+      "Paulo F.",
+      "Mireille T.",
+      "Aylin C.",
+      "Didier N."
+    ]
+  }
+}

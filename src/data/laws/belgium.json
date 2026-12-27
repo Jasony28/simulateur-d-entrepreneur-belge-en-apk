@@ -27,7 +27,8 @@
       "Année fiscale égale à l'année civile ; dépassement de seuil TVA appliqué en fin d'année.",
       "IPP limité au revenu professionnel du joueur, sans situation familiale ni autres revenus.",
       "Aides régionales à l'emploi et à l'investissement non incluses.",
-      "Montants légaux figés pendant la partie, sauf salaires indexés par le moteur."
+      "Montants légaux figés pendant la partie, sauf salaires indexés par le moteur.",
+      "Dimona tardive : infraction signalée, mais non sanctionnée après régularisation."
     ]
   },
   "publicHolidays": {

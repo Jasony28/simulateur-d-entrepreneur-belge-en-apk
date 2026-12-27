@@ -1,12 +1,23 @@
 # Construire l'APK
 
-À faire à partir de l'étape 3 : avant l'interface, il n'y a rien à embarquer dans l'APK.
+## Depuis GitHub, sans ordinateur
+
+Chaque push sur `main` lance « Construire l'APK » (`.github/workflows/build-apk.yml`).
+
+1. Dans le navigateur du téléphone, connecté à GitHub : onglet **Actions**, dernière exécution verte.
+2. En bas de la page, section **Artifacts** : toucher `app-debug.apk`.
+3. Ouvrir le fichier téléchargé et autoriser l'installation depuis cette source.
+
+La clé de test est gardée dans le cache GitHub, effacé après 7 jours sans construction. Une nouvelle
+clé oblige à désinstaller l'ancienne version, ce qui efface la partie.
+
+## Sur un ordinateur
 
 Prérequis : Node 22 ou plus, Android Studio avec le SDK 36, et JDK 21.
 
 ```
 npm ci
-npm run build              # crée dist/ (script ajouté à l'étape 3 avec Vite)
+npm run build              # crée dist/
 npx cap sync android       # copie dist/ et les plugins dans android/
 cd android
 ./gradlew assembleDebug    # sous Windows : gradlew.bat assembleDebug

@@ -73,3 +73,19 @@ export function isPublicHoliday(date: IsoDate, law: LawConfig): boolean {
 export function isBusinessDay(date: IsoDate, law: LawConfig): boolean {
   return isWeekday(date) && !isPublicHoliday(date, law);
 }
+
+/** Premier jour ouvrable à partir de `date`, compris. */
+export function nextBusinessDay(date: IsoDate, law: LawConfig): IsoDate {
+  let day = date;
+  while (!isBusinessDay(day, law)) day = addDays(day, 1);
+  return day;
+}
+
+export const monthEndOf = (date: IsoDate): IsoDate => addMonths(date, 0, 31);
+
+/** Jours ouvrables entre deux dates comprises. */
+export function businessDaysIn(from: IsoDate, until: IsoDate, law: LawConfig): number {
+  let count = 0;
+  for (let day = from; day <= until; day = addDays(day, 1)) if (isBusinessDay(day, law)) count += 1;
+  return count;
+}

@@ -1,6 +1,6 @@
 import type { Cents, Company, GameState, IsoDate, LawConfig, LegalForm, Region, SectorId } from "../types/game";
 import { toCents } from "./money";
-import { emptyFiscalYear, postToBank, recordExpense, refreshCashPosition } from "./simulation";
+import { emptyFiscalYear, postToBank, recordExpense, refreshCashPosition } from "./state";
 
 export interface NewGameOptions {
   readonly companyName: string;
@@ -12,10 +12,14 @@ export interface NewGameOptions {
   readonly seed: number;
 }
 
-export function createNewGame(options: NewGameOptions, law: LawConfig): GameState {
+export function incorporationCost(legalForm: LegalForm, law: LawConfig): Cents {
   const { bceRegistrationCost, vatActivationCost, srlTotalCost } = law.incorporation;
-  const legalFormCost = options.legalForm === "srl" ? srlTotalCost.value : 0;
-  const setupCost = toCents(bceRegistrationCost.value + vatActivationCost.value + legalFormCost);
+  const legalFormCost = legalForm === "srl" ? srlTotalCost.value : 0;
+  return toCents(bceRegistrationCost.value + vatActivationCost.value + legalFormCost);
+}
+
+export function createNewGame(options: NewGameOptions, law: LawConfig): GameState {
+  const setupCost = incorporationCost(options.legalForm, law);
 
   const company: Company = {
     name: options.companyName,
@@ -37,6 +41,7 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
     rngState: options.seed >>> 0,
     nextId: 1,
     weather: "clear",
+    wageIndexFactor: 1,
     company,
     finances: {
       bankBalance: 0,

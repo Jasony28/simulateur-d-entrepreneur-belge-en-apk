@@ -136,6 +136,7 @@ describe("moteur journalier", () => {
           title: "",
           body: "",
           relatedEntityId: null,
+          amount: null,
           choices: [{ id: "ok", label: "Accepter", effects: [] }],
           chosenOptionId: null,
           voicemailTriggerId: null,

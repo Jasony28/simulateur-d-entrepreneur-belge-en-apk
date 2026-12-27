@@ -18,6 +18,8 @@ export interface AudioEngineOptions {
   readonly settings: AudioSettings;
   readonly onSettingsChange: (settings: AudioSettings) => void;
   readonly createClip?: (path: string) => AudioClip;
+  /** Prévient l'interface quand une voix démarre ou s'arrête. */
+  readonly onVoiceChange?: (id: VoiceId | null) => void;
 }
 
 export interface AudioEngine {
@@ -58,6 +60,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     current.clip.onended = null;
     current.clip.pause();
     current = null;
+    options.onVoiceChange?.(null);
   };
 
   const playVoice = async (id: VoiceId): Promise<boolean> => {
@@ -68,13 +71,16 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     }
     const clip = createClip(voiceManifest[id].path);
     const release = (): void => {
-      if (current?.clip === clip) current = null;
+      if (current?.clip !== clip) return;
+      current = null;
+      options.onVoiceChange?.(null);
     };
     clip.onended = release;
     // Réservé avant l'attente : une seconde demande coupe celle-ci, même pendant son chargement.
     current = { id, clip };
     const started = await start(clip, settings.voiceVolume);
     if (!started) release();
+    else if (current?.clip === clip) options.onVoiceChange?.(id);
     return started;
   };
 

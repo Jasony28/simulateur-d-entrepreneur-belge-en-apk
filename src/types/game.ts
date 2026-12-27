@@ -232,6 +232,10 @@ export interface WageCategory {
   readonly label: string;
   /** Horaire pour un ouvrier, mensuel pour un employé (temps plein). */
   readonly minimumGross: Euros;
+  /** Rendement par rapport à un travailleur de base (1). */
+  readonly productivity: number;
+  /** Gain de rendement apporté à toute l'équipe quand ce travailleur est présent. */
+  readonly teamBonus: Rate;
 }
 
 export interface JointCommitteeConfig {
@@ -257,7 +261,7 @@ export interface JointCommitteeConfig {
 
 /** Règles propres à un secteur. Le moteur choisit selon `kind`, jamais selon l'id du secteur. */
 export type SectorMechanic =
-  | { readonly kind: "staff_transfer"; readonly probabilityOnContractWin: Rate }
+  | { readonly kind: "staff_transfer"; readonly probabilityOnContractWin: Rate; readonly minimumMonthlyHours: number; readonly eventTemplateId: string }
   | { readonly kind: "subcontractor_withholding" }
   | { readonly kind: "presence_registration" }
   | { readonly kind: "phytolicence"; readonly trainingCost: Euros; readonly validityYears: number }
@@ -283,6 +287,7 @@ export interface AssetTemplate {
   readonly kind: AssetKind;
   readonly purchasePrice: Euros;
   readonly monthlyLeasePrice: Euros | null;
+  readonly leaseMonths: number | null;
   readonly depreciationYears: number;
   readonly monthlyRunningCost: Euros;
   readonly massTonnes: number | null;
@@ -293,7 +298,9 @@ export interface ServiceTemplate {
   readonly label: string;
   readonly customerKinds: readonly CustomerKind[];
   readonly billing: BillingModel;
-  /** Fourchette de prix de marché HTVA. */
+  /** Délai d'exécution d'une mission ponctuelle ; null si récurrent. */
+  readonly durationDays: number | null;
+  /** Fourchette de prix de marché HTVA, au mois si récurrent. Prix et heures varient ensemble. */
   readonly marketPrice: { readonly min: Euros; readonly max: Euros };
   readonly labourHours: { readonly min: number; readonly max: number };
   /** Part du prix consommée en matières et fournitures. */
@@ -302,6 +309,46 @@ export interface ServiceTemplate {
   /** Travail immobilier : ouvre l'autoliquidation B2B et, selon le cas, le taux de 6 %. */
   readonly isImmovableWork: boolean;
   readonly isOutdoor: boolean;
+}
+
+export interface FixedCost {
+  readonly label: string;
+  readonly monthlyNet: Euros;
+  /** Faux pour une assurance. */
+  readonly hasVat: boolean;
+}
+
+/** Équilibrage du marché : hypothèses de jeu, aucune règle légale. */
+export interface MarketConfig {
+  readonly opportunitiesPerMonth: number;
+  readonly maxOpenOpportunities: number;
+  readonly startingOpportunities: number;
+  readonly opportunityValidityDays: number;
+  readonly decisionDays: { readonly min: number; readonly max: number };
+  /** Chance d'accord au prix du marché, pour une réputation moyenne. */
+  readonly baseAcceptance: Rate;
+  /** Baisse de cette chance par 100 % de prix en plus. */
+  readonly priceSensitivity: number;
+  /** Prix proposé par le client, en part du prix du marché. */
+  readonly customerBudget: { readonly min: Rate; readonly max: Rate };
+  readonly startDelayDays: { readonly min: number; readonly max: number };
+  readonly privatePaymentTermDays: number;
+  /** Part des clients professionnels qui imposent le délai contractuel maximal. */
+  readonly longPaymentTermShare: Rate;
+  readonly maxPaymentDelayDays: number;
+  /** Probabilité d'impayé d'un client totalement non fiable. */
+  readonly worstDefaultRate: Rate;
+  readonly ownerDailyHours: number;
+  /** Part du temps payé réellement prestée chez le client (hors trajets et pauses). */
+  readonly productiveShare: Rate;
+  /** Part de l'indexation des salaires répercutée sur les contrats récurrents. */
+  readonly priceIndexationShare: Rate;
+  readonly startingOverdraftLimit: Euros;
+  readonly startingOwnerDraw: Euros;
+  readonly startingAssetTemplateIds: readonly string[];
+  readonly fixedCosts: readonly FixedCost[];
+  readonly customerNames: Readonly<Record<CustomerKind, readonly string[]>>;
+  readonly workerNames: readonly string[];
 }
 
 export interface SectorConfig {
@@ -316,6 +363,7 @@ export interface SectorConfig {
   readonly mechanics: readonly SectorMechanic[];
   readonly events: readonly RandomEventTemplate[];
   readonly startingCapital: { readonly recommended: Euros; readonly minimum: Euros };
+  readonly market: MarketConfig;
 }
 
 // ---------------------------------------------------------------------------
@@ -410,7 +458,8 @@ export type Asset = OwnedAsset | LeasedAsset;
 // Clients, devis, factures
 // ---------------------------------------------------------------------------
 
-export type CustomerKind = "private" | "business" | "public";
+/** `association` : copropriété ou ASBL, non assujettie à la TVA. */
+export type CustomerKind = "private" | "business" | "public" | "association";
 export type BillingModel = "one_off" | "monthly_recurring" | "milestones";
 
 export interface Customer {
@@ -440,13 +489,18 @@ export interface Quote {
   readonly status: QuoteStatus;
   readonly createdOn: IsoDate;
   readonly validUntil: IsoDate;
+  /** Prix HTVA proposé par le joueur, au mois si récurrent. */
   readonly netPrice: Cents;
+  readonly marketPrice: Cents;
+  readonly labourHours: number;
   readonly estimatedCost: Cents;
+  /** Jour où le client répondra à un devis envoyé. */
+  readonly decisionOn: IsoDate | null;
   readonly vatTreatment: VatTreatment;
   readonly paymentTermDays: number;
   readonly depositRate: Rate;
   readonly negotiationRound: number;
-  /** Dernière contre-offre HTVA du client. */
+  /** Budget HTVA annoncé par le client : l'accepter signe le contrat aussitôt. */
   readonly customerCounterOffer: Cents | null;
 }
 
@@ -467,7 +521,9 @@ export interface ClientContract {
   readonly paymentTermDays: number;
   readonly assignedEmployeeIds: readonly EntityId[];
   readonly assignedAssetIds: readonly EntityId[];
+  /** Heures totales, ou par mois complet si récurrent. */
   readonly requiredHours: number;
+  /** Heures prestées depuis la dernière facture. */
   readonly completedHours: number;
   readonly quality: number;
   readonly nextInvoiceOn: IsoDate | null;
@@ -577,8 +633,6 @@ export type LedgerCategory =
   | "incorporation"
   | "customer_payment"
   | "loan"
-  | "asset"
-  | "overhead"
   | "owner_draw"
   | LiabilityKind;
 
@@ -649,15 +703,29 @@ export type EventKind =
   | "dimona_missing"
   | "weather_stop"
   | "quote_signed"
+  | "quote_rejected"
+  | "contract_lost"
   | "subcontractor_debt"
   | "sector_specific";
 
+/** Montants en euros : les effets viennent des fichiers de données. */
 export type EventEffect =
-  | { readonly kind: "bank"; readonly amount: Cents }
-  | { readonly kind: "liability"; readonly liability: LiabilityKind; readonly amount: Cents; readonly dueInDays: number }
+  | { readonly kind: "cost"; readonly label: string; readonly amount: Euros }
+  | {
+      readonly kind: "liability";
+      readonly liability: LiabilityKind;
+      readonly label: string;
+      readonly amount: Euros;
+      readonly dueInDays: number;
+    }
   | { readonly kind: "reputation"; readonly delta: number }
   | { readonly kind: "employee_absence"; readonly days: number }
+  | { readonly kind: "payment_delay"; readonly days: number }
+  | { readonly kind: "take_over_employee"; readonly wageCategoryCode: string; readonly workShare: Rate }
   | { readonly kind: "open_judicial_reorganisation" };
+
+/** Ce qui doit exister pour que l'événement survienne ; l'élément tiré remplace {cible} dans le texte. */
+export type EventRequirement = "available_employee" | "vehicle" | "pending_business_invoice";
 
 export interface EventChoice {
   readonly id: string;
@@ -671,8 +739,12 @@ export interface RandomEventTemplate {
   readonly severity: EventSeverity;
   readonly title: string;
   readonly body: string;
-  readonly dailyProbability: Rate;
+  /** Par jour ouvrable. null = probabilité fixée par belgium.json ; 0 = déclenché par une règle. */
+  readonly dailyProbability: Rate | null;
   readonly cooldownDays: number;
+  readonly requires: EventRequirement | null;
+  /** Effets immédiats, avant tout choix. */
+  readonly onRaise: readonly EventEffect[];
   readonly choices: readonly EventChoice[];
   readonly voicemailTriggerId: string | null;
 }
@@ -688,6 +760,7 @@ export interface RandomEvent {
   readonly title: string;
   readonly body: string;
   readonly relatedEntityId: EntityId | null;
+  readonly amount: Cents | null;
   /** Vide = simple information. Sinon, le jeu attend une décision. */
   readonly choices: readonly EventChoice[];
   readonly chosenOptionId: string | null;
@@ -746,6 +819,8 @@ export interface GameState {
   readonly rngState: number;
   readonly nextId: number;
   readonly weather: Weather;
+  /** 1 au départ ; suit l'indexation des salaires pour les barèmes et les prix du marché. */
+  readonly wageIndexFactor: number;
   readonly company: Company;
   readonly finances: Finances;
   readonly employees: readonly Employee[];

@@ -1,0 +1,200 @@
+/** Relie le moteur, la sauvegarde, le son et l'interface. Aucune règle de jeu ici. */
+import { create } from "zustand";
+import type { SfxId, VoiceId } from "../data/audioManifest";
+import { acquireAsset } from "../engine/assets";
+import { createAudioEngine, type AudioEngine } from "../engine/audio";
+import { nextBusinessDay } from "../engine/calendar";
+import { acceptCustomerOffer, declineOpportunity, openForBusiness, sendQuote } from "../engine/contracts";
+import { resolveEvent } from "../engine/events";
+import { createNewGame, type NewGameOptions } from "../engine/newGame";
+import { advanceDays } from "../engine/simulation";
+import { dismissEmployee, fileDimona, hireEmployee, type DismissalMode, type HireOptions } from "../engine/staffing";
+import { setOwnerDraw, type EngineConfig } from "../engine/state";
+import { createAutosave, createSaveFile, DEFAULT_SETTINGS, loadSave } from "../engine/storage";
+import { voicemailFor } from "../engine/voicemail";
+import { vibrate, type HapticCue } from "../platform/haptics";
+import type { AppSettings, Asset, AudioSettings, Cents, GameState } from "../types/game";
+import { engineConfigFor } from "./engineConfig";
+import { feedbackFor, newCriticalEvents, summarise, type PeriodSummary } from "./feedback";
+
+export interface GameStore {
+  readonly phase: "loading" | "launch" | "playing";
+  readonly loadProblem: string | null;
+  readonly settings: AppSettings;
+  readonly game: GameState | null;
+  /** Événements à montrer, dans l'ordre ; le premier est affiché. */
+  readonly openEventIds: readonly string[];
+  readonly playingVoice: VoiceId | null;
+  readonly summary: PeriodSummary | null;
+  readonly saveStatus: "idle" | "saved" | "failed";
+
+  readonly start: () => Promise<void>;
+  readonly newGame: (options: Omit<NewGameOptions, "seed" | "startDate">) => void;
+  readonly resume: () => void;
+  readonly leaveToLaunch: () => void;
+  readonly resetGame: () => Promise<void>;
+  readonly saveNow: () => Promise<void>;
+
+  readonly advance: (days: number) => void;
+  readonly sendQuote: (quoteId: string, netPrice: Cents) => void;
+  readonly acceptCustomerOffer: (quoteId: string) => void;
+  readonly declineOpportunity: (quoteId: string) => void;
+  readonly hire: (options: HireOptions) => void;
+  readonly fileDimona: (employeeId: string) => void;
+  readonly dismiss: (employeeId: string, mode: DismissalMode) => void;
+  readonly acquireAsset: (templateId: string, financing: Asset["financing"]) => void;
+  readonly setOwnerDraw: (amount: Cents) => void;
+
+  readonly openEvent: (eventId: string) => void;
+  readonly closeEvent: () => void;
+  readonly chooseOption: (eventId: string, choiceId: string) => void;
+  readonly playVoice: (voiceId: VoiceId) => void;
+  readonly stopVoice: () => void;
+
+  readonly updateAudio: (changes: Partial<AudioSettings>) => void;
+  readonly setHaptics: (enabled: boolean) => void;
+  readonly testSfx: () => void;
+}
+
+export const useGameStore = create<GameStore>()((set, get) => {
+  const autosave = createAutosave((error) => {
+    console.error("Sauvegarde impossible", error);
+    set({ saveStatus: "failed" });
+  });
+
+  const audio: AudioEngine = createAudioEngine({
+    settings: DEFAULT_SETTINGS.audio,
+    onSettingsChange: (audioSettings) => set({ settings: { ...get().settings, audio: audioSettings } }),
+    onVoiceChange: (playingVoice) => set({ playingVoice }),
+  });
+
+  const cue = (sfx: SfxId, haptic: HapticCue): void => {
+    void audio.playSfx(sfx);
+    void vibrate(haptic, get().settings.hapticsEnabled);
+  };
+
+  const announceFirstEvent = (): void => {
+    const { game, openEventIds } = get();
+    const event = game?.events.find(({ id }) => id === openEventIds[0]);
+    const voicemail = game && event ? voicemailFor(event, game.events) : null;
+    if (voicemail === null) audio.stopVoice();
+    else void audio.playVoice(voicemail.voiceId);
+  };
+
+  /** Applique une action du moteur, puis en tire les modales, sons et vibrations. */
+  const apply = (action: (game: GameState, config: EngineConfig) => GameState, tapFeedback = false): void => {
+    const { game, openEventIds } = get();
+    const config = game && engineConfigFor(game.company.sectorId);
+    if (game === null || config === null) return;
+    const next = action(game, config);
+    if (next === game) return cue("sfx_error", "error");
+
+    const critical = newCriticalEvents(game, next).map(({ id }) => id);
+    set({ game: next, openEventIds: [...openEventIds, ...critical] });
+    const feedback = feedbackFor(game, next);
+    if (feedback !== null) cue(feedback.sfx, feedback.haptic);
+    else if (tapFeedback) cue("sfx_click", "tap");
+    if (openEventIds.length === 0 && critical.length > 0) announceFirstEvent();
+  };
+
+  return {
+    phase: "loading",
+    loadProblem: null,
+    settings: DEFAULT_SETTINGS,
+    game: null,
+    openEventIds: [],
+    playingVoice: null,
+    summary: null,
+    saveStatus: "idle",
+
+    start: async () => {
+      audio.unlockOnFirstTap(window);
+      const result = await loadSave().catch((error: unknown) => ({ status: "unreadable" as const, reason: String(error) }));
+      if (result.status === "loaded") {
+        const { settings, game } = result.save;
+        set({ settings, game });
+        audio.updateSettings(settings.audio);
+      }
+      set({ phase: "launch", loadProblem: result.status === "unreadable" ? result.reason : null });
+
+      // Branché après le chargement : la partie enregistrée ne peut pas être écrasée par l'état vide.
+      useGameStore.subscribe((state, previous) => {
+        if (state.game !== previous.game || state.settings !== previous.settings) {
+          autosave.schedule(createSaveFile(state.settings, state.game));
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "hidden") return;
+        audio.stopVoice();
+        void autosave.flush();
+      });
+    },
+
+    newGame: (options) => {
+      const config = engineConfigFor(options.sectorId);
+      if (config === null) return;
+      const startDate = nextBusinessDay(config.law.meta.asOf, config.law);
+      const created = createNewGame({ ...options, startDate, seed: Date.now() % 2 ** 32 }, config.law);
+      set({ game: openForBusiness(created, config), phase: "playing", openEventIds: [], summary: null });
+      cue("sfx_click", "tap");
+    },
+    resume: () => {
+      if (get().game === null) return;
+      set({ phase: "playing" });
+      cue("sfx_click", "tap");
+    },
+    leaveToLaunch: () => set({ phase: "launch", openEventIds: [], summary: null }),
+    resetGame: async () => {
+      audio.stopVoice();
+      set({ game: null, phase: "launch", openEventIds: [], summary: null });
+      await autosave.flush();
+    },
+    saveNow: async () => {
+      const { settings, game } = get();
+      // Un échec d'écriture remplacera ce statut par « failed ».
+      set({ saveStatus: "idle" });
+      autosave.schedule(createSaveFile(settings, game));
+      await autosave.flush();
+      if (get().saveStatus === "idle") set({ saveStatus: "saved" });
+    },
+
+    advance: (days) => {
+      const before = get().game;
+      apply((game, config) => advanceDays(game, days, config).state, true);
+      const after = get().game;
+      if (before !== null && after !== null && before !== after) set({ summary: summarise(before, after) });
+    },
+    sendQuote: (quoteId, netPrice) => apply((game, config) => sendQuote(game, quoteId, netPrice, config), true),
+    acceptCustomerOffer: (quoteId) => apply((game, config) => acceptCustomerOffer(game, quoteId, config)),
+    declineOpportunity: (quoteId) => apply((game) => declineOpportunity(game, quoteId), true),
+    hire: (options) => apply((game, config) => hireEmployee(game, options, config), true),
+    fileDimona: (employeeId) => apply((game) => fileDimona(game, employeeId), true),
+    dismiss: (employeeId, mode) => apply((game, config) => dismissEmployee(game, employeeId, mode, config), true),
+    acquireAsset: (templateId, financing) =>
+      apply((game, config) => acquireAsset(game, templateId, financing, config), true),
+    setOwnerDraw: (amount) => apply((game) => setOwnerDraw(game, amount), true),
+
+    openEvent: (eventId) => {
+      set({ openEventIds: [eventId] });
+      announceFirstEvent();
+    },
+    closeEvent: () => {
+      set({ openEventIds: get().openEventIds.slice(1) });
+      announceFirstEvent();
+    },
+    chooseOption: (eventId, choiceId) => {
+      apply((game, config) => resolveEvent(game, eventId, choiceId, config), true);
+      set({ openEventIds: get().openEventIds.filter((id) => id !== eventId) });
+      announceFirstEvent();
+    },
+    playVoice: (voiceId) => void audio.playVoice(voiceId),
+    stopVoice: () => audio.stopVoice(),
+
+    updateAudio: (changes) => audio.updateSettings(changes),
+    setHaptics: (hapticsEnabled) => {
+      set({ settings: { ...get().settings, hapticsEnabled } });
+      void vibrate("tap", hapticsEnabled);
+    },
+    testSfx: () => void audio.playSfx("sfx_notification"),
+  };
+});
