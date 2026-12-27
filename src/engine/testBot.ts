@@ -3,10 +3,15 @@ import { belgianLaw as law } from "../data/laws";
 import { sectors } from "../data/sectors";
 import type { GameState, LegalForm, Quote, SectorId } from "../types/game";
 import { acquireAsset, missingAssets } from "./assets";
-import { openForBusiness, openOpportunities, sendQuote, serviceOf, workload } from "./contracts";
+import { assessCredit, requestCredit } from "./banking";
+import { pursueInvoice } from "./collections";
+import { openForBusiness, openOpportunities, serviceOf, workload } from "./contracts";
 import { resolveEvent } from "./events";
+import { REORGANISATION_PLAN_ID } from "./debts";
+import { frozenDebt, proposePlan } from "./insolvency";
 import { acquirePermit, missingPermits } from "./mechanics";
 import { sumCents, toCents } from "./money";
+import { sendQuote } from "./quotes";
 import { createNewGame } from "./newGame";
 import { advanceDay } from "./simulation";
 import { hireEmployee } from "./staffing";
@@ -39,8 +44,20 @@ export const answerEvents = (state: GameState, config: EngineConfig): GameState 
     .reduce((current, event) => resolveEvent(current, event.id, event.choices[0]?.id ?? "", config), state);
 
 const MAX_STAFF = 6;
-const CASH_TO_HIRE = 600_000;
+/** Un salaire et ses cotisations se paient bien avant la première facture. */
+const CASH_TO_HIRE = 1_200_000;
+const CREDIT_LINE = 1_000_000;
+const REORGANISATION_PLAN = { repaymentShare: 0.7, years: 3 };
 const CASH_TO_INVEST = 800_000;
+
+/** Relance les clients en retard, garde une ligne de crédit et dépose un plan en cas de PRJ. */
+function manageMoney(state: GameState, config: EngineConfig): GameState {
+  let next = state;
+  for (const { id, status } of state.invoices) if (status === "overdue") next = pursueInvoice(next, id, config);
+  next = proposePlan(next, REORGANISATION_PLAN, config);
+  const request = { product: "credit_line", amount: CREDIT_LINE, months: 0, assetTemplateId: null } as const;
+  return assessCredit(next, request).isApproved ? requestCredit(next, request, config) : next;
+}
 
 /** Joueur prudent : un devis à la fois, petite équipe, pas de croissance sans trésorerie. */
 export function playBot(
@@ -55,6 +72,8 @@ export function playBot(
   let state = initial;
   while (state.currentDate < until) {
     state = answerEvents(state, config);
+    if (state.company.status === "bankrupt") return state;
+    state = manageMoney(state, config);
     const { weeklyCapacityHours, weeklyCommittedHours: current, peakWeeklyHours, fleet } = workload(state, config);
     const weeklyCommittedHours = Math.max(current, peakWeeklyHours);
     const isVehicleFull = (quote: Quote): boolean => {
@@ -99,10 +118,18 @@ export function accountingGap(initial: GameState, until: string, config: EngineC
   // Les écritures anciennes sont archivées : on les relève au fil des jours.
   let drawn = 0;
   const fines = new Map<string, number>();
+  let frozen = 0;
+  let forgiven = 0;
   const state = playBot(initial, until, config, (day) => {
     for (const { date, category, amount } of day.ledger) {
       if (date === day.currentDate && category === "owner_draw") drawn += amount;
     }
+    // Un plan de PRJ efface une part des dettes sans passer par le résultat.
+    if (day.company.judicialReorganisation?.planApprovedOn === day.currentDate) {
+      const planned = day.liabilities.filter(({ planId }) => planId === REORGANISATION_PLAN_ID);
+      forgiven = frozen - sumCents(planned.map(({ amount }) => amount));
+    }
+    frozen = frozenDebt(day);
     // Une amende n'est pas déductible : elle réduit la valeur sans passer par le résultat.
     for (const { id, kind, amount } of day.liabilities) if (kind === "fine") fines.set(id, amount);
   });
@@ -113,7 +140,8 @@ export function accountingGap(initial: GameState, until: string, config: EngineC
   const accrued = sumCents(Object.values(finances.accruals)) - 2 * finances.accruals.deductibleVat;
   const profits = sumCents(state.monthlyMetrics.map(({ operatingResult }) => operatingResult));
   const taxes = sumCents(finances.closedFiscalYears.map(({ incomeTax }) => incomeTax));
-  const actual = finances.bankBalance + receivables + bookValue - unpaid - accrued;
-  const explained = initial.company.startingEquity + profits - taxes + drawn - sumCents([...fines.values()]);
+  const borrowed = sumCents(state.loans.map(({ outstanding }) => outstanding));
+  const actual = finances.bankBalance + receivables + bookValue - unpaid - accrued - borrowed;
+  const explained = initial.company.startingEquity + profits - taxes + drawn + forgiven - sumCents([...fines.values()]);
   return { gap: actual - explained, state };
 }

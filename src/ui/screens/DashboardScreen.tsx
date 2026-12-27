@@ -6,6 +6,8 @@ import { voicemailFor } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
 import type { RandomEvent } from "../../types/game";
 import { Button } from "../components/controls";
+import { BankruptcyReport } from "../components/CrisisSections";
+import { HistoryButton } from "../components/History";
 import { Empty, Row, Section } from "../components/layout";
 import { SectorPanel } from "../components/SectorPanel";
 import { formatDate, formatMoney, formatNumber } from "../format";
@@ -34,6 +36,7 @@ export function DashboardScreen() {
         </p>
       )}
 
+      <BankruptcyReport />
       <Alerts />
 
       <Section title="Situation">
@@ -43,7 +46,11 @@ export function DashboardScreen() {
         />
         <Row
           label="Heures vendues par semaine"
-          detail={isOverloaded ? "Vous manquez de bras : des heures ne seront pas prestées." : "Vous et votre équipe présente."}
+          detail={
+            isOverloaded
+              ? "Vous manquez de bras : des heures ne seront pas prestées."
+              : "Vous et votre équipe présente."
+          }
           value={`${formatNumber(weeklyCommittedHours)} h`}
           valueDetail={`sur ${formatNumber(weeklyCapacityHours)} h`}
           tone={isOverloaded ? "danger" : "normal"}
@@ -120,6 +127,7 @@ function Alerts() {
           </span>
         </button>
       ))}
+      <HistoryButton topic="all" />
     </Section>
   );
 }
@@ -128,19 +136,29 @@ function Alerts() {
 export function TimeControls() {
   const { game } = useGame();
   const advance = useGameStore((state) => state.advance);
+  const leaveToLaunch = useGameStore((state) => state.leaveToLaunch);
   const blocked = isBlocked(game);
+  const isOver = game.company.status === "bankrupt";
   return (
     <div className="px-safe border-t border-line bg-card">
       <div className="mx-auto max-w-xl px-4 py-2.5">
-        {blocked && <p className="mb-2 text-sm text-danger">Une décision vous attend dans les alertes.</p>}
-        <div className="grid grid-cols-2 gap-3">
-          <Button variant="secondary" disabled={blocked} onClick={() => advance(1)}>
-            Jour suivant
+        {isOver ? (
+          <Button className="w-full" onClick={leaveToLaunch}>
+            Quitter et créer une autre entreprise
           </Button>
-          <Button disabled={blocked} onClick={() => advance(7)}>
-            Semaine suivante
-          </Button>
-        </div>
+        ) : (
+          <>
+            {blocked && <p className="mb-2 text-sm text-danger">Une décision vous attend dans les alertes.</p>}
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="secondary" disabled={blocked} onClick={() => advance(1)}>
+                Jour suivant
+              </Button>
+              <Button disabled={blocked} onClick={() => advance(7)}>
+                Semaine suivante
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

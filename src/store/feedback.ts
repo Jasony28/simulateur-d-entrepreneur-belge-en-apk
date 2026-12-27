@@ -1,6 +1,7 @@
 /** Déduit d'un changement d'état les sons, vibrations et résumés à donner au joueur. */
 import type { SfxId } from "../data/audioManifest";
 import { daysBetween } from "../engine/calendar";
+import { grossAmount } from "../engine/state";
 import type { HapticCue } from "../platform/haptics";
 import type { Cents, EventKind, GameState, RandomEvent } from "../types/game";
 
@@ -22,14 +23,14 @@ const newPayments = (previous: GameState, next: GameState): readonly Cents[] => 
   const alreadyPaid = new Set(previous.invoices.filter(({ status }) => status === "paid").map(({ id }) => id));
   return next.invoices
     .filter(({ id, status }) => status === "paid" && !alreadyPaid.has(id))
-    .map(({ netAmount, vatAmount }) => netAmount + vatAmount);
+    .map(grossAmount);
 };
 
 /** Un seul retour par action : le plus important. */
 export function feedbackFor(previous: GameState, next: GameState): Feedback | null {
   const events = newEvents(previous, next);
   const has = (...kinds: readonly EventKind[]): boolean => events.some(({ kind }) => kinds.includes(kind));
-  if (has("overdraft_started", "liability_missed", "bankruptcy_risk")) {
+  if (has("overdraft_started", "liability_missed", "loan_payment_missed", "formal_notice", "bankruptcy_risk", "bankruptcy")) {
     return { sfx: "sfx_bank_alert", haptic: "overdraft_alert" };
   }
   if (events.some(({ severity }) => severity === "critical")) return { sfx: "sfx_notification", haptic: "error" };

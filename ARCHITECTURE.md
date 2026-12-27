@@ -1,6 +1,6 @@
 # Architecture
 
-`✔` existe (étapes 1 à 4). `[n]` sera créé à l'étape n.
+`✔` existe (étapes 1 à 5). `[n]` sera créé à l'étape n.
 
 ```
 simulateur-d-entrepreneur-belge-en-apk/
@@ -26,6 +26,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   │   ├── construction.json   ✔   CP 124
     │   │   ├── tech.json           ✔   CP 200
     │   │   └── index.ts            ✔   contrôle du JSON, secteurs jouables
+    │   ├── commonEvents.json       ✔   aléas communs à tous les secteurs
     │   └── audioManifest.ts        ✔   sons, transcriptions, déclencheurs
     ├── engine/                     fonctions pures, sans React (sauf audio.ts et storage.ts)
     │   ├── simulation.ts           ✔   boucle journalière
@@ -39,7 +40,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── audio.ts                ✔   lecture des MP3
     │   ├── storage.ts              ✔   Preferences, repli localStorage, migrations
     │   ├── state.ts                ✔   banque, dettes, charges, réserve
-    │   ├── contracts.ts            ✔   demandes, devis simples, prestations, facturation
+    │   ├── contracts.ts            ✔   demandes, signature, prestations, facturation
     │   ├── staffing.ts             ✔   embauche, Dimona, licenciement
     │   ├── assets.ts               ✔   achat, leasing, amortissement
     │   ├── events.ts               ✔   aléas du secteur, contrôle ONSS, décisions
@@ -51,9 +52,13 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── subcontracting.ts       ✔   sous-traitance d'une mission
     │   ├── subcontractorPayment.ts ✔   paiement et retenue 30bis
     │   ├── testBot.ts              ✔   joueur automatique des tests, hors de l'APK
-    │   ├── quotes.ts               [5] négociation
-    │   ├── banking.ts              [5] crédits et refus
-    │   └── insolvency.ts           [5] PRJ et faillite
+    │   ├── quotes.ts               ✔   conditions du devis, chance d'accord, négociation
+    │   ├── banking.ts              ✔   crédits, avis du comité, échéancier, découvert
+    │   ├── collections.ts          ✔   rappels, intérêts réclamés, factures perdues
+    │   ├── debts.ts                ✔   dettes en retard, mises en demeure, plans d'apurement
+    │   ├── insolvency.ts           ✔   PRJ, vote des créanciers, faillite, responsabilité
+    │   ├── history.ts              ✔   journal des événements et décisions
+    │   └── crisis.test.ts          ✔   tests de l'étape 5
     ├── platform/
     │   ├── haptics.ts              ✔
     │   └── backButton.ts           ✔   pile de modales
@@ -86,6 +91,11 @@ simulateur-d-entrepreneur-belge-en-apk/
 - `permits` décrit les licences et assurances d'un secteur ; `requiredPermitIds` les exige pour un service.
 - `operations` dans l'état garde les choix du joueur, les démarches, la météo et le prix du carburant.
 - Changer la forme de l'état impose une nouvelle version de sauvegarde et sa migration dans `storage.ts`.
+
+- Un effet `schedule` tire l'issue d'une décision tout de suite ; `raiseScheduledEvents` la révèle à sa date.
+- Les frais de retard s'ajoutent avant la clôture du mois : ils appartiennent à la bonne année.
+- Une PRJ gèle les dettes par `isFrozen` ; les tranches d'un plan partagent un `planId`.
+- Les conditions de crédit de `banking.ts` sont commerciales, sans valeur légale.
 
 ## Commandes
 

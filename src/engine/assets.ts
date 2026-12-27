@@ -49,6 +49,7 @@ export function acquireAsset(
     label: template.label,
     acquiredOn: state.currentDate,
     condition: 100,
+    unavailableUntil: null,
     monthlyRunningCost: toCents(template.monthlyRunningCost),
   };
   const add = (current: GameState, asset: Asset): GameState =>

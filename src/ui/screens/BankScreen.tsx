@@ -4,6 +4,9 @@ import { toCents } from "../../engine/money";
 import { reserveBreakdown } from "../../engine/state";
 import { useGameStore } from "../../store/gameStore";
 import { AmountInput, Button } from "../components/controls";
+import { CreditSection } from "../components/CreditSection";
+import { OverdueDebts, ReorganisationSection } from "../components/CrisisSections";
+import { HistoryButton } from "../components/History";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
 import { formatDate, formatDateWithYear, formatExactMoney, formatMoney } from "../format";
 import { useGame } from "../useGame";
@@ -36,8 +39,11 @@ export function BankScreen() {
           valueDetail={formatDate(forecast.lowestOn)}
           tone={risk.tone === "accent" ? "normal" : risk.tone}
         />
-        <Row label="Découvert autorisé" value={formatMoney(finances.overdraftLimit)} />
       </Section>
+
+      <OverdueDebts />
+      <ReorganisationSection />
+      <CreditSection />
 
       <Section title="Réserve à ne pas dépenser">
         <Row label="TVA à reverser" value={formatMoney(reserve.vat)} />
@@ -83,6 +89,7 @@ export function BankScreen() {
             tone={entry.amount > 0 ? "accent" : "normal"}
           />
         ))}
+        <HistoryButton topic="money" />
       </Section>
 
       {isEditingDraw && (

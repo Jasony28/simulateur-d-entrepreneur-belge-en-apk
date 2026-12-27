@@ -1,5 +1,6 @@
 /** Prévisions affichées au joueur : prochaines échéances et risque de découvert. */
 import type { Cents, GameState, IsoDate } from "../types/game";
+import { loanSchedule } from "./banking";
 import { computeDirectorPayslip, computePayrollRun, type PayrollRun } from "./belgianPayroll";
 import { computeVatReturn, peppolMonthlyCharge } from "./belgianTax";
 import { addDays, addMonths, monthEndOf, monthOf } from "./calendar";
@@ -7,6 +8,9 @@ import { nextDoubleHolidayPay, researchExemption } from "./mechanics";
 import { sumCents } from "./money";
 import { ownerQuarterlyContribution } from "./simulation";
 import { grossAmount, isReceivable, type EngineConfig } from "./state";
+
+/** Les mensualités suivantes se lisent dans l'échéancier du crédit. */
+const SHOWN_INSTALMENTS = 2;
 
 export interface Deadline {
   readonly label: string;
@@ -31,7 +35,7 @@ export function upcomingDeadlines(state: GameState, config: EngineConfig): reado
   const quarterEnd = addMonths(monthEnd, (3 - (monthOf(monthEnd) % 3)) % 3, 31);
 
   const known = state.liabilities
-    .filter(({ status, amount }) => status !== "paid" && amount > 0)
+    .filter(({ status, amount, isFrozen }) => status !== "paid" && !isFrozen && amount > 0)
     .map(({ label, dueOn, amount, status }) => ({
       label,
       dueOn,
@@ -80,13 +84,29 @@ export function upcomingDeadlines(state: GameState, config: EngineConfig): reado
       accruals.socialSecurity + payroll.socialSecurity,
     ),
     estimate("Cotisations sociales du dirigeant", quarterEnd, ownerQuarterlyContribution(state, quarterEnd, law)),
+    estimate("Intérêts débiteurs du découvert", monthEnd, finances.overdraftInterest),
     // Compris dans les salaires nets quand il tombe ce mois-ci.
     ...(doublePay !== null && doublePay.dueOn > monthEnd
       ? [estimate("Double pécule de vacances (brut)", doublePay.dueOn, doublePay.amount)]
       : []),
   ].filter(({ amount }) => amount > 0);
 
-  return [...known, ...estimates].sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+  const instalments =
+    company.status === "judicial_reorganisation"
+      ? []
+      : state.loans.flatMap((loan) =>
+          loanSchedule(loan)
+            .slice(0, SHOWN_INSTALMENTS)
+            .map(({ dueOn, payment }): Deadline => ({
+              label: loan.kind === "vehicle" ? "Mensualité du crédit véhicule" : "Mensualité du crédit",
+              dueOn,
+              amount: payment,
+              isOverdue: loan.arrearsSince !== null && dueOn === loan.nextDueOn,
+              isEstimate: false,
+            })),
+        );
+
+  return [...known, ...instalments, ...estimates].sort((a, b) => a.dueOn.localeCompare(b.dueOn));
 }
 
 export type OverdraftRiskLevel = "low" | "medium" | "high";

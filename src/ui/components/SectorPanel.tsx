@@ -144,11 +144,6 @@ function TransportSection() {
         />
       )}
       <PolicyToggle
-        policy="fuelClause"
-        label="Clause carburant"
-        detail="Les nouveaux contrats professionnels suivent le prix du diesel. Un peu moins de clients acceptent."
-      />
-      <PolicyToggle
         policy="exceedDrivingTime"
         label="Tolérer les dépassements de conduite"
         detail="Plus d'heures vendues, mais une amende à chaque contrôle."

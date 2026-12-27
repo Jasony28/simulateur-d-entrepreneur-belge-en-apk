@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveEvent } from "./events";
 import { belgianLaw as law } from "../data/laws";
 import type { GameState, Invoice, Liability, Loan } from "../types/game";
 import { addMonths, easterSunday, isBusinessDay } from "./calendar";
@@ -37,6 +38,8 @@ const invoice: Invoice = {
   expectedPaymentOn: "2027-01-08",
   paidOn: null,
   remindersSent: 0,
+  lastReminderOn: null,
+  adjustment: 0,
   sentViaPeppol: true,
 };
 const liability = (amount: number): Liability => ({
@@ -48,6 +51,11 @@ const liability = (amount: number): Liability => ({
   dueOn: "2027-01-06",
   status: "open",
   paidOn: null,
+  noticeSentOn: null,
+  lateCharges: 0,
+  interestUntil: null,
+  planId: null,
+  isFrozen: false,
 });
 const loan: Loan = {
   id: "p1",
@@ -97,9 +105,14 @@ describe("moteur journalier", () => {
     const paused = advanceDays(start, 7, config);
     expect(paused.daysElapsed).toBe(2);
     expect(paused.pausedBy.map((e) => e.kind)).toEqual(["liability_missed"]);
-    const resumed = advanceDays(paused.state, 365, config);
-    expect(resumed.pausedBy.map((e) => e.kind)).toEqual(["bankruptcy_risk"]);
-    expect(resumed.state.finances.daysInPaymentDefault).toBe(60);
+    const noticed = advanceDays(paused.state, 365, config);
+    expect(noticed.pausedBy.map((e) => e.kind)).toEqual(["formal_notice"]);
+    const warned = advanceDays(resolveEvent(noticed.state, noticed.pausedBy[0]?.id ?? "", "wait", config), 365, config);
+    expect(warned.pausedBy.map((e) => e.kind)).toEqual(["bankruptcy_risk"]);
+    expect(warned.state.finances.daysInPaymentDefault).toBe(30);
+    const sued = advanceDays(resolveEvent(warned.state, warned.pausedBy[0]?.id ?? "", "hold", config), 365, config);
+    expect(sued.pausedBy.map((e) => e.kind)).toEqual(["bankruptcy"]);
+    expect(sued.state.finances.daysInPaymentDefault).toBe(60);
   });
 
   it("alerte au passage à découvert dans la limite autorisée", () => {

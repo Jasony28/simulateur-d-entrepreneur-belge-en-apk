@@ -417,6 +417,10 @@ export function noticeWeeks(seniorityMonths: number, law: LawConfig): number {
   return Math.min(tier?.weeks ?? 0, law.dismissal.maxNoticeWeeks.value);
 }
 
+/** Préavis dû par un travailleur qui démissionne. */
+export const resignationNoticeWeeks = (seniorityMonths: number, law: LawConfig): number =>
+  law.dismissal.resignationNoticeWeeks.value.filter(({ fromMonths }) => fromMonths <= seniorityMonths).at(-1)?.weeks ?? 0;
+
 export interface DismissalIndemnity {
   readonly weeks: number;
   readonly gross: Cents;

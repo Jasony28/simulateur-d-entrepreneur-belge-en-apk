@@ -1,22 +1,33 @@
 import { useState } from "react";
 import { acquisitionCost, missingAssets } from "../../engine/assets";
+import { assessCredit, assetCreditAmount, creditTerms } from "../../engine/banking";
+import { lateChargesFor, nextCollectionStep, nextStepAllowedOn, type CollectionStep } from "../../engine/collections";
 import {
-  acceptanceProbability,
-  depositOptions,
   customerName,
   ongoingContracts,
   openOpportunities,
   serviceOf,
-  vatOptions,
-  type QuoteTerms,
 } from "../../engine/contracts";
 import { directCosts, exceedsFinancialCapacity, missingPermits } from "../../engine/mechanics";
 import { toCents } from "../../engine/money";
+import {
+  acceptanceProbability,
+  depositOptions,
+  indexationClause,
+  MARGIN_CHOICES,
+  marginOf,
+  priceForMargin,
+  termOptions,
+  vatOptions,
+  type IndexationClause,
+  type QuoteTerms,
+} from "../../engine/quotes";
 import { grossAmount, isReceivable } from "../../engine/state";
 import { subcontractOf, subcontractPrice } from "../../engine/subcontracting";
 import { useGameStore } from "../../store/gameStore";
-import type { BillingModel, ClientContract, Quote, VatTreatment } from "../../types/game";
-import { AmountInput, Button, Segmented } from "../components/controls";
+import type { AssetTemplate, BillingModel, ClientContract, Invoice, Quote, VatTreatment } from "../../types/game";
+import { CreditCriteria } from "../components/CreditSection";
+import { AmountInput, Button, Segmented, Toggle } from "../components/controls";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
 import { Permits } from "../components/SectorPanel";
 import { countryLabel, formatDate, formatMoney, formatNumber, formatPercent, vatLabels } from "../format";
@@ -28,6 +39,18 @@ const vatChoiceLabels: Partial<Readonly<Record<VatTreatment, string>>> = {
   renovation_6: "6 %",
   standard_21: "21 %",
   reverse_charge: "Cocontractant",
+};
+
+const clauseLabels: Readonly<Record<IndexationClause, { readonly label: string; readonly detail: string }>> = {
+  annual_revision: {
+    label: "Clause de révision annuelle",
+    detail: "Le prix suit en partie l'indexation des salaires",
+  },
+  fuel: { label: "Clause carburant", detail: "La facture suit le prix du diesel, à la hausse comme à la baisse" },
+  annual_revision_and_fuel: {
+    label: "Clause d'indexation",
+    detail: "Le prix suit le diesel et, en partie, l'indexation des salaires",
+  },
 };
 
 const priceUnit = (billing: BillingModel | undefined): string => (billing === "monthly_recurring" ? "/mois" : "");
@@ -46,6 +69,7 @@ export function ContractsScreen() {
 
 function Opportunities() {
   const { game, config } = useGame();
+  const openEvent = useGameStore((state) => state.openEvent);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const quotes = openOpportunities(game);
   const selected = quotes.find(({ id, status }) => id === selectedId && status === "draft");
@@ -56,12 +80,16 @@ function Opportunities() {
       {quotes.map((quote) => {
         const service = serviceOf(quote.serviceTemplateId, config);
         const isSent = quote.status === "sent";
+        const counterOffer = game.events.find(
+          ({ relatedEntityId, kind, chosenOptionId }) =>
+            quote.status === "negotiating" && relatedEntityId === quote.id && kind === "quote_counter_offer" && chosenOptionId === null,
+        );
         return (
           <button
             key={quote.id}
             type="button"
             disabled={isSent}
-            onClick={() => setSelectedId(quote.id)}
+            onClick={() => (counterOffer === undefined ? setSelectedId(quote.id) : openEvent(counterOffer.id))}
             className="flex w-full justify-between gap-4 border-t border-line py-3 text-left first:border-t-0 enabled:active:bg-paper"
           >
             <span className="min-w-0">
@@ -80,7 +108,7 @@ function Opportunities() {
                 {isSent ? `Réponse le ${formatDate(quote.decisionOn ?? quote.validUntil)}` : `Jusqu'au ${formatDate(quote.validUntil)}`}
               </span>
               <span className={`block text-sm font-semibold ${isSent ? "text-muted" : "text-accent"}`}>
-                {isSent ? "Devis envoyé" : "Répondre"}
+                {isSent ? "Devis envoyé" : counterOffer === undefined ? "Répondre" : "Contre-offre"}
               </span>
             </span>
           </button>
@@ -98,6 +126,10 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
   const vatChoices = vatOptions(quote, config);
   const depositChoices = depositOptions(quote, config);
   const [vatTreatment, setVatTreatment] = useState<VatTreatment | null>(vatChoices.length === 1 ? quote.vatTreatment : null);
+  const termChoices = termOptions(game, quote, config);
+  const clause = indexationClause(game, quote, config);
+  const [paymentTermDays, setPaymentTermDays] = useState(quote.requestedTermDays);
+  const [hasIndexation, setHasIndexation] = useState(quote.hasIndexation);
   const [depositRate, setDepositRate] = useState(depositChoices[0] ?? 0);
   const service = serviceOf(quote.serviceTemplateId, config);
   if (service === undefined) return null;
@@ -105,7 +137,9 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
   const missing = [...missingAssets(game, service, config), ...missingPermits(game, service, config)];
   const customer = game.customers.find(({ id }) => id === quote.customerId);
   const costs = directCosts(game, service, quote.marketPrice, quote.quantities, 1, config);
-  const terms: QuoteTerms = { netPrice: toCents(price), vatTreatment: vatTreatment ?? quote.vatTreatment, depositRate };
+  const terms: QuoteTerms = { netPrice: toCents(price), vatTreatment: vatTreatment ?? quote.vatTreatment, depositRate, paymentTermDays, hasIndexation };
+  const margin = marginOf(quote, terms.netPrice);
+  const chosenMargin = MARGIN_CHOICES.find((choice) => priceForMargin(quote, choice) === terms.netPrice);
   const budget = quote.customerCounterOffer;
   const answer = (action: () => void) => (): void => {
     action();
@@ -162,9 +196,9 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
         <Row label="Pays du client" value={countryLabel(customer.countryCode)} />
       )}
       <Row
-        label="Paiement"
+        label="Délai demandé par le client"
         {...(vatChoices.length === 1 && { detail: vatLabels[quote.vatTreatment] })}
-        value={`${quote.paymentTermDays} jours`}
+        value={`${quote.requestedTermDays} jours`}
       />
       {vatChoices.length > 1 && customer !== undefined && (
         <div className="mt-3">
@@ -194,10 +228,33 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
           />
         </div>
       )}
+      {termChoices.length > 1 && (
+        <div className="mt-4">
+          <Segmented
+            label="Délai de paiement proposé"
+            options={termChoices.map((days) => ({ value: String(days), label: `${days} jours` }))}
+            value={String(paymentTermDays)}
+            onChange={(value) => setPaymentTermDays(Number(value))}
+          />
+        </div>
+      )}
+      {clause !== null && (
+        <div className="mt-2">
+          <Toggle {...clauseLabels[clause]} isOn={hasIndexation} onChange={setHasIndexation} />
+        </div>
+      )}
+      <div className="mt-4">
+        <Segmented
+          label="Marge proposée"
+          options={MARGIN_CHOICES.map((choice) => ({ value: String(choice), label: formatPercent(choice) }))}
+          value={chosenMargin === undefined ? null : String(chosenMargin)}
+          onChange={(value) => setPrice(Math.round(priceForMargin(quote, Number(value)) / 100))}
+        />
+      </div>
       <div className="mt-4">
         <AmountInput label="Votre prix HTVA" value={price} step={service.billing === "monthly_recurring" ? 25 : 50} onChange={setPrice} />
         <div className="mt-2">
-          <Row label="Marge si un salarié fait le travail" value={formatMoney(toCents(price) - quote.estimatedCost)} tone={toCents(price) < quote.estimatedCost ? "danger" : "accent"} />
+          <Row label="Marge si un salarié fait le travail" detail={margin < 0 ? "Vous travaillez à perte" : `${formatPercent(margin)} du prix`} value={formatMoney(toCents(price) - quote.estimatedCost)} tone={toCents(price) < quote.estimatedCost ? "danger" : "accent"} />
           <Row label="Chance d'accord" value={formatPercent(acceptanceProbability(game, quote, terms, config))} />
         </div>
       </div>
@@ -330,13 +387,45 @@ function Invoices() {
               )}
             </>
           }
-          detail={customerName(game, invoice.customerId)}
+          detail={
+            <>
+              {customerName(game, invoice.customerId)}
+              <CollectionAction invoice={invoice} />
+            </>
+          }
           value={formatMoney(grossAmount(invoice))}
           valueDetail={invoice.paidOn === null ? `Échéance ${formatDate(invoice.dueOn)}` : `Le ${formatDate(invoice.paidOn)}`}
           tone={invoice.status === "overdue" ? "danger" : "normal"}
         />
       ))}
     </Section>
+  );
+}
+
+const STEP_LABELS: Readonly<Record<CollectionStep, string>> = {
+  reminder: "Envoyer un rappel gratuit",
+  formal_notice: "Mettre en demeure",
+  collection: "Confier à un huissier",
+};
+
+/** Prochaine étape pour récupérer une facture échue. */
+function CollectionAction({ invoice }: { readonly invoice: Invoice }) {
+  const { game, config } = useGame();
+  const pursueInvoice = useGameStore((state) => state.pursueInvoice);
+  const step = nextCollectionStep(invoice);
+  if (step === null) return null;
+  const allowedOn = nextStepAllowedOn(invoice);
+  if (allowedOn > game.currentDate) return <span className="block">Prochaine relance possible le {formatDate(allowedOn)}</span>;
+  const charges = lateChargesFor(game, invoice, config.law);
+  return (
+    <button
+      type="button"
+      onClick={() => pursueInvoice(invoice.id)}
+      className="block min-h-11 text-left font-semibold text-accent underline"
+    >
+      {STEP_LABELS[step]}
+      {step === "formal_notice" && charges > 0 && `, + ${formatMoney(charges)} d'intérêts et indemnité`}
+    </button>
   );
 }
 
@@ -355,13 +444,14 @@ function Equipment() {
       {config.sector.assets.map((template) => {
         const units = game.assets.filter(({ templateId }) => templateId === template.id);
         const owned = template.allowsSeveral ? undefined : units[0];
+        const repaired = units.map(({ unavailableUntil }) => unavailableUntil ?? "").filter((until) => until >= game.currentDate);
         return (
           <Row
             key={template.id}
             label={template.label}
             detail={`Entretien ${formatMoney(toCents(template.monthlyRunningCost))}/mois${
-              template.allowsSeveral ? `. En service : ${units.length}` : ""
-            }`}
+              template.allowsSeveral ? `. En service : ${units.length - repaired.length}` : ""
+            }${repaired.map((until) => `. En panne jusqu'au ${formatDate(until)}`).join("")}`}
             value={
               owned !== undefined ? (
                 <span className="text-muted">
@@ -398,6 +488,7 @@ function Equipment() {
                   Prendre en leasing, {formatMoney(toCents(selected.monthlyLeasePrice))}/mois
                 </Button>
               )}
+              <CreditPurchase template={selected} onDone={() => setSelectedId(null)} />
             </div>
           )}
         >
@@ -408,5 +499,60 @@ function Equipment() {
         </Sheet>
       )}
     </Section>
+  );
+}
+
+/** Achat à crédit : la banque prête le prix HTVA, l'entreprise avance la TVA. */
+function CreditPurchase({ template, onDone }: { readonly template: AssetTemplate; readonly onDone: () => void }) {
+  const { game, config } = useGame();
+  const requestCredit = useGameStore((state) => state.requestCredit);
+  const [isOpen, setIsOpen] = useState(false);
+  const product = template.kind === "vehicle" ? "vehicle" : "investment";
+  const terms = creditTerms(product);
+  const [months, setMonths] = useState(terms[0] ?? 0);
+  const amount = assetCreditAmount(template.id, config);
+  if (amount === null) return null;
+  if (game.finances.creditApplication !== null) {
+    return <p className="text-sm text-muted">Une demande de crédit est déjà en cours.</p>;
+  }
+  const request = { product, amount, months, assetTemplateId: template.id } as const;
+  const assessment = assessCredit(game, request);
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        Acheter à crédit
+      </Button>
+      {isOpen && (
+        <Sheet
+          title={`Crédit : ${template.label}`}
+          subtitle="Le comité répond après quelques jours ouvrables"
+          onClose={() => setIsOpen(false)}
+          footer={
+            <Button
+              className="w-full"
+              onClick={() => {
+                requestCredit(request);
+                onDone();
+              }}
+            >
+              Déposer la demande
+            </Button>
+          }
+        >
+          <Segmented
+            label="Durée"
+            options={terms.map((term) => ({ value: String(term), label: `${term} mois` }))}
+            value={String(months)}
+            onChange={(value) => setMonths(Number(value))}
+          />
+          <div className="mt-3">
+            <Row label="Montant emprunté" detail="Prix HTVA. La TVA reste à avancer" value={formatMoney(amount)} />
+            <Row label="Mensualité, capital et intérêts" value={formatMoney(assessment.monthlyPayment)} />
+            <Row label="Intérêts sur toute la durée" value={formatMoney(assessment.totalInterest)} />
+          </div>
+          <CreditCriteria criteria={assessment.criteria} />
+        </Sheet>
+      )}
+    </>
   );
 }

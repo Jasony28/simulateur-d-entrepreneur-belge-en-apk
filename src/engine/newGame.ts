@@ -33,6 +33,7 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
     vatRegime: "quarterly",
     reputation: 50,
     judicialReorganisation: null,
+    bankruptcy: null,
   };
 
   const empty: GameState = {
@@ -44,16 +45,21 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
     wageIndexFactor: 1,
     company,
     operations: {
-      policies: { weatherUnemployment: false, presenceRegistration: false, exceedDrivingTime: false, fuelClause: false },
+      policies: { weatherUnemployment: false, presenceRegistration: false, exceedDrivingTime: false },
       permits: [],
       subcontracts: [],
       weatherUntil: null,
       fuelPrice: null,
+      scheduledEvents: [],
+      materialShock: null,
     },
     finances: {
       bankBalance: 0,
       overdraftLimit: 0,
       overdraftSince: null,
+      overdraftInterest: 0,
+      creditApplication: null,
+      brokenPlans: [],
       accruals: {
         outputVat: 0,
         deductibleVat: 0,

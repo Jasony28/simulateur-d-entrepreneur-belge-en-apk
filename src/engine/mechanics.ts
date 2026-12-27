@@ -72,13 +72,34 @@ export interface FinancialCapacity {
   readonly requiredWithOneMore: Cents;
 }
 
-function netWorth({ finances, invoices, assets, liabilities }: GameState): Cents {
+export interface BalanceSheet {
+  readonly assets: Cents;
+  readonly debts: Cents;
+}
+
+/** Bilan simplifié : ce que l'entreprise possède et ce qu'elle doit, crédits compris. */
+export function balanceSheet({ finances, invoices, assets, liabilities, loans }: GameState): BalanceSheet {
+  const { bankBalance, overdraftInterest } = finances;
+  const { deductibleVat, ...owed } = finances.accruals;
+  const unpaid = liabilities.filter(({ status }) => status !== "paid").map(({ amount }) => amount);
+  const refunds = -sumCents(unpaid.filter((amount) => amount < 0));
   const receivables = sumCents(invoices.filter(isReceivable).map(grossAmount));
   const bookValue = sumCents(assets.map((asset) => (asset.financing === "owned" ? asset.bookValue : 0)));
-  const debts = sumCents(liabilities.filter(({ status }) => status !== "paid").map(({ amount }) => amount));
-  const { deductibleVat, ...owed } = finances.accruals;
-  return finances.bankBalance + receivables + bookValue + deductibleVat - debts - sumCents(Object.values(owed));
+  return {
+    assets: Math.max(0, bankBalance) + receivables + bookValue + deductibleVat + refunds,
+    debts:
+      Math.max(0, -bankBalance) +
+      overdraftInterest +
+      sumCents(unpaid.filter((amount) => amount > 0)) +
+      sumCents(loans.map(({ outstanding }) => outstanding)) +
+      sumCents(Object.values(owed)),
+  };
 }
+
+const netWorth = (state: GameState): Cents => {
+  const { assets, debts } = balanceSheet(state);
+  return assets - debts;
+};
 
 const isHeavy = (template: AssetTemplate | undefined, law: LawConfig): boolean =>
   (template?.massTonnes ?? 0) > law.kilometreCharge.minWeightTonnes.value;
@@ -209,6 +230,11 @@ function roadCostsOf(
   return { fuel: toCents(litres * (state.operations.fuelPrice ?? 0)), kilometreCharge: toCents(kilometres * kilometreRate) };
 }
 
+const materialPriceFactor = ({ operations, currentDate }: GameState): number =>
+  operations.materialShock !== null && operations.materialShock.until >= currentDate
+    ? 1 + operations.materialShock.rate
+    : 1;
+
 /** Fournitures, carburant, Viapass, déchets et assurance pour `share` d'une mission facturée `net`. */
 export function directCosts(
   state: GameState,
@@ -224,7 +250,7 @@ export function directCosts(
   const decennial = mechanicOf(sector, "decennial_liability");
   const isInsured = decennial !== undefined && service.requiredPermitIds.includes(decennial.permitId);
   return [
-    { label: "Fournitures", net: applyRate(net, service.materialShare), hasVat: true },
+    { label: "Fournitures", net: applyRate(net, service.materialShare * materialPriceFactor(state)), hasVat: true },
     { label: "Carburant", net: road.fuel, hasVat: true },
     {
       label: "Viapass",
@@ -260,6 +286,15 @@ export function updateFuelPrice(state: GameState, { sector }: EngineConfig): Gam
     rngState: dice.state(),
     operations: { ...state.operations, fuelPrice: Math.round(bounded * 1000) / 1000 },
   };
+}
+
+/** Choc soudain sur le prix du carburant, dans les mêmes limites que ses variations normales. */
+export function shockFuelPrice(state: GameState, rate: Rate, { sector }: EngineConfig): GameState {
+  const { fuelPrice } = state.operations;
+  const fuel = mechanicOf(sector, "fuel_clause");
+  if (fuel === undefined || fuelPrice === null) return state;
+  const raised = Math.min(fuel.startingFuelPrice * FUEL_PRICE_BOUNDS.max, fuelPrice * (1 + rate));
+  return { ...state, operations: { ...state.operations, fuelPrice: Math.round(raised * 1000) / 1000 } };
 }
 
 /** Coefficient de prix d'un contrat avec clause carburant ; 1 sans clause. */

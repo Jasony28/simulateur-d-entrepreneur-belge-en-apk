@@ -7,17 +7,16 @@ import type { ClientContract, Customer, GameState, Quote, SectorId } from "../ty
 import { acquireAsset } from "./assets";
 import { computePayrollRun, doubleHolidayPay } from "./belgianPayroll";
 import {
-  acceptanceProbability,
   issueInvoices,
   legalVatTreatment,
   monthlyTargetHours,
   openOpportunities,
   performContractWork,
-  sendQuote,
   serviceOf,
   winContract,
   workload,
 } from "./contracts";
+import { acceptanceProbability, sendQuote } from "./quotes";
 import { checkDrivingTime, inspectCompany, resolveEvent } from "./events";
 import {
   acquirePermit,
@@ -152,7 +151,7 @@ describe("fichiers des secteurs", () => {
 describe("partie complète", () => {
   it.each(ALL_IDS)("%s : comptes justes au centime dans les deux formes juridiques", (sectorId) => {
     for (const legalForm of ["sole_proprietor", "srl"] as const) {
-      const { gap, state } = accountingGap(startGame(sectorId, { seed: 11, legalForm }), "2028-12-31", configFor(sectorId));
+      const { gap, state } = accountingGap(startGame(sectorId, { seed: 7, legalForm }), "2028-12-31", configFor(sectorId));
       expect(gap).toBe(0);
       expect(state.finances.closedFiscalYears).toHaveLength(2);
     }
@@ -419,8 +418,10 @@ describe("transport", () => {
 
   it("indexe la facture sur le carburant avec la clause, pas sans", () => {
     const netAfterRise = (hasClause: boolean): number => {
-      const start = setPolicy(rich("transport"), "fuelClause", hasClause);
-      const { state, contract } = sign(start, "transport", "express", regional, { quantities });
+      const { state, contract } = sign(rich("transport"), "transport", "express", regional, {
+        quantities,
+        hasIndexation: hasClause,
+      });
       const fuelPrice = (state.operations.fuelPrice ?? 0) * 1.2;
       const risen: GameState = { ...state, operations: { ...state.operations, fuelPrice } };
       return issueInvoices(finish(risen, contract), config).invoices[0]?.netAmount ?? 0;

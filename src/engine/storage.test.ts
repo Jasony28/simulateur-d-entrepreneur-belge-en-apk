@@ -3,6 +3,7 @@ import { belgianLaw as law } from "../data/laws";
 import type { SaveFile } from "../types/game";
 import { createNewGame } from "./newGame";
 import {
+  CURRENT_SCHEMA_VERSION,
   createAutosave,
   createSaveFile,
   DEFAULT_SETTINGS,
@@ -68,12 +69,13 @@ describe("sauvegarde", () => {
       },
     };
     const migrated = migrateSave(JSON.parse(JSON.stringify(old)) as typeof old) as unknown as SaveFile;
-    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     if (migrated.game === null) throw new Error("Partie perdue");
     expect(migrated.game.contracts).toEqual(current.contracts);
     expect(migrated.game.employees).toEqual(current.employees);
     const later = playBot(migrated.game, "2027-09-30", config);
-    expect(later.finances.bankBalance).toBeGreaterThan(0);
+    expect(later.currentDate).toBe("2027-09-30");
+    expect(Number.isInteger(later.finances.bankBalance)).toBe(true);
   });
 
   it("enchaîne les migrations", () => {

@@ -91,7 +91,8 @@ export const canPay = (state: GameState, amount: Cents): boolean =>
 
 export const isReceivable = (invoice: Invoice): boolean => invoice.status === "open" || invoice.status === "overdue";
 
-export const grossAmount = (invoice: Invoice): Cents => invoice.netAmount + invoice.vatAmount;
+/** À recevoir, TVA comprise, avec les intérêts réclamés et les remises. */
+export const grossAmount = (invoice: Invoice): Cents => invoice.netAmount + invoice.vatAmount + invoice.adjustment;
 
 export const revenueWhere = (state: GameState, matches: (invoice: Invoice) => boolean): Cents =>
   sumCents(state.invoices.filter(matches).map((invoice) => invoice.netAmount));
@@ -153,6 +154,11 @@ export function addLiability(
     dueOn,
     status: "open",
     paidOn: null,
+    noticeSentOn: null,
+    lateCharges: 0,
+    interestUntil: null,
+    planId: null,
+    isFrozen: false,
   };
   return { ...state, nextId: state.nextId + 1, liabilities: [...state.liabilities, liability] };
 }

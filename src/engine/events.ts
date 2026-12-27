@@ -2,15 +2,21 @@
 import type { Cents, Euros, EventRequirement, GameState, RandomEventTemplate } from "../types/game";
 import { dimonaExposure, dimonaSanction } from "./belgianPayroll";
 import { addDays, daysBetween, isBusinessDay, yearMonthOf } from "./calendar";
-import { applyEffects, raiseTemplateEvent } from "./eventTemplates";
+import { applyEffects, raiseTemplateEvent, scheduleEvent } from "./eventTemplates";
 import { drivingTime, hasPermit, mechanicOf } from "./mechanics";
 import { toCents } from "./money";
 import { createDice } from "./random";
 import { isAtWork } from "./staffing";
-import { addLiability, refreshCashPosition, type EngineConfig } from "./state";
+import { addLiability, isReceivable, refreshCashPosition, type EngineConfig } from "./state";
 
 const BUSINESS_DAYS_PER_MONTH = 21;
 const FINE_DUE_DAYS = 30;
+/** Après un travail non déclaré, l'inspection revient vérifier. */
+const FOLLOW_UP_INSPECTION_DAYS = 75;
+/** Mémoire du fisc : une erreur récente rend un contrôle plus sévère. */
+const TAX_RECORD_DAYS = 365;
+/** À partir de cette part du prix, une prestation dépend de ses fournisseurs. */
+const SIGNIFICANT_MATERIAL_SHARE = 0.1;
 /** Un retard annoncé concerne une facture qui arrive à échéance dans ces jours-ci. */
 const PENDING_INVOICE_HORIZON_DAYS = 10;
 
@@ -19,7 +25,14 @@ interface Target {
   readonly name: string;
 }
 
-function possibleTargets(state: GameState, requirement: EventRequirement): readonly Target[] {
+/** La condition est remplie, sans personne ni objet précis. */
+const NO_TARGET: Target = { id: "", name: "" };
+
+function possibleTargets(
+  state: GameState,
+  requirement: EventRequirement,
+  { sector }: EngineConfig,
+): readonly Target[] {
   const { currentDate } = state;
   switch (requirement) {
     case "available_employee":
@@ -27,10 +40,13 @@ function possibleTargets(state: GameState, requirement: EventRequirement): reado
       return state.employees.filter(
         (employee) =>
           isAtWork(employee, currentDate) &&
+          employee.endsOn === null &&
           (employee.absence === null || yearMonthOf(employee.absence.until) < yearMonthOf(currentDate)),
       );
     case "vehicle":
-      return state.assets.filter(({ kind }) => kind === "vehicle").map(({ id, label }) => ({ id, name: label }));
+      return state.assets
+        .filter(({ kind, unavailableUntil }) => kind === "vehicle" && (unavailableUntil === null || unavailableUntil < currentDate))
+        .map(({ id, label }) => ({ id, name: label }));
     case "pending_business_invoice":
       return state.invoices.flatMap((invoice) => {
         const customer = state.customers.find(({ id }) => id === invoice.customerId);
@@ -44,6 +60,21 @@ function possibleTargets(state: GameState, requirement: EventRequirement): reado
           daysLeft <= PENDING_INVOICE_HORIZON_DAYS;
         return isPending ? [{ id: invoice.id, name: customer.name }] : [];
       });
+    case "open_invoice":
+      return state.invoices.filter(isReceivable).flatMap(({ id, customerId }) => {
+        const customer = state.customers.find((item) => item.id === customerId);
+        return customer === undefined ? [] : [{ id, name: customer.name }];
+      });
+    case "material_purchases": {
+      const isMaterialHeavy = (templateId: string): boolean =>
+        (sector.services.find(({ id }) => id === templateId)?.materialShare ?? 0) >= SIGNIFICANT_MATERIAL_SHARE;
+      const isExposed = state.contracts.some(
+        ({ status, serviceTemplateId }) => status === "active" && isMaterialHeavy(serviceTemplateId),
+      );
+      return isExposed ? [NO_TARGET] : [];
+    }
+    case "fuel":
+      return state.operations.fuelPrice === null ? [] : [NO_TARGET];
   }
 }
 
@@ -60,20 +91,59 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
 
   const dice = createDice(state.rngState);
   for (const template of sector.events) {
-    const probability =
-      template.dailyProbability ?? law.compliance.onssInspectionMonthlyProbability.value / BUSINESS_DAYS_PER_MONTH;
+    const monthly =
+      template.kind === "tax_inspection"
+        ? law.compliance.taxInspectionMonthlyProbability.value
+        : law.compliance.onssInspectionMonthlyProbability.value;
+    const probability = template.dailyProbability ?? monthly / BUSINESS_DAYS_PER_MONTH;
     if (probability === 0 || dice.roll() >= probability || isCoolingDown(state, template)) continue;
     if (isPrevented(state, template, config)) continue;
-    const target = template.requires === null ? null : dice.pick(possibleTargets(state, template.requires));
+    const target = template.requires === null ? null : dice.pick(possibleTargets(state, template.requires, config));
     if (target === undefined) continue;
 
     const severity = dice.roll();
     const rolled = { ...state, rngState: dice.state() };
-    return template.kind === "social_inspection"
-      ? inspectCompany(rolled, template, severity, config)
-      : raiseTemplateEvent(rolled, template.id, target?.id ?? null, target?.name ?? "", config);
+    if (template.kind === "social_inspection") return inspectCompany(rolled, template, severity, config);
+    const templateId = template.kind === "tax_inspection" && hasTaxRecord(state) ? TARGETED_TAX_INSPECTION : template.id;
+    return raiseTemplateEvent(rolled, templateId, target?.id || null, target?.name ?? "", config);
   }
   return { ...state, rngState: dice.state() };
+}
+
+const TARGETED_TAX_INSPECTION = "tax_inspection_targeted";
+
+/** Erreur de TVA ou dette de TVA en retard : le contrôle suivant est plus sévère. */
+export function hasTaxRecord({ events, liabilities, finances, currentDate }: GameState): boolean {
+  const hadError = events.some(
+    ({ kind, raisedOn }) => kind === "vat_error" && daysBetween(raisedOn, currentDate) < TAX_RECORD_DAYS,
+  );
+  const isLate = liabilities.some(
+    ({ kind, status, noticeSentOn }) => kind === "vat" && (status === "overdue" || noticeSentOn !== null),
+  );
+  return hadError || isLate || finances.brokenPlans.includes("vat");
+}
+
+/** Suites de décisions passées, à la date prévue. Un nouveau contrôle ONSS est une vraie visite. */
+export function raiseScheduledEvents(state: GameState, config: EngineConfig): GameState {
+  const { scheduledEvents } = state.operations;
+  const due = scheduledEvents.filter(({ dueOn }) => dueOn <= state.currentDate);
+  if (due.length === 0) return state;
+  const cleared: GameState = {
+    ...state,
+    operations: {
+      ...state.operations,
+      scheduledEvents: scheduledEvents.filter(({ dueOn }) => dueOn > state.currentDate),
+    },
+  };
+  return due.reduce((current, { templateId, targetId, targetName }) => {
+    const template = config.sector.events.find(({ id }) => id === templateId);
+    if (template?.kind !== "social_inspection") {
+      return raiseTemplateEvent(current, templateId, targetId, targetName, config);
+    }
+    const dice = createDice(current.rngState);
+    const severity = dice.roll();
+    return inspectCompany({ ...current, rngState: dice.state() }, template, severity, config);
+  }, cleared);
 }
 
 const isPrevented = (state: GameState, template: RandomEventTemplate, { sector }: EngineConfig): boolean =>
@@ -147,7 +217,8 @@ export function inspectCompany(
       undeclaredEmployeeIds.includes(employee.id) ? { ...employee, dimonaFiledOn: currentDate } : employee,
     ),
   };
-  return raiseTemplateEvent(regularised, violation.id, null, names.join(", "), config, sanction.total);
+  const watched = scheduleEvent(regularised, inspection.id, FOLLOW_UP_INSPECTION_DAYS, null);
+  return raiseTemplateEvent(watched, violation.id, null, names.join(", "), config, sanction.total);
 }
 
 /** Action du joueur : répond à un événement qui attend une décision. */

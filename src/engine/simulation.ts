@@ -5,8 +5,9 @@
  * DAY_PIPELINE. L'ordre compte : on encaisse les clients avant de payer les dettes, et la
  * réserve fiscale est recalculée après tous les mouvements.
  */
-import type { Cents, GameState, Invoice, IsoDate, LawConfig, Liability, Loan, MonthlyMetrics, RandomEvent } from "../types/game";
+import type { Cents, GameState, Invoice, IsoDate, LawConfig, MonthlyMetrics, RandomEvent } from "../types/game";
 import { updateAssets } from "./assets";
+import { chargeOverdraftInterest, decideCreditApplication, payLoanInstalments } from "./banking";
 import { computeDirectorPayslip, computePayrollRun, indexEmployee, scheduledIndexationRate } from "./belgianPayroll";
 import {
   computeCorporateTax,
@@ -29,10 +30,13 @@ import {
   yearMonthOf,
   yearOf,
 } from "./calendar";
-import { decideQuotes, generateOpportunities, issueInvoices, performContractWork } from "./contracts";
-import { checkDrivingTime, rollRandomEvents } from "./events";
+import { generateOpportunities, issueInvoices, performContractWork } from "./contracts";
+import { announceRegularisations, chargeLateInterest, sendFormalNotices, settleDueLiabilities } from "./debts";
+import { checkDrivingTime, raiseScheduledEvents, rollRandomEvents } from "./events";
+import { assessFinancialHealth, progressReorganisation } from "./insolvency";
 import { applyChurn, renewPermits, researchExemption, updateFuelPrice } from "./mechanics";
 import { sumCents, toCents } from "./money";
+import { decideQuotes } from "./quotes";
 import {
   addAccruals,
   addLiability,
@@ -45,8 +49,6 @@ import {
   raiseEvent,
   recordExpense,
   refreshCashPosition,
-  replaceLiability,
-  replaceLoan,
   revenueWhere,
   updateFiscalYear,
   type EngineConfig,
@@ -68,6 +70,7 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   rollWeather,
   generateOpportunities,
   decideQuotes,
+  raiseScheduledEvents,
   rollRandomEvents,
   checkDrivingTime,
   performSubcontractWork,
@@ -82,8 +85,15 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   chargeFixedCosts,
   renewPermits,
   updateAssets,
+  decideCreditApplication,
   payLoanInstalments,
+  chargeOverdraftInterest,
+  progressReorganisation,
+  // Frais de retard avant la clôture : ils appartiennent à l'année qui se termine.
+  chargeLateInterest,
+  sendFormalNotices,
   fileTaxReturns,
+  announceRegularisations,
   settleDueLiabilities,
   refreshCashPosition,
   assessFinancialHealth,
@@ -154,7 +164,7 @@ export function collectCustomerPayments(state: GameState): GameState {
   );
 }
 
-/** Signale les factures échues. Étape 5 : rappels, intérêts de retard, indemnité, mise en demeure. */
+/** Signale les factures échues ; le joueur décide ensuite des rappels dans Contrats. */
 export function markOverdueInvoices(state: GameState): GameState {
   const late = state.invoices.filter((invoice) => invoice.status === "open" && invoice.dueOn < state.currentDate);
   if (late.length === 0) return state;
@@ -217,7 +227,7 @@ function payOwner(state: GameState, law: LawConfig): GameState {
   });
 }
 
-/** Indexe les salaires en service, les barèmes d'embauche et, en partie, les contrats récurrents. */
+/** Indexe les salaires en service, les barèmes d'embauche et, en partie, les contrats avec clause de révision. */
 function indexWages(state: GameState, { law, sector }: EngineConfig): GameState {
   const effectiveOn = addDays(state.currentDate, 1);
   const rate = scheduledIndexationRate(monthOf(effectiveOn), sector.jointCommittee, law);
@@ -233,7 +243,7 @@ function indexWages(state: GameState, { law, sector }: EngineConfig): GameState 
       isStaff(employee) ? indexEmployee(employee, rate, effectiveOn, sector.jointCommittee, law) : employee,
     ),
     contracts: state.contracts.map((contract) =>
-      contract.billing === "monthly_recurring" && contract.status !== "terminated"
+      contract.hasIndexation && contract.billing === "monthly_recurring" && contract.status !== "terminated"
         ? { ...contract, netPrice: Math.round(contract.netPrice * priceFactor) }
         : contract,
     ),
@@ -243,7 +253,7 @@ function indexWages(state: GameState, { law, sector }: EngineConfig): GameState 
     kind: "wage_indexation",
     severity: "warning",
     title: "Indexation des salaires",
-    body: "Les salaires augmentent dès le mois prochain. Vos contrats récurrents suivent en partie.",
+    body: "Les salaires augmentent dès le mois prochain. Seuls vos contrats récurrents avec clause de révision suivent, en partie.",
     relatedEntityId: null,
     voicemailTriggerId: "accountant_wage_indexation",
   });
@@ -482,107 +492,6 @@ export function payTaxPrepayment(state: GameState, amount: Cents, law: LawConfig
   );
 }
 
-/** Prélève les mensualités. Un impayé est représenté chaque jour jusqu'au paiement. */
-export function payLoanInstalments(state: GameState): GameState {
-  return state.loans.reduce((current, loan) => {
-    if (loan.outstanding <= 0 || loan.nextDueOn > current.currentDate) return current;
-
-    const interest = Math.round((loan.outstanding * loan.annualRate) / 12);
-    const payment = Math.min(loan.monthlyPayment, loan.outstanding + interest);
-
-    if (!canPay(current, payment)) {
-      if (loan.arrearsSince !== null) return current;
-      return raiseEvent(replaceLoan(current, { ...loan, arrearsSince: current.currentDate }), {
-        kind: "loan_payment_missed",
-        severity: "critical",
-        title: "Mensualité refusée",
-        body: `${loan.lender} n'a pas pu prélever la mensualité du crédit.`,
-        relatedEntityId: loan.id,
-        voicemailTriggerId: "banker_overdraft_limit",
-      });
-    }
-
-    const updated: Loan = {
-      ...loan,
-      outstanding: loan.outstanding + interest - payment,
-      nextDueOn: addMonths(loan.nextDueOn, 1, loan.dueDay),
-      arrearsSince: null,
-    };
-    const paid = postToBank(replaceLoan(current, updated), "loan", -payment, `Mensualité ${loan.lender}`);
-    return recordExpense(paid, interest);
-  }, state);
-}
-
-/**
- * Paie les dettes échues, la plus ancienne d'abord, dans la limite du découvert autorisé.
- * Étape 5 : pendant une PRJ, les dettes antérieures à l'ouverture seront gelées ici.
- */
-export function settleDueLiabilities(state: GameState): GameState {
-  const due = state.liabilities
-    .filter((liability) => liability.status !== "paid" && liability.dueOn <= state.currentDate)
-    .sort((a, b) => a.dueOn.localeCompare(b.dueOn));
-
-  return due.reduce((current, liability) => {
-    if (canPay(current, liability.amount)) {
-      const paid: Liability = { ...liability, status: "paid", paidOn: current.currentDate };
-      return postToBank(replaceLiability(current, paid), liability.kind, -liability.amount, liability.label);
-    }
-    if (liability.status === "overdue") return current;
-    return raiseEvent(replaceLiability(current, { ...liability, status: "overdue" }), {
-      kind: "liability_missed",
-      severity: "critical",
-      title: "Paiement impossible",
-      body: `Trésorerie insuffisante pour : ${liability.label}.`,
-      amount: liability.amount,
-      relatedEntityId: liability.id,
-      voicemailTriggerId: "accountant_unpaid_debt",
-    });
-  }, state);
-}
-
-/**
- * Suit le découvert et le défaut de paiement. Le risque de faillite est signalé une fois par
- * épisode ; l'étape 5 ajoutera le choix PRJ, renflouement ou aveu de faillite.
- */
-export function assessFinancialHealth(state: GameState, config: EngineConfig): GameState {
-  const { bankBalance, overdraftSince, daysInPaymentDefault } = state.finances;
-  const isOverdrawn = bankBalance < 0;
-  const isInDefault =
-    state.liabilities.some((liability) => liability.status === "overdue") ||
-    state.loans.some((loan) => loan.arrearsSince !== null);
-  const defaultDays = isInDefault ? daysInPaymentDefault + 1 : 0;
-
-  let next: GameState = {
-    ...state,
-    finances: {
-      ...state.finances,
-      overdraftSince: isOverdrawn ? (overdraftSince ?? state.currentDate) : null,
-      daysInPaymentDefault: defaultDays,
-    },
-  };
-
-  if (isOverdrawn && overdraftSince === null) {
-    next = raiseEvent(next, {
-      kind: "overdraft_started",
-      severity: "critical",
-      title: "Compte à découvert",
-      body: "Le solde bancaire est passé sous zéro, dans la limite autorisée par la banque.",
-      relatedEntityId: null,
-    });
-  }
-  if (defaultDays === config.law.insolvency.paymentDefaultDaysBeforeBankruptcy.value) {
-    next = raiseEvent(next, {
-      kind: "bankruptcy_risk",
-      severity: "critical",
-      title: "Cessation de paiements",
-      body: "Des dettes échues restent impayées depuis trop longtemps. La faillite menace.",
-      relatedEntityId: null,
-      voicemailTriggerId: "accountant_bankruptcy_risk",
-    });
-  }
-  return next;
-}
-
 /** Le dernier jour du mois, fige les indicateurs utilisés par les graphiques. */
 export function closeMonth(state: GameState): GameState {
   if (!isMonthEnd(state.currentDate)) return state;
@@ -632,7 +541,7 @@ export function archiveOldRecords(state: GameState): GameState {
     ({ status, endsOn }) => status === "planned" || status === "active" || (endsOn ?? currentDate) >= cutoff,
   );
   const quotes = state.quotes.filter(
-    ({ status, createdOn }) => status === "draft" || status === "sent" || createdOn >= cutoff,
+    ({ status, createdOn }) => status === "draft" || status === "sent" || status === "negotiating" || createdOn >= cutoff,
   );
   const contractIds = new Set(contracts.map(({ id }) => id));
   const activeCustomerIds = new Set([...invoices, ...contracts, ...quotes].map(({ customerId }) => customerId));

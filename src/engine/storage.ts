@@ -8,13 +8,13 @@ import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import type { AppSettings, GameState, SaveFile } from "../types/game";
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 type RawSave = Readonly<Record<string, unknown>>;
 export type Migration = (save: RawSave) => RawSave;
 
 /** Clé = version de départ ; la fonction rend une sauvegarde à la version suivante. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis };
 
 const SAVE_KEY = "patron-be.save";
 const UNREADABLE_SAVE_KEY = "patron-be.save.unreadable";
@@ -73,6 +73,45 @@ function addSectorOperations(save: RawSave): RawSave {
       // Un devis déjà envoyé reçoit une chance moyenne : l'ancienne version ne la gardait pas.
       quotes: extend(game["quotes"], ({ status }) => ({ ...job, acceptance: status === "sent" ? 0.5 : null })),
       contracts: extend(game["contracts"], () => ({ ...job, depositInvoiced: 0, fuelPriceAtSignature: null })),
+    },
+  };
+}
+
+/** Étape 4 vers 5 : négociation, crédits, plans d'apurement, PRJ et suites différées. */
+function addCreditAndCrisis(save: RawSave): RawSave {
+  const { game } = save;
+  if (!isRecord(game)) return save;
+  const extend = (key: string, defaults: (item: RawSave) => RawSave): unknown => {
+    const list = game[key];
+    return Array.isArray(list) ? list.filter(isRecord).map((item) => ({ ...item, ...defaults(item) })) : [];
+  };
+  const recordOf = (value: unknown): RawSave => (isRecord(value) ? value : {});
+  const operations = recordOf(game["operations"]);
+  // La clause carburant était une règle générale ; elle se choisit maintenant devis par devis.
+  const { fuelClause: _fuelClause, ...policies } = recordOf(operations["policies"]);
+  return {
+    ...save,
+    game: {
+      ...game,
+      company: { ...recordOf(game["company"]), bankruptcy: null },
+      operations: { ...operations, policies, scheduledEvents: [], materialShock: null },
+      finances: { ...recordOf(game["finances"]), overdraftInterest: 0, creditApplication: null, brokenPlans: [] },
+      assets: extend("assets", () => ({ unavailableUntil: null })),
+      quotes: extend("quotes", ({ paymentTermDays }) => ({
+        requestedTermDays: paymentTermDays,
+        counterTermDays: null,
+        hasIndexation: false,
+      })),
+      // Avant, tous les contrats récurrents suivaient l'indexation.
+      contracts: extend("contracts", ({ billing }) => ({ hasIndexation: billing === "monthly_recurring" })),
+      invoices: extend("invoices", () => ({ lastReminderOn: null, adjustment: 0 })),
+      liabilities: extend("liabilities", () => ({
+        noticeSentOn: null,
+        lateCharges: 0,
+        interestUntil: null,
+        planId: null,
+        isFrozen: false,
+      })),
     },
   };
 }

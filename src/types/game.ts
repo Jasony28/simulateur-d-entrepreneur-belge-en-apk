@@ -183,6 +183,7 @@ export interface LawConfig {
   readonly dismissal: {
     readonly noticeWeeks: LawParam<readonly NoticeTier[]>;
     readonly maxNoticeWeeks: LawParam<number>;
+    readonly resignationNoticeWeeks: LawParam<readonly NoticeTier[]>;
     readonly noticePayAllowed: LawParam<boolean>;
   };
   readonly wageIndexation: {
@@ -204,6 +205,15 @@ export interface LawConfig {
     readonly decennialLiabilityYears: LawParam<number>;
     readonly presenceFineMin: LawParam<Euros>;
     readonly presenceFineMax: LawParam<Euros>;
+    readonly taxInspectionMonthlyProbability: LawParam<Rate>;
+  };
+  readonly lateCharges: {
+    readonly vatInterestRate: LawParam<Rate>;
+    readonly taxInterestRate: LawParam<Rate>;
+    readonly onssInterestRate: LawParam<Rate>;
+    readonly onssSurchargeRate: LawParam<Rate>;
+    readonly taxPlanMaxMonths: LawParam<number>;
+    readonly onssPlanMaxMonths: LawParam<number>;
   };
   readonly transport: {
     readonly firstVehicleCapacity: LawParam<Euros>;
@@ -232,7 +242,13 @@ export interface LawConfig {
   readonly insolvency: {
     readonly reorganisationInitialMonths: LawParam<number>;
     readonly reorganisationMaxMonths: LawParam<number>;
+    readonly paymentDefaultDaysBeforeWarning: LawParam<number>;
     readonly paymentDefaultDaysBeforeBankruptcy: LawParam<number>;
+    readonly planMinimumRepaymentShare: LawParam<Rate>;
+    readonly planMaxYears: LawParam<number>;
+    readonly planVoteMajority: LawParam<Rate>;
+    readonly founderLiabilityShare: LawParam<Rate>;
+    readonly reorganisationCost: LawParam<Euros>;
   };
 }
 
@@ -314,6 +330,7 @@ export type SectorMechanic =
       readonly eventTemplateId: string;
     }
   | { readonly kind: "kilometre_charge" }
+  /** Carburant suivi ; la clause d'un contrat répercute sa variation sur le prix. */
   | {
       readonly kind: "fuel_clause";
       /** Prix HTVA d'un litre au début de la partie. */
@@ -466,6 +483,21 @@ export interface JudicialReorganisation {
   /** Part des créances sursitaires que le plan propose de rembourser. */
   readonly proposedRepaymentShare: Rate | null;
   readonly planApprovedOn: IsoDate | null;
+  readonly proposedYears: number | null;
+  readonly rejectedPlans: number;
+  /** Jour du vote des créanciers ; null sans plan déposé. */
+  readonly voteOn: IsoDate | null;
+}
+
+export interface BankruptcyOutcome {
+  readonly declaredOn: IsoDate;
+  /** Ce que la vente des biens et les créances rapportent. */
+  readonly realisedAssets: Cents;
+  readonly debts: Cents;
+  readonly shortfall: Cents;
+  /** Ce que le joueur doit sur ses biens personnels. */
+  readonly personalLiability: Cents;
+  readonly cause: "unlimited_liability" | "insufficient_equity" | "personal_guarantee" | "none";
 }
 
 export interface Company {
@@ -482,6 +514,7 @@ export interface Company {
   readonly vatRegime: "quarterly" | "monthly" | "franchise";
   readonly reputation: number;
   readonly judicialReorganisation: JudicialReorganisation | null;
+  readonly bankruptcy: BankruptcyOutcome | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -526,6 +559,8 @@ interface AssetBase {
   readonly label: string;
   readonly acquiredOn: IsoDate;
   readonly condition: number;
+  /** Dernier jour d'immobilisation après une panne grave. */
+  readonly unavailableUntil: IsoDate | null;
   readonly monthlyRunningCost: Cents;
 }
 
@@ -601,6 +636,12 @@ export interface Quote {
   /** null si ce n'est pas un logement privé. */
   readonly dwellingAgeYears: number | null;
   readonly negotiationRound: number;
+  /** Délai souhaité par le client ; `paymentTermDays` est celui du devis. */
+  readonly requestedTermDays: number;
+  /** Clause d'indexation : révision annuelle, et carburant dans le transport. */
+  readonly hasIndexation: boolean;
+  /** Délai demandé dans la contre-offre du client. */
+  readonly counterTermDays: number | null;
   /** Budget HTVA annoncé par le client : l'accepter signe le contrat aussitôt. */
   readonly customerCounterOffer: Cents | null;
 }
@@ -632,6 +673,7 @@ export interface ClientContract {
   readonly dwellingAgeYears: number | null;
   /** Acompte HTVA déjà facturé, à déduire de la facture finale. */
   readonly depositInvoiced: Cents;
+  readonly hasIndexation: boolean;
   /** Prix du carburant à la signature si le contrat contient la clause ; sinon null. */
   readonly fuelPriceAtSignature: Euros | null;
 }
@@ -659,8 +701,14 @@ export interface Policies {
   readonly weatherUnemployment: boolean;
   readonly presenceRegistration: boolean;
   readonly exceedDrivingTime: boolean;
-  /** Ajoute la clause carburant aux nouveaux contrats professionnels. */
-  readonly fuelClause: boolean;
+}
+
+/** Suite différée d'une décision. */
+export interface ScheduledEvent {
+  readonly templateId: string;
+  readonly dueOn: IsoDate;
+  readonly targetId: EntityId | null;
+  readonly targetName: string;
 }
 
 export interface Operations {
@@ -670,6 +718,9 @@ export interface Operations {
   readonly weatherUntil: IsoDate | null;
   /** Prix HTVA d'un litre ; null si le secteur ne le suit pas. */
   readonly fuelPrice: Euros | null;
+  readonly scheduledEvents: readonly ScheduledEvent[];
+  /** Hausse temporaire du prix des fournitures. */
+  readonly materialShock: { readonly rate: Rate; readonly until: IsoDate } | null;
 }
 
 export type InvoiceStatus = "open" | "overdue" | "paid" | "written_off";
@@ -689,7 +740,11 @@ export interface Invoice {
   /** Tiré à l'émission et caché au joueur ; null = le client ne paiera pas spontanément. */
   readonly expectedPaymentOn: IsoDate | null;
   readonly paidOn: IsoDate | null;
+  /** 1 = rappel, 2 = mise en demeure, 3 = recouvrement. */
   readonly remindersSent: number;
+  readonly lastReminderOn: IsoDate | null;
+  /** Intérêts réclamés (positif) ou note de crédit (négatif), TVA comprise. */
+  readonly adjustment: Cents;
   readonly sentViaPeppol: boolean;
 }
 
@@ -713,6 +768,22 @@ export interface Loan {
   /** Date du premier impayé en cours. */
   readonly arrearsSince: IsoDate | null;
   readonly personalGuarantee: boolean;
+}
+
+export type CreditProduct = LoanKind | "credit_line";
+
+/** Demande en cours d'examen ou offre à signer. */
+export interface CreditApplication {
+  readonly id: EntityId;
+  readonly product: CreditProduct;
+  /** Montant du crédit, ou nouvelle limite de découvert. */
+  readonly amount: Cents;
+  readonly months: number;
+  readonly annualRate: Rate;
+  /** Matériel acheté avec un crédit d'investissement. */
+  readonly assetTemplateId: string | null;
+  readonly decisionOn: IsoDate;
+  readonly status: "pending" | "offered";
 }
 
 export type LiabilityKind =
@@ -739,6 +810,15 @@ export interface Liability {
   readonly dueOn: IsoDate;
   readonly status: "open" | "overdue" | "paid";
   readonly paidOn: IsoDate | null;
+  readonly noticeSentOn: IsoDate | null;
+  /** Majorations et intérêts déjà compris dans `amount`. */
+  readonly lateCharges: Cents;
+  /** Jour jusqu'auquel les intérêts de retard sont comptés. */
+  readonly interestUntil: IsoDate | null;
+  /** Même id pour toutes les tranches d'un plan. */
+  readonly planId: EntityId | null;
+  /** Gelée par le sursis d'une PRJ. */
+  readonly isFrozen: boolean;
 }
 
 /** Sommes accumulées depuis la dernière déclaration, pas encore devenues des dettes à échéance. */
@@ -792,6 +872,11 @@ export interface Finances {
   readonly bankBalance: Cents;
   readonly overdraftLimit: Cents;
   readonly overdraftSince: IsoDate | null;
+  /** Intérêts débiteurs du mois en cours, facturés à la fin du mois. */
+  readonly overdraftInterest: Cents;
+  readonly creditApplication: CreditApplication | null;
+  /** Types de créanciers dont un plan n'a pas été respecté. */
+  readonly brokenPlans: readonly LiabilityKind[];
   readonly accruals: Accruals;
   /** Réserve « TVA, précompte & cotisations dus ». Recalculée chaque jour. */
   readonly taxReserve: Cents;
@@ -854,6 +939,15 @@ export type EventKind =
   | "permit_expired"
   | "tachograph"
   | "data_breach"
+  | "quote_counter_offer"
+  | "formal_notice"
+  | "payment_plan"
+  | "reorganisation"
+  | "bankruptcy"
+  | "invoice_written_off"
+  | "employee_departure"
+  | "price_increase"
+  | "contribution_regularisation"
   | "sector_specific";
 
 /** Montants en euros : les effets viennent des fichiers de données. */
@@ -872,10 +966,36 @@ export type EventEffect =
   | { readonly kind: "take_over_employee"; readonly wageCategoryCode: string; readonly workShare: Rate }
   | { readonly kind: "set_policy"; readonly policy: keyof Policies; readonly value: boolean }
   | { readonly kind: "pay_subcontractor"; readonly withhold: boolean }
-  | { readonly kind: "open_judicial_reorganisation" };
+  | { readonly kind: "open_judicial_reorganisation" }
+  | { readonly kind: "declare_bankruptcy" }
+  | { readonly kind: "sign_credit"; readonly accept: boolean }
+  | { readonly kind: "payment_plan"; readonly months: number }
+  | { readonly kind: "negotiate_quote"; readonly answer: "accept" | "halfway" | "refuse" }
+  /** Remise sur la facture visée. */
+  | { readonly kind: "credit_note"; readonly share: Rate }
+  | { readonly kind: "raise_wage"; readonly rate: Rate }
+  | { readonly kind: "employee_resigns" }
+  | { readonly kind: "vehicle_out_of_service"; readonly days: number }
+  | { readonly kind: "material_shock"; readonly rate: Rate; readonly days: number }
+  | { readonly kind: "fuel_shock"; readonly rate: Rate }
+  /** TVA rejetée sur une part du chiffre d'affaires de l'année, avec amende. */
+  | { readonly kind: "tax_adjustment"; readonly revenueShare: Rate }
+  /** Suite différée ; une seule issue est tirée, selon les poids. */
+  | {
+      readonly kind: "schedule";
+      readonly days: number;
+      readonly outcomes: readonly { readonly templateId: string; readonly weight: number }[];
+    };
 
 /** Ce qui doit exister pour que l'événement survienne ; l'élément tiré remplace {cible} dans le texte. */
-export type EventRequirement = "available_employee" | "vehicle" | "pending_business_invoice";
+export type EventRequirement =
+  | "available_employee"
+  | "vehicle"
+  | "pending_business_invoice"
+  | "open_invoice"
+  /** Un contrat en cours consomme beaucoup de fournitures. */
+  | "material_purchases"
+  | "fuel";
 
 export interface EventChoice {
   readonly id: string;
@@ -931,7 +1051,7 @@ export type CallerRole =
 /** Associe un événement à une ou plusieurs voix de audioManifest.ts. */
 export interface VoicemailTrigger {
   readonly id: string;
-  readonly eventKind: EventKind;
+  readonly eventKinds: readonly EventKind[];
   readonly callerRole: CallerRole;
   /** Variantes possibles, ex. voice_banker_overdraft_01. */
   readonly audioIds: readonly string[];

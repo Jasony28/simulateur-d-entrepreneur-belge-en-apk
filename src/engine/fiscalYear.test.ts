@@ -40,6 +40,8 @@ function newCompany(legalForm: LegalForm, months: number): GameState {
       expectedPaymentOn: addMonths(issuedOn, 0, 20),
       paidOn: null,
       remindersSent: 0,
+      lastReminderOn: null,
+      adjustment: 0,
       sentViaPeppol: true,
     };
   });
@@ -84,7 +86,10 @@ describe("trois années complètes", () => {
     const profits = sumCents(state.monthlyMetrics.map((m) => m.operatingResult));
     const taxes = sumCents(finances.closedFiscalYears.map((y) => y.incomeTax));
 
-    expect(state.events.filter((e) => e.severity === "critical")).toEqual([]);
+    // Seule alerte : le décompte des cotisations de 2027, deux ans plus tard.
+    expect(state.events.filter((e) => e.severity === "critical").map((e) => e.kind)).toEqual([
+      "contribution_regularisation",
+    ]);
     expect(finances.closedFiscalYears.map((y) => y.year)).toEqual([2027, 2028, 2029]);
     expect(taxes).toBeGreaterThan(0);
     expect(finances.bankBalance - unpaid - accrued).toBe(EQUITY + profits - taxes);

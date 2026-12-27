@@ -3,9 +3,14 @@ import { create } from "zustand";
 import type { SfxId, VoiceId } from "../data/audioManifest";
 import { acquireAsset } from "../engine/assets";
 import { createAudioEngine, type AudioEngine } from "../engine/audio";
+import { requestCredit, type CreditRequest } from "../engine/banking";
 import { nextBusinessDay } from "../engine/calendar";
-import { acceptCustomerOffer, declineOpportunity, openForBusiness, sendQuote, type QuoteTerms } from "../engine/contracts";
+import { pursueInvoice } from "../engine/collections";
+import { openForBusiness } from "../engine/contracts";
+import { negotiatePaymentPlan } from "../engine/debts";
+import { acceptCustomerOffer, declineOpportunity, sendQuote, type QuoteTerms } from "../engine/quotes";
 import { resolveEvent } from "../engine/events";
+import { extendProtection, openReorganisation, proposePlan, type ReorganisationPlan } from "../engine/insolvency";
 import { acquirePermit, setPolicy } from "../engine/mechanics";
 import { createNewGame, type NewGameOptions } from "../engine/newGame";
 import { advanceDays } from "../engine/simulation";
@@ -49,6 +54,12 @@ export interface GameStore {
   readonly setPolicy: (policy: keyof Policies, value: boolean) => void;
   readonly acquirePermit: (permitId: string) => void;
   readonly hireSubcontractor: (contractId: string) => void;
+  readonly requestCredit: (request: CreditRequest) => void;
+  readonly pursueInvoice: (invoiceId: string) => void;
+  readonly negotiatePaymentPlan: (liabilityId: string, months: number) => void;
+  readonly openReorganisation: () => void;
+  readonly extendProtection: () => void;
+  readonly proposePlan: (plan: ReorganisationPlan) => void;
 
   readonly openEvent: (eventId: string) => void;
   readonly closeEvent: () => void;
@@ -182,6 +193,13 @@ export const useGameStore = create<GameStore>()((set, get) => {
     setPolicy: (policy, value) => apply((game) => setPolicy(game, policy, value), true),
     acquirePermit: (permitId) => apply((game, config) => acquirePermit(game, permitId, config), true),
     hireSubcontractor: (contractId) => apply((game, config) => hireSubcontractor(game, contractId, config), true),
+    requestCredit: (request) => apply((game, config) => requestCredit(game, request, config), true),
+    pursueInvoice: (invoiceId) => apply((game, config) => pursueInvoice(game, invoiceId, config), true),
+    negotiatePaymentPlan: (liabilityId, months) =>
+      apply((game, config) => negotiatePaymentPlan(game, liabilityId, months, config), true),
+    openReorganisation: () => apply(openReorganisation, true),
+    extendProtection: () => apply(extendProtection, true),
+    proposePlan: (plan) => apply((game, config) => proposePlan(game, plan, config), true),
 
     openEvent: (eventId) => {
       set({ openEventIds: [eventId] });

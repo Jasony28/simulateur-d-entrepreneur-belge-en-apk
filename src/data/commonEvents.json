@@ -1,0 +1,603 @@
+[
+  {
+    "id": "quality_dispute",
+    "kind": "customer_dispute",
+    "severity": "critical",
+    "title": "Litige sur la qualité",
+    "body": "{cible} conteste le travail et bloque votre facture.",
+    "dailyProbability": 0.0025,
+    "cooldownDays": 90,
+    "requires": "open_invoice",
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "payment_delay",
+        "days": 30
+      }
+    ],
+    "choices": [
+      {
+        "id": "redo",
+        "label": "Refaire le travail contesté",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Reprise du travail",
+            "amount": 280
+          },
+          {
+            "kind": "payment_delay",
+            "days": -25
+          },
+          {
+            "kind": "reputation",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "discount",
+        "label": "Accorder 20 % de remise",
+        "effects": [
+          {
+            "kind": "credit_note",
+            "share": 0.2
+          },
+          {
+            "kind": "payment_delay",
+            "days": -30
+          }
+        ]
+      },
+      {
+        "id": "contest",
+        "label": "Contester avec un expert",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 30,
+            "outcomes": [
+              {
+                "templateId": "dispute_won",
+                "weight": 0.5
+              },
+              {
+                "templateId": "dispute_lost",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dispute_won",
+    "kind": "customer_dispute",
+    "severity": "critical",
+    "title": "Litige gagné",
+    "body": "L'expert vous donne raison. {cible} doit payer la facture entière.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": 1
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "dispute_lost",
+    "kind": "customer_dispute",
+    "severity": "critical",
+    "title": "Litige perdu",
+    "body": "L'expert donne raison à {cible}. Vous réduisez la facture de 40 % et payez l'expertise.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "credit_note",
+        "share": 0.4
+      },
+      {
+        "kind": "cost",
+        "label": "Frais d'expertise",
+        "amount": 600
+      },
+      {
+        "kind": "reputation",
+        "delta": -5
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "major_breakdown",
+    "kind": "vehicle_breakdown",
+    "severity": "critical",
+    "title": "Panne grave",
+    "body": "{cible} : le moteur est touché. Tant que le véhicule est immobilisé, le travail qui en dépend s'arrête.",
+    "dailyProbability": 0.0012,
+    "cooldownDays": 180,
+    "requires": "vehicle",
+    "voicemailTriggerId": "worker_breakdown",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "express",
+        "label": "Réparer en urgence, 3 jours d'arrêt",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Réparation en urgence",
+            "amount": 1900
+          },
+          {
+            "kind": "vehicle_out_of_service",
+            "days": 3
+          }
+        ]
+      },
+      {
+        "id": "standard",
+        "label": "Réparer au garage, 12 jours d'arrêt",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Réparation du moteur",
+            "amount": 1100
+          },
+          {
+            "kind": "vehicle_out_of_service",
+            "days": 12
+          }
+        ]
+      },
+      {
+        "id": "patch",
+        "label": "Dépanner au moins cher, 1 jour d'arrêt",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Dépannage provisoire",
+            "amount": 350
+          },
+          {
+            "kind": "vehicle_out_of_service",
+            "days": 1
+          },
+          {
+            "kind": "schedule",
+            "days": 35,
+            "outcomes": [
+              {
+                "templateId": "breakdown_again",
+                "weight": 0.6
+              },
+              {
+                "templateId": "patch_holds",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breakdown_again",
+    "kind": "vehicle_breakdown",
+    "severity": "critical",
+    "title": "Nouvelle panne",
+    "body": "{cible} : le dépannage provisoire a lâché. Le moteur est à remplacer, 10 jours d'arrêt.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": "worker_breakdown",
+    "onRaise": [
+      {
+        "kind": "cost",
+        "label": "Remplacement du moteur",
+        "amount": 2100
+      },
+      {
+        "kind": "vehicle_out_of_service",
+        "days": 10
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "patch_holds",
+    "kind": "vehicle_breakdown",
+    "severity": "info",
+    "title": "Le dépannage tient",
+    "body": "{cible} roule toujours sans problème.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [],
+    "choices": []
+  },
+  {
+    "id": "employee_poached",
+    "kind": "employee_departure",
+    "severity": "critical",
+    "title": "Offre d'un concurrent",
+    "body": "{cible} a reçu une meilleure offre ailleurs et vous demande votre position.",
+    "dailyProbability": 0.0015,
+    "cooldownDays": 180,
+    "requires": "available_employee",
+    "voicemailTriggerId": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "raise",
+        "label": "Augmenter son salaire de 6 %",
+        "effects": [
+          {
+            "kind": "raise_wage",
+            "rate": 0.06
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "label": "Demander un mois de réflexion",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 30,
+            "outcomes": [
+              {
+                "templateId": "employee_quits",
+                "weight": 0.6
+              },
+              {
+                "templateId": "employee_stays",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "Accepter son départ après le préavis",
+        "effects": [
+          {
+            "kind": "employee_resigns"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "employee_quits",
+    "kind": "employee_departure",
+    "severity": "critical",
+    "title": "Démission",
+    "body": "{cible} remet sa démission et preste son préavis. La date de fin est dans Équipe.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "employee_resigns"
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "employee_stays",
+    "kind": "employee_departure",
+    "severity": "info",
+    "title": "Offre refusée",
+    "body": "{cible} reste dans votre équipe.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [],
+    "choices": []
+  },
+  {
+    "id": "supplier_increase",
+    "kind": "price_increase",
+    "severity": "critical",
+    "title": "Hausse chez votre fournisseur",
+    "body": "Votre fournisseur principal annonce 12 % de hausse pour cinq mois. Vos contrats signés gardent leur prix.",
+    "dailyProbability": 0.0015,
+    "cooldownDays": 240,
+    "requires": "material_purchases",
+    "voicemailTriggerId": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "accept",
+        "label": "Accepter la hausse",
+        "effects": [
+          {
+            "kind": "material_shock",
+            "rate": 0.12,
+            "days": 150
+          }
+        ]
+      },
+      {
+        "id": "switch",
+        "label": "Changer de fournisseur, qualité moins sûre",
+        "effects": [
+          {
+            "kind": "material_shock",
+            "rate": 0.04,
+            "days": 150
+          },
+          {
+            "kind": "reputation",
+            "delta": -3
+          }
+        ]
+      },
+      {
+        "id": "negotiate",
+        "label": "Négocier",
+        "effects": [
+          {
+            "kind": "material_shock",
+            "rate": 0.12,
+            "days": 10
+          },
+          {
+            "kind": "schedule",
+            "days": 10,
+            "outcomes": [
+              {
+                "templateId": "supplier_agrees",
+                "weight": 0.4
+              },
+              {
+                "templateId": "supplier_refuses",
+                "weight": 0.6
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "supplier_agrees",
+    "kind": "price_increase",
+    "severity": "info",
+    "title": "Hausse réduite",
+    "body": "Le fournisseur limite sa hausse à 5 %.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "material_shock",
+        "rate": 0.05,
+        "days": 140
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "supplier_refuses",
+    "kind": "price_increase",
+    "severity": "critical",
+    "title": "Négociation refusée",
+    "body": "Le fournisseur maintient sa hausse et retire votre remise : 15 % de plus.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "material_shock",
+        "rate": 0.15,
+        "days": 140
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "fuel_surge",
+    "kind": "price_increase",
+    "severity": "critical",
+    "title": "Le diesel flambe",
+    "body": "Le prix à la pompe monte de 18 %. Vos contrats avec clause d'indexation suivent, les autres non.",
+    "dailyProbability": 0.0018,
+    "cooldownDays": 200,
+    "requires": "fuel",
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "fuel_shock",
+        "rate": 0.18
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "tax_inspection",
+    "kind": "tax_inspection",
+    "severity": "critical",
+    "title": "Contrôle TVA",
+    "body": "Un contrôleur demande vos factures d'achat et de vente des douze derniers mois.",
+    "dailyProbability": null,
+    "cooldownDays": 365,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "accountant",
+        "label": "Confier le dossier au comptable, 480 €",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Assistance au contrôle TVA",
+            "amount": 480
+          },
+          {
+            "kind": "schedule",
+            "days": 21,
+            "outcomes": [
+              {
+                "templateId": "tax_clean",
+                "weight": 0.9
+              },
+              {
+                "templateId": "tax_minor",
+                "weight": 0.1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "alone",
+        "label": "Répondre seul",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 21,
+            "outcomes": [
+              {
+                "templateId": "tax_clean",
+                "weight": 0.6
+              },
+              {
+                "templateId": "tax_minor",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tax_inspection_targeted",
+    "kind": "tax_inspection",
+    "severity": "critical",
+    "title": "Contrôle TVA ciblé",
+    "body": "Vos erreurs de TVA ou retards de paiement ont attiré l'attention. Le contrôleur demande tous vos justificatifs.",
+    "dailyProbability": 0,
+    "cooldownDays": 365,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "accountant",
+        "label": "Confier le dossier au comptable, 480 €",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Assistance au contrôle TVA",
+            "amount": 480
+          },
+          {
+            "kind": "schedule",
+            "days": 21,
+            "outcomes": [
+              {
+                "templateId": "tax_clean",
+                "weight": 0.3
+              },
+              {
+                "templateId": "tax_minor",
+                "weight": 0.6
+              },
+              {
+                "templateId": "tax_major",
+                "weight": 0.1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "alone",
+        "label": "Répondre seul",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 21,
+            "outcomes": [
+              {
+                "templateId": "tax_minor",
+                "weight": 0.5
+              },
+              {
+                "templateId": "tax_major",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tax_clean",
+    "kind": "tax_inspection",
+    "severity": "critical",
+    "title": "Contrôle TVA terminé",
+    "body": "Vos justificatifs sont en ordre. Aucun redressement.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [],
+    "choices": []
+  },
+  {
+    "id": "tax_minor",
+    "kind": "tax_inspection",
+    "severity": "critical",
+    "title": "Redressement TVA",
+    "body": "Quelques déductions sont rejetées. La TVA et une amende sont dues sous 30 jours.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "tax_adjustment",
+        "revenueShare": 0.01
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "tax_major",
+    "kind": "tax_inspection",
+    "severity": "critical",
+    "title": "Lourd redressement TVA",
+    "body": "Le contrôleur rejette une part importante de vos déductions. La TVA et une amende sont dues sous 30 jours.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "voicemailTriggerId": null,
+    "onRaise": [
+      {
+        "kind": "tax_adjustment",
+        "revenueShare": 0.05
+      }
+    ],
+    "choices": []
+  }
+]

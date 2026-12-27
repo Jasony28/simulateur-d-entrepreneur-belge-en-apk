@@ -33,7 +33,11 @@
       "Tarif Viapass de la région du siège appliqué à tous les kilomètres ; remboursement du diesel professionnel non modélisé.",
       "Retenue 30bis : dettes ONSS et fiscales du sous-traitant seulement ; paiement sans retenue = solidarité à hauteur de la retenue omise.",
       "OSS : TVA versée avec la déclaration ordinaire au lieu d'une déclaration séparée.",
-      "Capacité financière du transporteur comparée aux fonds propres de l'entreprise."
+      "Capacité financière du transporteur comparée aux fonds propres de l'entreprise.",
+      "Dettes en retard : intérêts simples par jour, tous déductibles. Les amendes TVA pour paiement tardif ne sont pas modélisées.",
+      "PRJ : seule la voie de l'accord collectif existe ; les salaires et les crédits bancaires ne sont pas réduits. Sans plan homologué à la fin du sursis, le jeu prononce la faillite.",
+      "Les réductions de dettes obtenues par un plan de PRJ sont traitées comme exonérées d'impôt.",
+      "Faillite d'une personne physique : l'effacement du solde est mentionné, mais la partie s'arrête au jugement."
     ]
   },
   "publicHolidays": {
@@ -929,6 +933,56 @@
         "reform"
       ],
       "note": "Indemnité compensatoire possible au lieu de prester le préavis."
+    },
+    "resignationNoticeWeeks": {
+      "value": [
+        {
+          "fromMonths": 0,
+          "weeks": 1
+        },
+        {
+          "fromMonths": 6,
+          "weeks": 3
+        },
+        {
+          "fromMonths": 12,
+          "weeks": 4
+        },
+        {
+          "fromMonths": 18,
+          "weeks": 5
+        },
+        {
+          "fromMonths": 24,
+          "weeks": 6
+        },
+        {
+          "fromMonths": 48,
+          "weeks": 7
+        },
+        {
+          "fromMonths": 60,
+          "weeks": 9
+        },
+        {
+          "fromMonths": 72,
+          "weeks": 10
+        },
+        {
+          "fromMonths": 84,
+          "weeks": 12
+        },
+        {
+          "fromMonths": 96,
+          "weeks": 13
+        }
+      ],
+      "unit": "weeks",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Préavis donné par le travailleur. Extrêmes confirmés : 1 semaine les 6 premiers mois (contrats dès le 01/08/2026) et 13 semaines au plus. Paliers intermédiaires non recoupés."
     }
   },
   "wageIndexation": {
@@ -1079,6 +1133,13 @@
         "reform"
       ],
       "note": "Même infraction, amende administrative maximale. Check-in et check-out obligatoires dès le 01/04/2027."
+    },
+    "taxInspectionMonthlyProbability": {
+      "value": 0.012,
+      "unit": "rate",
+      "status": "game_estimate",
+      "varies": [],
+      "note": "Probabilité mensuelle d'un contrôle TVA."
     }
   },
   "kilometreCharge": {
@@ -1209,7 +1270,61 @@
       "unit": "days",
       "status": "game_estimate",
       "varies": [],
-      "note": "Durée de défaut de paiement avant faillite. En droit : cessation persistante des paiements et crédit ébranlé."
+      "note": "Durée de défaut de paiement avant citation en faillite dans le jeu. En droit : cessation persistante des paiements et crédit ébranlé."
+    },
+    "paymentDefaultDaysBeforeWarning": {
+      "value": 30,
+      "unit": "days",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "L'aveu de faillite doit être fait dans le mois de la cessation de paiements : le jeu demande une décision à ce moment."
+    },
+    "planMinimumRepaymentShare": {
+      "value": 0.2,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "PRJ : le plan doit offrir à chaque créancier au moins 20 % de sa créance en principal."
+    },
+    "planMaxYears": {
+      "value": 5,
+      "unit": "years",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "PRJ : exécution du plan en cinq ans au plus après homologation."
+    },
+    "planVoteMajority": {
+      "value": 0.5,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "PRJ : majorité des créanciers votants, représentant au moins la moitié des sommes dues."
+    },
+    "founderLiabilityShare": {
+      "value": 0.5,
+      "unit": "rate",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Part des dettes mise à charge des fondateurs. En droit : proportion fixée par le juge."
+    },
+    "reorganisationCost": {
+      "value": 2500,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Avocat, comptable et frais de greffe pour ouvrir une PRJ."
     }
   },
   "temporaryUnemployment": {
@@ -1285,6 +1400,62 @@
         "reform"
       ],
       "note": "Part du précompte des chercheurs que l'entreprise peut garder, pour un projet inscrit chez BELSPO. Conditions de diplôme et plafond des bacheliers non modélisés."
+    }
+  },
+  "lateCharges": {
+    "vatInterestRate": {
+      "value": 0.08,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Intérêt annuel sur la TVA payée en retard. 8 % depuis 2023, révisable chaque année ; taux 2027 non trouvé."
+    },
+    "taxInterestRate": {
+      "value": 0.04,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Intérêt annuel sur les impôts et le précompte en retard, selon le SPF Finances ; taux 2027 non trouvé."
+    },
+    "onssInterestRate": {
+      "value": 0.07,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Intérêt annuel sur les cotisations ONSS en retard (source : UCM)."
+    },
+    "onssSurchargeRate": {
+      "value": 0.1,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Majoration unique sur les cotisations ONSS payées en retard."
+    },
+    "taxPlanMaxMonths": {
+      "value": 12,
+      "unit": "months",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Plan de paiement SPF Finances : 8 mois en règle générale, 12 mois dans certains cas."
+    },
+    "onssPlanMaxMonths": {
+      "value": 24,
+      "unit": "months",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Plan amiable ONSS : durée maximale non trouvée dans les sources consultées."
     }
   }
 }
