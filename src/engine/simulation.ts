@@ -55,6 +55,9 @@ import {
   type EngineConfig,
 } from "./state";
 
+import { liveCleaningDay } from "./cleaning";
+import { closeCleaningMonth } from "./cleaning/audit";
+import { endContracts } from "./cleaning/tenders";
 import { reviewCareer, trackCareer } from "./career";
 import { moveRival, publishNews } from "./life";
 import { chargePremisesRent, OWNER_DRAW_LABEL, OWNER_PAY_LABEL, payPrivateLife, receiveOwnerIncome } from "./personal";
@@ -79,6 +82,7 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   rollRandomEvents,
   rollStories,
   checkDrivingTime,
+  liveCleaningDay,
   performSubcontractWork,
   performContractWork,
   receiveSubcontractorInvoices,
@@ -90,6 +94,8 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   runPayroll,
   chargeFixedCosts,
   chargePremisesRent,
+  closeCleaningMonth,
+  endContracts,
   livePeople,
   renewPermits,
   updateAssets,

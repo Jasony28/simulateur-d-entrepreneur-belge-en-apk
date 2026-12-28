@@ -4,6 +4,7 @@ import { currentStaff, isAtWork, previewDismissal, previewHire, wageCategoryOf }
 import { traitsOf } from "../../engine/team";
 import { useGameStore } from "../../store/gameStore";
 import type { Employee } from "../../types/game";
+import { WorkerFile } from "../cleaning/WorkerFile";
 import { Button, Segmented } from "../components/controls";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
 import { formatDate, formatDateWithYear, formatExactMoney, formatMoney, formatNumber, formatPercent } from "../format";
@@ -253,6 +254,7 @@ function EmployeeSheet({ employee, onClose }: { readonly employee: Employee; rea
       {traitsOf(employee).map(({ id, label, description }) => (
         <Row key={id} label={label} detail={description} />
       ))}
+      <WorkerFile employee={employee} />
       {employee.monthlyPerk > 0 && <Row label="Avantage accordé" value={`${formatMoney(employee.monthlyPerk)}/mois HTVA`} />}
       {employee.wageAdvance > 0 && <Row label="Acompte déjà versé" detail="Retenu sur la prochaine paie" value={formatMoney(employee.wageAdvance)} />}
       <Row label="Entrée en service" value={formatDateWithYear(employee.startsOn)} />

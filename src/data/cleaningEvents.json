@@ -1,0 +1,233 @@
+[
+  {
+    "id": "site_visit_bad",
+    "kind": "sector_specific",
+    "severity": "critical",
+    "title": "Visite surprise ratée",
+    "body": "{cible} est passé sans prévenir. Poussière sur les plinthes, poubelle oubliée, et beaucoup de photos.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "rework",
+        "label": "Refaire le travail ce soir, gratuitement",
+        "effects": [
+          {
+            "kind": "site_rework",
+            "share": 0.1
+          },
+          {
+            "kind": "energy",
+            "delta": -2
+          },
+          {
+            "kind": "site_quality",
+            "delta": 10
+          }
+        ]
+      },
+      {
+        "id": "gesture",
+        "label": "Offrir un geste commercial",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Geste commercial",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.12,
+              "min": 40,
+              "max": 600
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "site_quality",
+            "delta": 5
+          }
+        ]
+      },
+      {
+        "id": "penalty",
+        "label": "Payer la pénalité prévue au contrat",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Pénalité contractuelle",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.18,
+              "min": 75,
+              "max": 1200
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "reputation",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "Contester le rapport",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -3
+          },
+          {
+            "kind": "site_quality",
+            "delta": -6
+          },
+          {
+            "kind": "schedule",
+            "days": 20,
+            "outcomes": [
+              {
+                "templateId": "visit_forgiven",
+                "weight": 0.65
+              },
+              {
+                "templateId": "visit_termination",
+                "weight": 0.35
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "visit_forgiven",
+    "kind": "sector_specific",
+    "severity": "info",
+    "title": "Le client s'est calmé",
+    "body": "{cible} n'a pas relancé. Il a sans doute un autre fournisseur à gronder.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "visit_termination",
+    "kind": "customer_dispute",
+    "severity": "warning",
+    "title": "La visite de trop",
+    "body": "{cible} avait gardé les photos.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "lose_contract",
+        "reason": "La qualité ne suivait plus."
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "work_accident",
+    "kind": "worker_sick",
+    "severity": "critical",
+    "title": "Accident du travail",
+    "body": "{cible} a glissé, s'est coupé ou a reçu des éclaboussures. Rien de grave, mais le médecin prescrit du repos.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "prevent",
+        "label": "Analyser l'accident et corriger",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Prévention et matériel",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.012,
+              "min": 60,
+              "max": 420
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "morale",
+            "delta": 4,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "move_on",
+        "label": "Faire la déclaration, et c'est tout",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -4,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "student_quota",
+    "kind": "sector_specific",
+    "severity": "critical",
+    "title": "Contingent étudiant presque épuisé",
+    "body": "{cible} approche de la limite annuelle d'heures à cotisations réduites. Au-delà, les cotisations ordinaires s'appliquent.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Terminer le contrat étudiant",
+        "effects": [
+          {
+            "kind": "end_student"
+          }
+        ]
+      },
+      {
+        "id": "keep",
+        "label": "Continuer aux cotisations ordinaires",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -1
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "schedule_fine",
+    "kind": "sector_specific",
+    "severity": "critical",
+    "title": "Horaires impossibles à justifier",
+    "body": "Le contrôleur demande qui a travaillé quand. Vos feuilles volantes répondent trois choses différentes. Amende due sous 30 jours.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -2
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null
+  }
+]

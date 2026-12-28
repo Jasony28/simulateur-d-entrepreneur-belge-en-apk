@@ -4,83 +4,145 @@
     "title": "Employeur",
     "description": "Premier travailleur déclaré",
     "metric": "staff",
-    "target": 1
+    "target": 1,
+    "sectors": []
   },
   {
     "id": "first_profit",
     "title": "Dans le vert",
     "description": "Premier bilan annuel positif",
     "metric": "profit_years",
-    "target": 1
+    "target": 1,
+    "sectors": []
   },
   {
     "id": "revenue_100k",
     "title": "Six chiffres",
     "description": "100 000 € facturés depuis la création",
     "metric": "total_revenue",
-    "target": 100000
+    "target": 100000,
+    "sectors": []
   },
   {
     "id": "first_dividend",
     "title": "Actionnaire comblé",
     "description": "Premier dividende légal de SRL",
     "metric": "dividends",
-    "target": 1
+    "target": 1,
+    "sectors": []
   },
   {
     "id": "vat_year",
     "title": "Ami du SPF",
     "description": "Un an sans retard de TVA",
     "metric": "vat_clean_days",
-    "target": 365
+    "target": 365,
+    "sectors": []
   },
   {
     "id": "winter",
     "title": "Hiver passé",
     "description": "Un hiver complet sans déposer le bilan",
     "metric": "winters",
-    "target": 1
+    "target": 1,
+    "sectors": []
   },
   {
     "id": "zen",
     "title": "Patron zen",
     "description": "90 jours de suite à 70 d'énergie ou plus",
     "metric": "zen_days",
-    "target": 90
+    "target": 90,
+    "sectors": []
   },
   {
     "id": "team_five",
     "title": "Chef de file",
     "description": "5 travailleurs déclarés",
     "metric": "staff",
-    "target": 5
+    "target": 5,
+    "sectors": []
   },
   {
     "id": "reputation_90",
     "title": "Réputation en or",
     "description": "90 de réputation",
     "metric": "reputation",
-    "target": 90
+    "target": 90,
+    "sectors": []
   },
   {
     "id": "ten_contracts",
     "title": "Carnet plein",
     "description": "10 contrats récurrents en cours",
     "metric": "recurring_running",
-    "target": 10
+    "target": 10,
+    "sectors": []
   },
   {
     "id": "own_premises",
     "title": "Dans ses murs",
     "description": "Propriétaire de son dépôt",
     "metric": "premises",
-    "target": 1
+    "target": 1,
+    "sectors": []
   },
   {
     "id": "revenue_500k",
     "title": "Un demi-million",
     "description": "500 000 € facturés depuis la création",
     "metric": "total_revenue",
-    "target": 500000
+    "target": 500000,
+    "sectors": []
+  },
+  {
+    "id": "cl_public",
+    "title": "Premier marché public remporté",
+    "description": "Un pouvoir public vous confie ses locaux",
+    "metric": "public_contracts",
+    "target": 1,
+    "sectors": [
+      "cleaning"
+    ]
+  },
+  {
+    "id": "cl_no_sink",
+    "title": "Zéro chantier gouffre sur 3 mois",
+    "description": "Trois mois sans contrat récurrent à perte",
+    "metric": "sink_free_months",
+    "target": 3,
+    "sectors": [
+      "cleaning"
+    ]
+  },
+  {
+    "id": "cl_laundry",
+    "title": "Dépôt et blanchisserie lancés",
+    "description": "Le linge ne quitte plus la maison",
+    "metric": "in_house_laundry",
+    "target": 1,
+    "sectors": [
+      "cleaning"
+    ]
+  },
+  {
+    "id": "cl_holiday",
+    "title": "Champion des gîtes",
+    "description": "40 rotations réussies",
+    "metric": "holiday_home_rotations",
+    "target": 40,
+    "sectors": [
+      "cleaning"
+    ]
+  },
+  {
+    "id": "cl_fleet",
+    "title": "Flotte badgée",
+    "description": "Un utilitaire et le pointage par logiciel",
+    "metric": "tracked_fleet",
+    "target": 1,
+    "sectors": [
+      "cleaning"
+    ]
   }
 ]

@@ -1542,5 +1542,254 @@
       ],
       "note": "Plan amiable ONSS : durée maximale non trouvée dans les sources consultées."
     }
+  },
+  "cleaning": {
+    "nightPremiumPerHour": {
+      "value": 3.049,
+      "unit": "EUR/hour",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee",
+        "indexation"
+      ],
+      "note": "CP 121, travail entre 22 h et 6 h. 2,983 en 2025 ; montant 2026 lu dans un barème dont les libellés étaient peu lisibles."
+    },
+    "saturdayPremiumRate": {
+      "value": 0.25,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "CP 121 : sursalaire du samedi selon les barèmes ACCG 2026. Conditions exactes non relues."
+    },
+    "sundayPremiumRate": {
+      "value": 1,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "CP 121 : 100 % les dimanches et jours fériés selon les barèmes ACCG 2026. Conditions exactes non relues."
+    },
+    "extremePremiumRate": {
+      "value": 0.1,
+      "unit": "rate",
+      "status": "game_estimate",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "Supplément pour travaux pénibles ou insalubres. La CCT prévoit des primes par type de travail, non recoupées."
+    },
+    "yearEndReferenceStart": {
+      "value": "07-01",
+      "unit": "MM-DD",
+      "status": "confirmed",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "Prime de fin d'année CP 121 : 9 % du brut gagné du 1er juillet au 30 juin (CSC, 2025)."
+    },
+    "yearEndPaymentMonth": {
+      "value": 12,
+      "unit": "month",
+      "status": "confirmed",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "Versement au début de décembre par le fonds social du secteur."
+    },
+    "mealVoucherEmployerShare": {
+      "value": 2,
+      "unit": "EUR/day",
+      "status": "confirmed",
+      "varies": [
+        "joint_committee",
+        "indexation"
+      ],
+      "note": "CP 121 depuis le 01/01/2026 : chèque-repas de 3,09 EUR, dont 2 EUR payés par l'employeur (CSC, 2026)."
+    },
+    "mealVoucherEmployerMaximum": {
+      "value": 8.91,
+      "unit": "EUR/day",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Intervention patronale maximale exonérée depuis le 01/01/2026."
+    },
+    "ecoVoucherYearlyMaximum": {
+      "value": 250,
+      "unit": "EUR/year",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "joint_committee"
+      ],
+      "note": "Maximum exonéré par an, à temps plein. Avenir des éco-chèques en discussion."
+    },
+    "workwearWeeklyAllowance": {
+      "value": 2.466,
+      "unit": "EUR/week",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee",
+        "indexation"
+      ],
+      "note": "CP 121, catégorie 1A, entretien des vêtements de travail au 01/01/2026. Due si l'employeur ne les lave pas."
+    },
+    "carAllowancePerKm": {
+      "value": 0.1929,
+      "unit": "EUR/km",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee",
+        "indexation"
+      ],
+      "note": "CP 121 : indemnité de mobilité avec sa propre voiture (brochure ACCG 2025-2026)."
+    },
+    "bicycleAllowancePerKm": {
+      "value": 0.36,
+      "unit": "EUR/km",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee",
+        "indexation"
+      ],
+      "note": "CP 121 : indemnité vélo, aussi entre chantiers (brochure ACCG 2025-2026)."
+    },
+    "minimumShiftHours": {
+      "value": 3,
+      "unit": "hours",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "Loi du 16/03/1971, art. 21 : 3 h par prestation. L'arrêté royal du 18/06/1990 permet des dérogations dans le nettoyage de locaux professionnels ; le jeu garde 3 h."
+    },
+    "takeoverMinimumSeniorityMonths": {
+      "value": 6,
+      "unit": "months",
+      "status": "to_verify",
+      "varies": [
+        "joint_committee"
+      ],
+      "note": "CCT de reprise du 12/05/2003, modifiée en 2023 : ancienneté exigée sur le chantier, texte exact non relu."
+    },
+    "scheduleFineMin": {
+      "value": 200,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Horaires ou pointages irréguliers constatés lors d'un contrôle. Minimum du jeu."
+    },
+    "scheduleFineMax": {
+      "value": 2000,
+      "unit": "EUR",
+      "status": "game_estimate",
+      "varies": [
+        "reform"
+      ],
+      "note": "Même infraction, maximum du jeu. Les amendes réelles se multiplient par travailleur."
+    }
+  },
+  "partTime": {
+    "scheduleNoticeBusinessDays": {
+      "value": 7,
+      "unit": "businessDays",
+      "status": "to_verify",
+      "varies": [
+        "reform",
+        "joint_committee"
+      ],
+      "note": "Délai pour annoncer un horaire variable. Une CCT peut le réduire ; réforme en cours."
+    },
+    "extraHoursMonthlyCredit": {
+      "value": 12,
+      "unit": "hours/month",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Heures complémentaires par mois civil sans sursalaire, horaire fixe (Securex)."
+    },
+    "extraHoursPremiumRate": {
+      "value": 0.5,
+      "unit": "rate",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Sursalaire au-delà du crédit, en semaine."
+    }
+  },
+  "students": {
+    "yearlyHours": {
+      "value": 650,
+      "unit": "hours/year",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Contingent annuel aux cotisations réduites depuis le 01/01/2025."
+    },
+    "employerRate": {
+      "value": 0.0542,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Cotisation de solidarité de l'employeur, dans le contingent."
+    },
+    "studentRate": {
+      "value": 0.0271,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Cotisation de solidarité de l'étudiant, dans le contingent."
+    }
+  },
+  "publicProcurement": {
+    "depositRate": {
+      "value": 0.05,
+      "unit": "rate",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Cautionnement : 5 % de la valeur du marché."
+    },
+    "depositThreshold": {
+      "value": 50000,
+      "unit": "EUR",
+      "status": "confirmed",
+      "varies": [
+        "reform"
+      ],
+      "note": "Aucun cautionnement exigible sous ce montant depuis le 01/11/2023."
+    },
+    "paymentTermDays": {
+      "value": 30,
+      "unit": "days",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Délai de traitement d'une facture par un pouvoir adjudicateur."
+    },
+    "longPaymentTermDays": {
+      "value": 60,
+      "unit": "days",
+      "status": "to_verify",
+      "varies": [
+        "reform"
+      ],
+      "note": "Vérification et paiement cumulés, cas le plus long du jeu."
+    }
   }
 }

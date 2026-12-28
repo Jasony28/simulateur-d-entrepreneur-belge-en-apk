@@ -394,7 +394,7 @@ describe("rival et fil local", () => {
 
 describe("objectifs et badges", () => {
   it("garde trois objectifs différents, adaptés au secteur et à la forme", () => {
-    const state = refillGoals(start);
+    const state = refillGoals(start, config);
     expect(new Set(state.life.goals.map(({ id }) => id)).size).toBe(3);
     playBot(startGame("landscaping", { seed: 4 }), "2028-06-30", configFor("landscaping"), {
       onDay: ({ life }) => {
@@ -405,7 +405,7 @@ describe("objectifs et badges", () => {
   });
 
   it("récompense un objectif atteint sans donner d'argent, puis le remplace", () => {
-    const waiting = refillGoals(start);
+    const waiting = refillGoals(start, config);
     const hired = withStaff(1, waiting);
     const done = reviewCareer(hired, config);
     expect(done.life.completedGoals["first_hire"]).toBe(1);
@@ -421,7 +421,7 @@ describe("objectifs et badges", () => {
 
   it("rend plus ambitieux un objectif qui revient", () => {
     const state = updateLife(start, { goals: [{ id: "collect_five", startedOn: start.currentDate, baseline: 0 }], completedGoals: { collect_five: 2 } });
-    expect(goalProgress(state)[0]?.target).toBe(15);
+    expect(goalProgress(state, config)[0]?.target).toBe(15);
   });
 
   it("compte les contrats signés une seule fois et la TVA payée à temps", () => {
@@ -444,7 +444,7 @@ describe("objectifs et badges", () => {
       liabilities: late.liabilities.map((item) => ({ ...item, status: "overdue" as const })),
     });
     expect(state.life.stats.vatCleanSince).toBe("2027-05-01");
-    expect(metricValue(state, "vat_clean_days")).toBe(0);
+    expect(metricValue(state, "vat_clean_days", config)).toBe(0);
   });
 });
 

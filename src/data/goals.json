@@ -100,6 +100,31 @@
     ]
   },
   {
+    "id": "cl_routes",
+    "title": "Des tournées, pas des allers-retours",
+    "description": "Affecter une équipe à 4 chantiers",
+    "metric": "planned_sites",
+    "target": 4,
+    "offeredFrom": 2,
+    "legalForm": null,
+    "sectors": [
+      "cleaning"
+    ],
+    "months": [],
+    "isRepeatable": false,
+    "reward": [
+      {
+        "kind": "energy",
+        "delta": 4
+      },
+      {
+        "kind": "morale",
+        "delta": 3,
+        "scope": "team"
+      }
+    ]
+  },
+  {
     "id": "winter",
     "title": "Passer l'hiver",
     "description": "Être encore debout le 1er mars",
@@ -127,6 +152,26 @@
     ]
   },
   {
+    "id": "cl_certified",
+    "title": "Une équipe formée",
+    "description": "Réunir 3 formations différentes",
+    "metric": "certifications",
+    "target": 3,
+    "offeredFrom": 1,
+    "legalForm": null,
+    "sectors": [
+      "cleaning"
+    ],
+    "months": [],
+    "isRepeatable": false,
+    "reward": [
+      {
+        "kind": "reputation",
+        "delta": 3
+      }
+    ]
+  },
+  {
     "id": "reputation_65",
     "title": "Un nom qui circule",
     "description": "Atteindre 65 de réputation",
@@ -150,6 +195,26 @@
     ]
   },
   {
+    "id": "cl_quality",
+    "title": "Aucune trace",
+    "description": "Terminer un mois à 75 de qualité moyenne",
+    "metric": "service_quality",
+    "target": 75,
+    "offeredFrom": 55,
+    "legalForm": null,
+    "sectors": [
+      "cleaning"
+    ],
+    "months": [],
+    "isRepeatable": false,
+    "reward": [
+      {
+        "kind": "reputation",
+        "delta": 3
+      }
+    ]
+  },
+  {
     "id": "reputation_80",
     "title": "La référence du coin",
     "description": "Atteindre 80 de réputation",
@@ -166,6 +231,26 @@
         "delta": 6,
         "scope": "team"
       },
+      {
+        "kind": "energy",
+        "delta": 5
+      }
+    ]
+  },
+  {
+    "id": "cl_margin",
+    "title": "Chaque heure compte",
+    "description": "Gagner 8 € de marge par heure",
+    "metric": "hourly_margin",
+    "target": 8,
+    "offeredFrom": 1,
+    "legalForm": null,
+    "sectors": [
+      "cleaning"
+    ],
+    "months": [],
+    "isRepeatable": false,
+    "reward": [
       {
         "kind": "energy",
         "delta": 5
@@ -197,6 +282,25 @@
       {
         "kind": "energy",
         "delta": 3
+      }
+    ]
+  },
+  {
+    "id": "cl_saturdays",
+    "title": "Les samedis tiennent",
+    "description": "Réussir 8 rotations de gîtes",
+    "metric": "holiday_home_rotations",
+    "target": 8,
+    "offeredFrom": 1,
+    "legalForm": null,
+    "sectors": [
+      "cleaning"
+    ],
+    "months": [],
+    "isRepeatable": true,
+    "reward": [
+      {
+        "kind": "qualified_opportunity"
       }
     ]
   },

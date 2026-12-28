@@ -75,7 +75,7 @@
         "min": 13,
         "max": 45
       },
-      "materialShare": 0.04,
+      "materialShare": 0,
       "requiredAssetTemplateIds": [
         "basic_kit"
       ],
@@ -104,7 +104,7 @@
         "min": 62,
         "max": 152
       },
-      "materialShare": 0.05,
+      "materialShare": 0,
       "requiredAssetTemplateIds": [
         "basic_kit",
         "scrubber"
@@ -134,7 +134,7 @@
         "min": 52,
         "max": 112
       },
-      "materialShare": 0.05,
+      "materialShare": 0,
       "requiredAssetTemplateIds": [
         "basic_kit",
         "scrubber"
@@ -164,7 +164,7 @@
         "min": 11,
         "max": 37
       },
-      "materialShare": 0.04,
+      "materialShare": 0,
       "requiredAssetTemplateIds": [
         "basic_kit"
       ],
@@ -194,7 +194,7 @@
         "min": 15,
         "max": 40
       },
-      "materialShare": 0.06,
+      "materialShare": 0,
       "requiredAssetTemplateIds": [
         "basic_kit",
         "van"
@@ -204,7 +204,20 @@
       "requiredPermitIds": [],
       "kilometres": null,
       "wasteTonnes": null,
-      "monthlyActivity": null,
+      "monthlyActivity": [
+        0.6,
+        0.9,
+        0.7,
+        1.1,
+        1.1,
+        1.1,
+        1.6,
+        1.6,
+        0.9,
+        0.8,
+        0.6,
+        1.0
+      ],
       "siteValue": null,
       "availableAfterDays": 0
     },
@@ -225,7 +238,7 @@
         "min": 4,
         "max": 21
       },
-      "materialShare": 0.03,
+      "materialShare": 0,
       "requiredAssetTemplateIds": [
         "window_kit"
       ],
@@ -255,7 +268,7 @@
         "min": 18,
         "max": 87
       },
-      "materialShare": 0.08,
+      "materialShare": 0,
       "requiredAssetTemplateIds": [
         "basic_kit",
         "van"
@@ -268,6 +281,158 @@
       "monthlyActivity": null,
       "siteValue": null,
       "availableAfterDays": 0
+    },
+    {
+      "id": "medical_practices",
+      "label": "Cabinet médical ou paramédical",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 540,
+        "max": 1950
+      },
+      "labourHours": {
+        "min": 13,
+        "max": 46
+      },
+      "materialShare": 0,
+      "requiredAssetTemplateIds": [
+        "basic_kit",
+        "color_carts"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null,
+      "availableAfterDays": 90
+    },
+    {
+      "id": "food_industry",
+      "label": "Site industriel ou agroalimentaire",
+      "customerKinds": [
+        "business"
+      ],
+      "billing": "monthly_recurring",
+      "durationDays": null,
+      "marketPrice": {
+        "min": 2700,
+        "max": 6300
+      },
+      "labourHours": {
+        "min": 60,
+        "max": 140
+      },
+      "materialShare": 0,
+      "requiredAssetTemplateIds": [
+        "basic_kit",
+        "scrubber",
+        "pressure_washer"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null,
+      "availableAfterDays": 240
+    },
+    {
+      "id": "floor_care",
+      "label": "Décapage et métallisation de sols",
+      "customerKinds": [
+        "business",
+        "association"
+      ],
+      "billing": "one_off",
+      "durationDays": 14,
+      "marketPrice": {
+        "min": 470,
+        "max": 2700
+      },
+      "labourHours": {
+        "min": 9,
+        "max": 52
+      },
+      "materialShare": 0,
+      "requiredAssetTemplateIds": [
+        "single_disc"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null,
+      "availableAfterDays": 120
+    },
+    {
+      "id": "carpets",
+      "label": "Shampouinage de moquettes",
+      "customerKinds": [
+        "business",
+        "private"
+      ],
+      "billing": "one_off",
+      "durationDays": 12,
+      "marketPrice": {
+        "min": 270,
+        "max": 1450
+      },
+      "labourHours": {
+        "min": 5,
+        "max": 28
+      },
+      "materialShare": 0,
+      "requiredAssetTemplateIds": [
+        "carpet_extractor"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null,
+      "availableAfterDays": 120
+    },
+    {
+      "id": "disaster_cleaning",
+      "label": "Remise en état après sinistre",
+      "customerKinds": [
+        "private",
+        "business"
+      ],
+      "billing": "one_off",
+      "durationDays": 14,
+      "marketPrice": {
+        "min": 950,
+        "max": 5400
+      },
+      "labourHours": {
+        "min": 14,
+        "max": 80
+      },
+      "materialShare": 0,
+      "requiredAssetTemplateIds": [
+        "basic_kit",
+        "ppe_kit"
+      ],
+      "isImmovableWork": true,
+      "isOutdoor": false,
+      "requiredPermitIds": [],
+      "kilometres": null,
+      "wasteTonnes": null,
+      "monthlyActivity": null,
+      "siteValue": null,
+      "availableAfterDays": 180
     }
   ],
   "assets": [
@@ -286,7 +451,7 @@
     },
     {
       "id": "window_kit",
-      "label": "Kit vitres et perche",
+      "label": "Kit vitres et raclettes",
       "kind": "machine",
       "purchasePrice": 650,
       "monthlyLeasePrice": null,
@@ -299,7 +464,7 @@
     },
     {
       "id": "scrubber",
-      "label": "Autolaveuse",
+      "label": "Autolaveuse accompagnée",
       "kind": "machine",
       "purchasePrice": 4200,
       "monthlyLeasePrice": 135,
@@ -312,7 +477,7 @@
     },
     {
       "id": "van",
-      "label": "Utilitaire de tournée",
+      "label": "Utilitaire de tournée badgé",
       "kind": "vehicle",
       "purchasePrice": 19500,
       "monthlyLeasePrice": 430,
@@ -320,6 +485,136 @@
       "depreciationYears": 5,
       "monthlyRunningCost": 290,
       "massTonnes": 2.8,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "color_carts",
+      "label": "Chariots microfibres, 4 codes couleur",
+      "kind": "machine",
+      "purchasePrice": 680,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 4,
+      "monthlyRunningCost": 14,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "backpack_vacuum",
+      "label": "Aspirateurs dorsaux professionnels",
+      "kind": "machine",
+      "purchasePrice": 620,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 4,
+      "monthlyRunningCost": 12,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "dosing_station",
+      "label": "Centrale de dilution automatique",
+      "kind": "machine",
+      "purchasePrice": 390,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 8,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "single_disc",
+      "label": "Monobrosse",
+      "kind": "machine",
+      "purchasePrice": 1650,
+      "monthlyLeasePrice": 55,
+      "leaseMonths": 36,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 14,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "ride_on_scrubber",
+      "label": "Autolaveuse autoportée",
+      "kind": "machine",
+      "purchasePrice": 11800,
+      "monthlyLeasePrice": 345,
+      "leaseMonths": 36,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 70,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "pressure_washer",
+      "label": "Nettoyeur haute pression",
+      "kind": "machine",
+      "purchasePrice": 1450,
+      "monthlyLeasePrice": 48,
+      "leaseMonths": 36,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 18,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "pure_water",
+      "label": "Perche carbone et eau pure",
+      "kind": "machine",
+      "purchasePrice": 2900,
+      "monthlyLeasePrice": 96,
+      "leaseMonths": 36,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 20,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "carpet_extractor",
+      "label": "Shampouineuse à injection-extraction",
+      "kind": "machine",
+      "purchasePrice": 2300,
+      "monthlyLeasePrice": 78,
+      "leaseMonths": 36,
+      "depreciationYears": 5,
+      "monthlyRunningCost": 16,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "ppe_kit",
+      "label": "EPI complets : masques, combinaisons, bottes",
+      "kind": "machine",
+      "purchasePrice": 750,
+      "monthlyLeasePrice": null,
+      "leaseMonths": null,
+      "depreciationYears": 3,
+      "monthlyRunningCost": 22,
+      "massTonnes": null,
+      "litresPer100Km": null,
+      "allowsSeveral": false
+    },
+    {
+      "id": "laundry_line",
+      "label": "Laveuse et séchoir professionnels",
+      "kind": "machine",
+      "purchasePrice": 6800,
+      "monthlyLeasePrice": 215,
+      "leaseMonths": 36,
+      "depreciationYears": 6,
+      "monthlyRunningCost": 30,
+      "massTonnes": null,
       "litresPer100Km": null,
       "allowsSeveral": false
     }
@@ -476,12 +771,11 @@
       "choices": [
         {
           "id": "accept",
-          "label": "Reprendre l'agent (Dimona incluse)",
+          "label": "Reprendre toute l'équipe",
           "effects": [
             {
-              "kind": "take_over_employee",
-              "wageCategoryCode": "1A",
-              "workShare": 0.5
+              "kind": "staff_takeover",
+              "accept": "all"
             }
           ]
         },
@@ -490,20 +784,8 @@
           "label": "Refuser et indemniser",
           "effects": [
             {
-              "kind": "liability",
-              "liability": "fine",
-              "label": "Indemnité pour refus de reprise",
-              "amount": {
-                "basis": "contract_value",
-                "share": 1.5,
-                "min": 900,
-                "max": 8000
-              },
-              "dueInDays": 30
-            },
-            {
-              "kind": "reputation",
-              "delta": -6
+              "kind": "staff_takeover",
+              "accept": "none"
             }
           ]
         }
@@ -512,7 +794,7 @@
       "id": "staff_transfer",
       "kind": "sector_specific",
       "title": "Reprise de personnel",
-      "body": "Vous succédez à un autre prestataire chez {cible}. La convention de la CP 121 prévoit la reprise de l'agent déjà en place, à mi-temps.",
+      "body": "Vous succédez à un autre prestataire chez {cible}. La CP 121 prévoit la reprise des personnes attachées au chantier, avec leur salaire et leur ancienneté.",
       "dailyProbability": 0
     },
     {
@@ -588,7 +870,7 @@
     "maxPaymentDelayDays": 25,
     "worstDefaultRate": 0.03,
     "ownerDailyHours": 6,
-    "productiveShare": 0.92,
+    "productiveShare": 0.97,
     "priceIndexationShare": 0.8,
     "startingOverdraftLimit": 2500,
     "startingOwnerDraw": 1500,

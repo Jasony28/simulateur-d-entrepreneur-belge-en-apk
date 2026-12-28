@@ -69,13 +69,16 @@ export interface ChoicePreview {
   readonly energy: number;
   readonly morale: number;
   readonly reputation: number;
+  /** Note du chantier, et heures refaites sans les facturer (nettoyage). */
+  readonly siteQuality: number;
+  readonly reworkHours: number;
   /** Une suite inconnue peut arriver plus tard. */
   readonly isUncertain: boolean;
 }
 
 /** Ce que le joueur peut savoir avant de choisir. */
 export function previewChoice(state: GameState, choice: EventChoice, targetId: string | null, config: EngineConfig): ChoicePreview {
-  const total = (kind: "energy" | "morale" | "reputation"): number =>
+  const total = (kind: "energy" | "morale" | "reputation" | "site_quality"): number =>
     choice.effects.reduce((sum, effect) => sum + (effect.kind === kind ? effect.delta : 0), 0);
   return {
     cost: choiceCost(state, choice, targetId, config),
@@ -88,6 +91,11 @@ export function previewChoice(state: GameState, choice: EventChoice, targetId: s
     energy: total("energy"),
     morale: total("morale"),
     reputation: total("reputation"),
+    siteQuality: total("site_quality"),
+    reworkHours: Math.round(
+      choice.effects.reduce((sum, effect) => sum + (effect.kind === "site_rework" ? effect.share : 0), 0) *
+        (state.contracts.find(({ id }) => id === targetId)?.requiredHours ?? 0),
+    ),
     isUncertain: choice.effects.some(({ kind }) => kind === "schedule"),
   };
 }

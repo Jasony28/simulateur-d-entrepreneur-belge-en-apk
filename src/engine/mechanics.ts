@@ -16,6 +16,7 @@ import type {
   SectorMechanic,
   ServiceTemplate,
 } from "../types/game";
+import { depositsHeld } from "./cleaning/tenders";
 import { boostFactor } from "./life";
 import { doubleHolidayPay, isEmployedOn, type PayrollRun } from "./belgianPayroll";
 import { addDays, addMonths, isMonthEnd, yearOf } from "./calendar";
@@ -80,7 +81,8 @@ export interface BalanceSheet {
 }
 
 /** Bilan simplifié : ce que l'entreprise possède et ce qu'elle doit, crédits compris. */
-export function balanceSheet({ finances, invoices, assets, liabilities, loans }: GameState): BalanceSheet {
+export function balanceSheet(state: GameState): BalanceSheet {
+  const { finances, invoices, assets, liabilities, loans } = state;
   const { bankBalance, overdraftInterest } = finances;
   const { deductibleVat, ...owed } = finances.accruals;
   const unpaid = liabilities.filter(({ status }) => status !== "paid").map(({ amount }) => amount);
@@ -88,7 +90,7 @@ export function balanceSheet({ finances, invoices, assets, liabilities, loans }:
   const receivables = sumCents(invoices.filter(isReceivable).map(grossAmount));
   const bookValue = sumCents(assets.map((asset) => (asset.financing === "owned" ? asset.bookValue : 0)));
   return {
-    assets: Math.max(0, bankBalance) + receivables + bookValue + deductibleVat + refunds,
+    assets: Math.max(0, bankBalance) + receivables + bookValue + deductibleVat + refunds + depositsHeld(state),
     debts:
       Math.max(0, -bankBalance) +
       overdraftInterest +

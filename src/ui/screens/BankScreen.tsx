@@ -3,6 +3,7 @@ import { forecastCash, upcomingDeadlines, type OverdraftRiskLevel } from "../../
 import { toCents } from "../../engine/money";
 import { reserveBreakdown } from "../../engine/state";
 import { useGameStore } from "../../store/gameStore";
+import { YearEndSection } from "../cleaning/YearEndSection";
 import { AmountInput, Button } from "../components/controls";
 import { CreditSection } from "../components/CreditSection";
 import { OverdueDebts, ReorganisationSection } from "../components/CrisisSections";
@@ -56,6 +57,8 @@ export function BankScreen() {
         <Row label="Impôt sur le bénéfice" value={formatMoney(reserve.incomeTax)} />
         <Row isTotal label="Total réservé" value={formatMoney(finances.taxReserve)} />
       </Section>
+
+      <YearEndSection />
 
       <Section title="Prochaines échéances">
         {upcomingDeadlines(game, config).map((deadline) => (

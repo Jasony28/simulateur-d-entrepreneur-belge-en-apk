@@ -6,6 +6,7 @@ import { acquireAsset, missingAssets } from "./assets";
 import { assessCredit, requestCredit } from "./banking";
 import { pursueInvoice } from "./collections";
 import { openForBusiness, openOpportunities, serviceOf, workload } from "./contracts";
+import { depositsHeld } from "./cleaning/tenders";
 import { resolveEvent } from "./events";
 import { REORGANISATION_PLAN_ID } from "./debts";
 import { frozenDebt, proposePlan } from "./insolvency";
@@ -166,7 +167,7 @@ export function accountingGap(
   const profits = sumCents(state.monthlyMetrics.map(({ operatingResult }) => operatingResult));
   const taxes = sumCents(finances.closedFiscalYears.map(({ incomeTax }) => incomeTax));
   const borrowed = sumCents(state.loans.map(({ outstanding }) => outstanding));
-  const actual = finances.bankBalance + receivables + bookValue - unpaid - accrued - borrowed;
+  const actual = finances.bankBalance + receivables + bookValue + depositsHeld(state) - unpaid - accrued - borrowed;
   const { grossDividends, injected } = state.life.personal;
   const equity = initial.company.startingEquity + injected - grossDividends;
   const explained = equity + profits - taxes + sumCents([...draws].map(({ amount }) => amount)) + forgiven - sumCents([...fines.values()]);

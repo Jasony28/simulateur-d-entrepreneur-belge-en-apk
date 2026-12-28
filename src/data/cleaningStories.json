@@ -1,0 +1,1418 @@
+[
+  {
+    "id": "late_checkout",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Samedi, 11 h 20",
+    "body": "{cible} : les locataires devaient partir à 10 h. Ils terminent leur raclette. Les suivants arrivent à 16 h.",
+    "dailyProbability": 0,
+    "cooldownDays": 200,
+    "requires": "holiday_home_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "photos",
+        "label": "Photos, puis supplément facturé",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.12,
+              "min": 40,
+              "max": 220
+            }
+          },
+          {
+            "kind": "energy",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "duo",
+        "label": "Envoyer un duo en urgence",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Renfort de rotation",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.14,
+              "min": 60,
+              "max": 300
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "site_quality",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "id": "absorb",
+        "label": "Se débrouiller en silence",
+        "effects": [
+          {
+            "kind": "site_quality",
+            "delta": -9
+          },
+          {
+            "kind": "morale",
+            "delta": -3,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.2,
+      "months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12
+      ]
+    }
+  },
+  {
+    "id": "festive_carnage",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Lendemain de réveillon",
+    "body": "{cible} : confettis dans la hotte, vin chaud sur les murs, et une chaise dans l'étang. La maison est relouée ce soir.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "holiday_home_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "claim",
+        "label": "Constat, photos et devis au propriétaire",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.3,
+              "min": 120,
+              "max": 650
+            }
+          },
+          {
+            "kind": "site_rework",
+            "share": 0.12
+          },
+          {
+            "kind": "energy",
+            "delta": -3
+          }
+        ]
+      },
+      {
+        "id": "team",
+        "label": "Équipe complète, prime comprise",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Primes et renfort",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.22,
+              "min": 110,
+              "max": 600
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.18,
+              "min": 80,
+              "max": 400
+            }
+          },
+          {
+            "kind": "morale",
+            "delta": 2,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "swallow",
+        "label": "Nettoyer sans rien dire",
+        "effects": [
+          {
+            "kind": "site_rework",
+            "share": 0.25
+          },
+          {
+            "kind": "morale",
+            "delta": -6,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.1,
+      "months": [
+        1,
+        2,
+        5,
+        12
+      ]
+    }
+  },
+  {
+    "id": "sheet_shortage",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Plus un drap propre",
+    "body": "Samedi midi. {cible} attend huit personnes, et la blanchisserie a livré les nappes d'un mariage.",
+    "dailyProbability": 0,
+    "cooldownDays": 240,
+    "requires": "holiday_home_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "express",
+        "label": "Blanchisserie express",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Blanchisserie express",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.12,
+              "min": 60,
+              "max": 320
+            },
+            "hasVat": true
+          }
+        ]
+      },
+      {
+        "id": "iron",
+        "label": "Laver et repasser vous-même",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -10
+          },
+          {
+            "kind": "site_quality",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "old",
+        "label": "Remettre les draps « presque propres »",
+        "effects": [
+          {
+            "kind": "site_quality",
+            "delta": -14
+          },
+          {
+            "kind": "schedule",
+            "days": 6,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.5
+              },
+              {
+                "templateId": "dirty_sheets",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "gite_double_booking",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Deux clés, un seul gîte",
+    "body": "{cible} s'est trompé dans son calendrier : une rotation de plus, aujourd'hui, à 14 h.",
+    "dailyProbability": 0,
+    "cooldownDays": 240,
+    "requires": "holiday_home_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "extra",
+        "label": "Accepter au tarif d'urgence",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.2,
+              "min": 90,
+              "max": 420
+            }
+          },
+          {
+            "kind": "energy",
+            "delta": -5
+          },
+          {
+            "kind": "morale",
+            "delta": -1,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "shift",
+        "label": "Déplacer un bureau à lundi",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.12,
+              "min": 50,
+              "max": 260
+            }
+          },
+          {
+            "kind": "reputation",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "Refuser, ce n'est pas votre erreur",
+        "effects": [
+          {
+            "kind": "site_quality",
+            "delta": -5
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "alarm_triggered",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "5 h 30, sirène",
+    "body": "L'alarme de {cible} hurle depuis six minutes. Le code a changé hier. Personne ne vous l'a dit.",
+    "dailyProbability": 0,
+    "cooldownDays": 240,
+    "requires": "early_office_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "guard",
+        "label": "Attendre le gardien et payer le déplacement",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Intervention de gardiennage",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.12,
+              "min": 85,
+              "max": 180
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "site_quality",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "share",
+        "label": "Demander au client de partager la facture",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Intervention de gardiennage",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.06,
+              "min": 42,
+              "max": 90
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "site_quality",
+            "delta": -3
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "Partir et laisser sonner",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -3
+          },
+          {
+            "kind": "site_quality",
+            "delta": -10
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.1,
+      "months": []
+    }
+  },
+  {
+    "id": "acid_on_stone",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Une auréole sur la pierre",
+    "body": "{cible} : un détartrant trop acide a mangé la brillance du sol. Le client l'a vu avant vous.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "delicate_floor_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "insurer",
+        "label": "Déclarer à la RC Pro et payer la franchise",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Franchise RC Pro",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.35,
+              "min": 250,
+              "max": 500
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "energy",
+            "delta": -3
+          }
+        ]
+      },
+      {
+        "id": "direct",
+        "label": "Réparer à vos frais, sans assureur",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Ponçage et cristallisation",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.6,
+              "min": 180,
+              "max": 1900
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "site_quality",
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "id": "deny",
+        "label": "Parler d'usure normale",
+        "effects": [
+          {
+            "kind": "site_quality",
+            "delta": -10
+          },
+          {
+            "kind": "schedule",
+            "days": 18,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.45
+              },
+              {
+                "templateId": "stone_expert",
+                "weight": 0.55
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "cross_contamination",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le mauvais chiffon",
+    "body": "{cible} : une lavette des sanitaires a servi sur un plan de travail. Quelqu'un a une photo.",
+    "dailyProbability": 0,
+    "cooldownDays": 260,
+    "requires": "sensitive_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "protocol",
+        "label": "Tout refaire et rappeler le code couleur",
+        "effects": [
+          {
+            "kind": "site_rework",
+            "share": 0.12
+          },
+          {
+            "kind": "cost",
+            "label": "Désinfection et lavettes neuves",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.06,
+              "min": 45,
+              "max": 260
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "morale",
+            "delta": -1,
+            "scope": "team"
+          },
+          {
+            "kind": "site_quality",
+            "delta": 5
+          }
+        ]
+      },
+      {
+        "id": "gesture",
+        "label": "Désinfecter la zone et offrir un geste",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Geste commercial",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.1,
+              "min": 50,
+              "max": 380
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "site_quality",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "minimise",
+        "label": "Répondre que la photo est floue",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -4
+          },
+          {
+            "kind": "site_quality",
+            "delta": -14
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.1,
+      "months": []
+    }
+  },
+  {
+    "id": "lost_key",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le trousseau manque",
+    "body": "La clé de {cible} n'est plus dans la camionnette, ni dans le manteau, ni sous le siège.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "early_office_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "cylinder",
+        "label": "Prévenir et remplacer le cylindre",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Remplacement de serrure",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.2,
+              "min": 140,
+              "max": 650
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "site_quality",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "badge",
+        "label": "Proposer un boîtier à code partagé",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Boîtier à clés et cylindre",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.26,
+              "min": 190,
+              "max": 780
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "site_quality",
+            "delta": 5
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "label": "Attendre qu'elle réapparaisse",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 12,
+            "outcomes": [
+              {
+                "templateId": "key_found",
+                "weight": 0.4
+              },
+              {
+                "templateId": "key_discovered",
+                "weight": 0.6
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "theft_accusation",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Une montre a disparu",
+    "body": "{cible} accuse votre équipe. Le bureau était ouvert toute la journée, mais vous passez le soir.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "early_office_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "listen",
+        "label": "Écouter chacun et ouvrir le registre des passages",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -6
+          },
+          {
+            "kind": "morale",
+            "delta": 3,
+            "scope": "team"
+          },
+          {
+            "kind": "site_quality",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "swap",
+        "label": "Changer l'équipe du site, sans accuser personne",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -4,
+            "scope": "team"
+          },
+          {
+            "kind": "site_quality",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "id": "pay",
+        "label": "Payer pour clore le sujet",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Indemnité sans reconnaissance",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.15,
+              "min": 90,
+              "max": 480
+            },
+            "hasVat": false
+          },
+          {
+            "kind": "morale",
+            "delta": -9,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "atp_check",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Écouvillon surprise",
+    "body": "{cible} : un auditeur frotte un plan de découpe et attend le résultat du test ATP. Il ne sourit pas.",
+    "dailyProbability": 0,
+    "cooldownDays": 240,
+    "requires": "food_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "clean",
+        "label": "Refaire la zone et suivre le protocole",
+        "effects": [
+          {
+            "kind": "site_rework",
+            "share": 0.08
+          },
+          {
+            "kind": "site_quality",
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "id": "lab",
+        "label": "Commander une analyse contradictoire",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Analyse de surface",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.07,
+              "min": 140,
+              "max": 420
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "site_quality",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "argue",
+        "label": "Contester l'appareil",
+        "effects": [
+          {
+            "kind": "site_quality",
+            "delta": -12
+          },
+          {
+            "kind": "schedule",
+            "days": 15,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.6
+              },
+              {
+                "templateId": "hygiene_exclusion",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.2,
+      "months": []
+    }
+  },
+  {
+    "id": "bus_cancelled",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "5 h 45, plus de bus",
+    "body": "{cible} n'a pas le permis. Le premier bus vient d'être supprimé, et l'alarme du client attend 6 h 15.",
+    "dailyProbability": 0,
+    "cooldownDays": 200,
+    "requires": "available_employee",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "drive",
+        "label": "Aller le chercher vous-même",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -6
+          },
+          {
+            "kind": "morale",
+            "delta": 5,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "taxi",
+        "label": "Payer un taxi",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Taxi du matin",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.004,
+              "min": 28,
+              "max": 75
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "morale",
+            "delta": 4,
+            "scope": "target"
+          }
+        ]
+      },
+      {
+        "id": "late",
+        "label": "Prévenir le client du retard",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -2
+          },
+          {
+            "kind": "morale",
+            "delta": -2,
+            "scope": "target"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.1,
+      "months": []
+    }
+  },
+  {
+    "id": "largest_undercut",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "{rival} casse les prix",
+    "body": "{rival} propose à {cible} votre travail pour bien moins cher. Votre plus gros client vous envoie l'offre, « pour information ».",
+    "dailyProbability": 0,
+    "cooldownDays": 260,
+    "requires": "largest_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "defend",
+        "label": "Montrer vos contrôles et défendre le prix",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -5
+          },
+          {
+            "kind": "site_quality",
+            "delta": 5
+          },
+          {
+            "kind": "schedule",
+            "days": 14,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.8
+              },
+              {
+                "templateId": "rival_took_site",
+                "weight": 0.2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "match",
+        "label": "Baisser de 7 %",
+        "effects": [
+          {
+            "kind": "price_cut",
+            "share": 0.07
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "Ne pas répondre",
+        "effects": [
+          {
+            "kind": "schedule",
+            "days": 14,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.5
+              },
+              {
+                "templateId": "rival_took_site",
+                "weight": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.2,
+      "months": []
+    }
+  },
+  {
+    "id": "cash_part",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "« Et sans ticket ? »",
+    "body": "{cible} aimerait payer un tiers en liquide. Sa cuisine est propre, sa comptabilité moins.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": "running_mission",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "refuse",
+        "label": "Tout facturer",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "discount",
+        "label": "Tout facturer, avec un petit rabais",
+        "effects": [
+          {
+            "kind": "price_cut",
+            "share": 0.05
+          }
+        ]
+      },
+      {
+        "id": "accept",
+        "label": "Prendre l'enveloppe",
+        "effects": [
+          {
+            "kind": "off_book_deal",
+            "share": 0.33,
+            "discount": 0.1
+          },
+          {
+            "kind": "schedule",
+            "days": 60,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.65
+              },
+              {
+                "templateId": "tax_fraud",
+                "weight": 0.35
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1,
+      "months": []
+    }
+  },
+  {
+    "id": "bulk_concentrate",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Un lot qui tombe bien",
+    "body": "Un grossiste solde des bidons de concentré. Bon prix, étiquettes un peu décolorées, date encore valable.",
+    "dailyProbability": 0,
+    "cooldownDays": 300,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "sample",
+        "label": "Prendre un petit lot testé",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Lot de concentré",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.012,
+              "min": 70,
+              "max": 260
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "add_stock",
+            "supply": "products",
+            "units": 120
+          }
+        ]
+      },
+      {
+        "id": "pass",
+        "label": "Laisser passer",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "all",
+        "label": "Tout prendre, sans fiche de sécurité",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Palette de concentré",
+            "amount": {
+              "basis": "monthly_revenue",
+              "share": 0.022,
+              "min": 140,
+              "max": 520
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "add_stock",
+            "supply": "products",
+            "units": 420
+          },
+          {
+            "kind": "schedule",
+            "days": 35,
+            "outcomes": [
+              {
+                "templateId": "nothing",
+                "weight": 0.6
+              },
+              {
+                "templateId": "bad_batch",
+                "weight": 0.4
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 0.9,
+      "months": []
+    }
+  },
+  {
+    "id": "loyal_upsell",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Et les vitres ?",
+    "body": "{cible} est content, ce qui est rare et souvent bref. Les vitres et la moquette attendent depuis deux ans.",
+    "dailyProbability": 0,
+    "cooldownDays": 180,
+    "requires": "loyal_site",
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "bundle",
+        "label": "Proposer le forfait vitres et moquette",
+        "effects": [
+          {
+            "kind": "bonus_invoice",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.4,
+              "min": 180,
+              "max": 1600
+            }
+          },
+          {
+            "kind": "cost",
+            "label": "Produits et renfort",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.2,
+              "min": 90,
+              "max": 820
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "energy",
+            "delta": -2
+          },
+          {
+            "kind": "site_quality",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "gift",
+        "label": "Offrir les vitres de l'accueil",
+        "effects": [
+          {
+            "kind": "site_rework",
+            "share": 0.04
+          },
+          {
+            "kind": "site_quality",
+            "delta": 8
+          },
+          {
+            "kind": "reputation",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "nothing",
+        "label": "Remercier et en rester là",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": 1
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null,
+    "story": {
+      "group": "dilemma",
+      "sectors": [
+        "cleaning"
+      ],
+      "weight": 1.1,
+      "months": []
+    }
+  },
+  {
+    "id": "dirty_sheets",
+    "kind": "customer_dispute",
+    "severity": "critical",
+    "title": "Un avis avec photos",
+    "body": "{cible} : une locataire a photographié les draps. En gros plan. Le propriétaire vous transfère l'avis.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -4
+      },
+      {
+        "kind": "site_quality",
+        "delta": -6
+      },
+      {
+        "kind": "cost",
+        "label": "Nuit remboursée",
+        "amount": {
+          "basis": "contract_value",
+          "share": 0.15,
+          "min": 80,
+          "max": 380
+        },
+        "hasVat": false
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "stone_expert",
+    "kind": "customer_dispute",
+    "severity": "critical",
+    "title": "L'expert a parlé",
+    "body": "{cible} a fait venir un expert. L'acide, pas l'usure. L'assureur refuse une déclaration tardive.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -3
+      },
+      {
+        "kind": "cost",
+        "label": "Remise en état et expertise",
+        "amount": {
+          "basis": "contract_value",
+          "share": 0.8,
+          "min": 350,
+          "max": 2600
+        },
+        "hasVat": true
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "key_found",
+    "kind": "good_news",
+    "severity": "info",
+    "title": "La clé était dans le seau",
+    "body": "{cible} n'en saura rien. Le seau, si.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "energy",
+        "delta": 1
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "key_discovered",
+    "kind": "customer_dispute",
+    "severity": "critical",
+    "title": "Le client a compté ses clés",
+    "body": "{cible} découvre la perte tout seul et change toutes les serrures. À vos frais.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "reputation",
+        "delta": -3
+      },
+      {
+        "kind": "site_quality",
+        "delta": -8
+      },
+      {
+        "kind": "cost",
+        "label": "Remplacement de l'organigramme de clés",
+        "amount": {
+          "basis": "contract_value",
+          "share": 0.45,
+          "min": 320,
+          "max": 1500
+        },
+        "hasVat": true
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "hygiene_exclusion",
+    "kind": "customer_dispute",
+    "severity": "critical",
+    "title": "Exclu du site",
+    "body": "{cible} : le service qualité a tranché, l'appareil aussi.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "lose_contract",
+        "reason": "L'audit d'hygiène a été refusé."
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "rival_took_site",
+    "kind": "rival",
+    "severity": "critical",
+    "title": "{rival} a signé",
+    "body": "{cible} a fait ses comptes. Le concurrent aussi, plus tard peut-être.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "rival_form",
+        "delta": 3
+      },
+      {
+        "kind": "lose_contract",
+        "reason": "Un concurrent a proposé moins cher."
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  },
+  {
+    "id": "bad_batch",
+    "kind": "sector_specific",
+    "severity": "critical",
+    "title": "Des mains rouges",
+    "body": "Le concentré soldé pique la peau et raye les sols. Le lot part au parc à conteneurs, en tournée payante.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [
+      {
+        "kind": "cost",
+        "label": "Élimination et gants neufs",
+        "amount": {
+          "basis": "monthly_revenue",
+          "share": 0.015,
+          "min": 90,
+          "max": 420
+        },
+        "hasVat": true
+      },
+      {
+        "kind": "morale",
+        "delta": -6,
+        "scope": "team"
+      }
+    ],
+    "choices": [],
+    "voicemailTriggerId": null,
+    "story": null
+  }
+]

@@ -1,6 +1,8 @@
 /** Aléas du secteur, contrôle ONSS et décisions du joueur. */
 import type { Cents, Euros, EventKind, EventRequirement, GameState, RandomEventTemplate } from "../types/game";
 import { dimonaExposure, dimonaSanction } from "./belgianPayroll";
+import { cleaningTargets, isScheduleFined } from "./cleaning";
+import { benefitRetention, strainSickness } from "./cleaning/workforce";
 import { addDays, daysBetween, isBusinessDay, yearMonthOf } from "./calendar";
 import { applyEffects, raiseTemplateEvent, scheduleEvent } from "./eventTemplates";
 import { boostFactor } from "./life";
@@ -96,6 +98,8 @@ export function possibleTargets(
         }));
     case "fuel":
       return state.operations.fuelPrice === null ? [] : [NO_TARGET];
+    default:
+      return cleaningTargets(state, requirement, { law, sector });
   }
 }
 
@@ -117,7 +121,7 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
         ? law.compliance.taxInspectionMonthlyProbability.value
         : law.compliance.onssInspectionMonthlyProbability.value;
     const usual = template.dailyProbability ?? monthly / BUSINESS_DAYS_PER_MONTH;
-    const probability = usual * riskFactor(state, template.kind);
+    const probability = usual * riskFactor(state, template.kind, config);
     if (probability === 0 || dice.roll() >= probability || isCoolingDown(state, template)) continue;
     if (isPrevented(state, template, config) || isHazardPostponed(state, template.kind)) continue;
     const target = template.requires === null ? null : dice.pick(possibleTargets(state, template.requires, config));
@@ -127,7 +131,7 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
     const rolled = { ...state, rngState: dice.state() };
     // Une personne attachée à l'entreprise décline l'offre sans même en parler.
     const approached = template.kind === "employee_departure" && state.employees.find(({ id }) => id === target?.id);
-    if (approached && severity >= departureRisk(approached)) return rolled;
+    if (approached && severity >= departureRisk(approached) * benefitRetention(state, config)) return rolled;
     if (template.kind === "social_inspection") return inspectCompany(rolled, template, severity, config);
     const templateId = template.kind === "tax_inspection" && hasTaxRecord(state) ? TARGETED_TAX_INSPECTION : template.id;
     return raiseTemplateEvent(rolled, templateId, target?.id || null, target?.name ?? "", config);
@@ -139,10 +143,10 @@ export function rollRandomEvents(state: GameState, config: EngineConfig): GameSt
 const APPROACH_FACTOR = 1.25;
 
 /** L'équipe motivée est moins absente ; la fatigue et les étourderies créent des litiges. */
-function riskFactor(state: GameState, kind: EventKind): number {
+function riskFactor(state: GameState, kind: EventKind, config: EngineConfig): number {
   switch (kind) {
     case "worker_sick":
-      return boostFactor(state, "sickness");
+      return boostFactor(state, "sickness") * strainSickness(state, config);
     case "customer_dispute":
       return errorFactor(state);
     case "employee_departure":
@@ -233,6 +237,12 @@ export function inspectCompany(
   const violation = sector.events.find(({ kind }) => kind === "dimona_missing");
   if (undeclaredEmployeeIds.length === 0 || violation === undefined) {
     const presence = mechanicOf(sector, "presence_registration");
+    if (isScheduleFined(state, roll, config)) {
+      const { scheduleFineMin, scheduleFineMax } = law.cleaning;
+      const amount = fineBetween(scheduleFineMin.value, scheduleFineMax.value, roll);
+      const charged = addLiability(state, "fine", "Amende horaires et pointage", amount, addDays(currentDate, FINE_DUE_DAYS));
+      return raiseTemplateEvent(charged, "schedule_fine", null, "", config, amount);
+    }
     const isUnregistered = needsPresenceRegistration(state, config) && !state.operations.policies.presenceRegistration;
     if (presence === undefined || !isUnregistered) return raiseTemplateEvent(state, inspection.id, null, "", config);
     const { presenceFineMin, presenceFineMax } = law.compliance;

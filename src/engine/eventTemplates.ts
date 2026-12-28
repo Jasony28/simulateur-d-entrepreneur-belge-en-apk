@@ -4,6 +4,7 @@ import { signCredit } from "./banking";
 import { fullTimeMonthlyGross, resignationNoticeWeeks } from "./belgianPayroll";
 import { vatOn } from "./belgianTax";
 import { addDays, monthsBetween } from "./calendar";
+import { applyCleaningEffect } from "./cleaning";
 import { issueCreditNote } from "./collections";
 import { addQualifiedOpportunity, cutContractPrice, invoiceExtraWork, serviceOf } from "./contracts";
 import { negotiatePaymentPlan } from "./debts";
@@ -205,6 +206,8 @@ function applyEffect(
       });
     case "owner_rest":
       return restOwner(state, effect.days, effect.energy);
+    default:
+      return applyCleaningEffect(state, effect, targetId, config);
   }
 }
 
@@ -332,6 +335,7 @@ function targetNameOf(state: GameState, targetId: string | null): string {
     state.customers.find(({ id }) => id === invoice?.customerId)?.name,
     state.employees.find(({ id }) => id === targetId)?.name,
     state.assets.find(({ id }) => id === targetId)?.label,
+    state.customers.find(({ id }) => id === state.contracts.find((contract) => contract.id === targetId)?.customerId)?.name,
   ];
   return named.find((name) => name !== undefined) ?? "";
 }

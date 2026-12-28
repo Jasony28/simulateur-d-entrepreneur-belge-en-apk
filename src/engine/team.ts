@@ -3,6 +3,8 @@ import { traits } from "../data/life";
 import type { Employee, GameState, Trait, TraitId } from "../types/game";
 import { isEmployedOn } from "./belgianPayroll";
 import { isMonthEnd } from "./calendar";
+import { planningMorale } from "./cleaning/planning";
+import { benefitMorale } from "./cleaning/workforce";
 import { isExhausted, updateLife } from "./life";
 import { isInCrisis } from "./pacing";
 import { createDice, type Dice } from "./random";
@@ -82,7 +84,7 @@ export function reviewTeam(state: GameState, isOverloaded: boolean, config: Engi
       buyOnCredit(current, { label: `Avantage ${name}`, net: monthlyPerk, hasVat: true, dueOn: state.currentDate }, config.law),
     state,
   );
-  const climate = (isOverloaded ? OVERLOAD_MORALE : 0) + (isInCrisis(state) ? CRISIS_MORALE : 0);
+  const climate = (isOverloaded ? OVERLOAD_MORALE : 0) + (isInCrisis(state) ? CRISIS_MORALE : 0) + benefitMorale(state, config) + planningMorale(state, config);
   const reviewed: GameState = {
     ...charged,
     employees: charged.employees.map((employee) => {

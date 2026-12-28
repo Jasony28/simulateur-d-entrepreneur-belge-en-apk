@@ -2,6 +2,7 @@
 import { news, rivals } from "../data/life";
 import type { Boost, BoostKind, Company, GameState, IsoDate, Life, NewsTemplate, Rate, Rival } from "../types/game";
 import { lifestyle } from "../data/life";
+import { ownerRoleEnergy } from "./cleaning/workforce";
 import { addDays, daysBetween, isBusinessDay, isMonthEnd, monthOf } from "./calendar";
 import { toCents } from "./money";
 import { isInCrisis } from "./pacing";
@@ -122,7 +123,7 @@ export function dailyEnergyChange(state: GameState, loadRatio: number, hasTeamLe
   const crisis = isInCrisis(state) ? CRISIS_DRAIN * (life.personal.cushion > 0 ? CUSHION_CRISIS_FACTOR : 1) : 0;
   const overload = Math.min(MAX_OVERLOAD_DRAIN, Math.max(0, loadRatio - 1) * 2);
   const work = Math.max(0, WORKDAY_DRAIN + overload - (hasTeamLeader ? TEAM_LEADER_RELIEF : 0));
-  return -(work + crisis) * (life.personal.ownedItemIds.includes("car") ? COMFORTABLE_CAR_FACTOR : 1);
+  return -(work + crisis) * (life.personal.ownedItemIds.includes("car") ? COMFORTABLE_CAR_FACTOR : 1) + ownerRoleEnergy(state, config);
 }
 
 export const isBurntOut = (state: GameState): boolean =>

@@ -91,6 +91,7 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
     ledger: [],
     monthlyMetrics: [],
     life: createLife(options.seed, company, options.startDate, 1),
+    cleaning: null,
   };
 
   const funded = postToBank(empty, "equity", options.startingEquity, "Apport de départ");

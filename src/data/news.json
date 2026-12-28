@@ -384,5 +384,174 @@
     "months": [],
     "weathers": [],
     "trigger": "rival_down"
+  },
+  {
+    "id": "cl_drache_windows",
+    "headline": "Drache sur les vitrines",
+    "body": "Les laveurs de vitres reportent. Les vitres, elles, n'ont rien demandé.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [
+      "rain",
+      "storm"
+    ],
+    "trigger": null
+  },
+  {
+    "id": "cl_early_shortage",
+    "headline": "Qui veut travailler à 5 heures ?",
+    "body": "Le secteur du nettoyage cherche des bras matinaux. Les réveils sont déjà recrutés.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_bus_strike",
+    "headline": "Grève : pas de bus avant 7 heures",
+    "body": "Les équipes du matin marchent, pédalent ou négocient.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_syndic_ag",
+    "headline": "Le syndic inspecte avant l'assemblée",
+    "body": "Les cages d'escalier brillent une fois par an. C'est cette semaine.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_ardenne_peak",
+    "headline": "Gîtes complets en Ardenne",
+    "body": "Samedi, entre 10 et 16 heures, l'aspirateur est l'outil le plus demandé de la région.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [
+      7,
+      8,
+      12
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_paper_price",
+    "headline": "Le papier toilette augmente encore",
+    "body": "Les fournisseurs parlent de cellulose. Les clients parlent de scandale.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_carnival",
+    "headline": "Carnaval : confettis jusqu'à Pâques",
+    "body": "Les communes annoncent un nettoyage complet. Les confettis annoncent le contraire.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [
+      2,
+      3
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_new_robot",
+    "headline": "Un robot nettoie la gare",
+    "body": "Il a parcouru douze mètres avant de rencontrer un chewing-gum.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_school_floors",
+    "headline": "Écoles : les sols refaits pendant l'été",
+    "body": "La cire doit sécher avant le premier ballon.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [
+      7,
+      8
+    ],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_salt",
+    "headline": "Le sel de déneigement entre dans les halls",
+    "body": "Il ne neige plus. Le carrelage n'est pas au courant.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [
+      12,
+      1,
+      2
+    ],
+    "weathers": [
+      "frost",
+      "snow"
+    ],
+    "trigger": null
+  },
+  {
+    "id": "cl_colour_code",
+    "headline": "Rappel : rouge pour les sanitaires",
+    "body": "Une fédération relance l'affiche des codes couleur. Elle est imprimée en noir et blanc.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": null
+  },
+  {
+    "id": "cl_rival_van",
+    "headline": "{rival} montre sa nouvelle camionnette",
+    "body": "Propre, brillante, et garée sur une place de livraison.",
+    "sectors": [
+      "cleaning"
+    ],
+    "regions": [],
+    "months": [],
+    "weathers": [],
+    "trigger": "rival_up"
   }
 ]

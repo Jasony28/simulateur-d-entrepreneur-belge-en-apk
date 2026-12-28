@@ -6,7 +6,11 @@
  */
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
+import { belgianLaw } from "../data/laws";
+import { sectors } from "../data/sectors";
 import type { AppSettings, Company, GameState, SaveFile } from "../types/game";
+import { adoptCleaning } from "./cleaning";
+import { WEEKS_PER_MONTH } from "./cleaning/core";
 import { DEFAULT_FAST_FORWARD_DAYS } from "./fastForward";
 import { createLife } from "./life";
 import { createDice } from "./random";
@@ -14,13 +18,13 @@ import { drawTraits, STARTING_MORALE } from "./team";
 
 
 
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 type RawSave = Readonly<Record<string, unknown>>;
 export type Migration = (save: RawSave) => RawSave;
 
 /** Clé = version de départ ; la fonction rend une sauvegarde à la version suivante. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis, 3: addBalancing, 4: addLife };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis, 3: addBalancing, 4: addLife, 5: addCleaning };
 
 const SAVE_KEY = "patron-be.save";
 const UNREADABLE_SAVE_KEY = "patron-be.save.unreadable";
@@ -182,6 +186,18 @@ function addLife(save: RawSave): RawSave {
     wageAdvance: 0,
   }));
   return { ...save, settings, game: { ...game, employees: enriched, life: { ...life, rngState: dice.state() } } };
+}
+
+/** Étape 7 vers 8 : le nettoyage reçoit son module ; les autres secteurs ne changent pas. */
+function addCleaning(save: RawSave): RawSave {
+  const { game } = save;
+  if (!isRecord(game)) return save;
+  const state = { ...game, cleaning: null } as unknown as GameState;
+  const { cleaning: deep, jointCommittee } = sectors.cleaning;
+  if (state.company.sectorId !== "cleaning" || deep === undefined) return { ...save, game: state as unknown as RawSave };
+  const start = belgianLaw.cleaning.yearEndReferenceStart.value;
+  const adopted = adoptCleaning(state, deep, jointCommittee.weeklyHours * WEEKS_PER_MONTH, start);
+  return { ...save, game: adopted as unknown as RawSave };
 }
 
 /** Applique les migrations une version à la fois. Lève une erreur si la sauvegarde est inutilisable. */

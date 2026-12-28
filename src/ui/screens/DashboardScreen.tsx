@@ -7,6 +7,7 @@ import { voicemailFor } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
 import type { PeriodSummary } from "../../store/feedback";
 import type { RandomEvent } from "../../types/game";
+import { CleaningHub } from "../cleaning/CleaningHub";
 import { Button } from "../components/controls";
 import { BankruptcyReport } from "../components/CrisisSections";
 import { HistoryButton } from "../components/History";
@@ -124,6 +125,7 @@ export function DashboardScreen() {
         )}
       </Section>
 
+      <CleaningHub />
       <SectorPanel />
     </>
   );

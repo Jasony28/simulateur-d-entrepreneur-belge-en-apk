@@ -1,0 +1,1245 @@
+{
+  "families": [
+    {
+      "id": "offices",
+      "label": "Bureaux et commerces",
+      "description": "Contrats mensuels, le socle de l'entreprise.",
+      "constraint": "Passages tôt le matin ou après la fermeture, avec clés et alarme."
+    },
+    {
+      "id": "co_ownership",
+      "label": "Copropriétés et communs",
+      "description": "Halls, escaliers et poubelles pour les syndics.",
+      "constraint": "Petits créneaux dispersés : sans tournée groupée, le trajet mange la marge."
+    },
+    {
+      "id": "medical",
+      "label": "Cabinets médicaux",
+      "description": "Hygiène renforcée et code couleur strict.",
+      "constraint": "Presque aucune tolérance aux oublis."
+    },
+    {
+      "id": "holiday_homes",
+      "label": "Gîtes et locations",
+      "description": "Rotation du samedi, linge et accueil compris.",
+      "constraint": "Tout se joue entre 10 h et 16 h, surtout en été et aux congés."
+    },
+    {
+      "id": "industrial",
+      "label": "Industrie et agroalimentaire",
+      "description": "Gros volumes la nuit, bien payés.",
+      "constraint": "HACCP obligatoire et pression sur chaque passage."
+    },
+    {
+      "id": "specials",
+      "label": "Prestations ponctuelles",
+      "description": "Vitres, fin de chantier, décapage, moquettes.",
+      "constraint": "Forte marge, mais matériel dédié et risque de dégâts."
+    },
+    {
+      "id": "extreme",
+      "label": "Extrême et après sinistre",
+      "description": "Dégât des eaux, incendie, logement très dégradé.",
+      "constraint": "EPI complets, usure morale et physique."
+    }
+  ],
+  "services": [
+    {
+      "serviceId": "small_offices",
+      "familyId": "offices",
+      "squareMetresPerHour": 240,
+      "visitsPerWeek": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "slots": {
+        "morning": 3,
+        "evening": 5
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 2,
+        "north": 2,
+        "south": 1,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "hard",
+        "carpet",
+        "mixed"
+      ],
+      "certificationIds": [],
+      "recommendedAssetIds": [
+        "backpack_vacuum"
+      ],
+      "minimumReputation": 0,
+      "hardness": 1,
+      "strictness": 1,
+      "visitProbability": 0.05,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": []
+    },
+    {
+      "serviceId": "large_offices",
+      "familyId": "offices",
+      "squareMetresPerHour": 320,
+      "visitsPerWeek": [
+        3,
+        5
+      ],
+      "slots": {
+        "morning": 2,
+        "evening": 4,
+        "night": 1
+      },
+      "zones": {
+        "centre": 2,
+        "industrial": 5,
+        "north": 1,
+        "south": 0,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "hard",
+        "mixed"
+      ],
+      "certificationIds": [],
+      "recommendedAssetIds": [
+        "scrubber"
+      ],
+      "minimumReputation": 45,
+      "hardness": 1,
+      "strictness": 1.1,
+      "visitProbability": 0.07,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": []
+    },
+    {
+      "serviceId": "public_buildings",
+      "familyId": "offices",
+      "squareMetresPerHour": 260,
+      "visitsPerWeek": [
+        3,
+        5
+      ],
+      "slots": {
+        "morning": 2,
+        "evening": 4
+      },
+      "zones": {
+        "centre": 3,
+        "industrial": 0,
+        "north": 2,
+        "south": 2,
+        "neighbour": 3
+      },
+      "floorIds": [
+        "hard",
+        "mixed"
+      ],
+      "certificationIds": [],
+      "recommendedAssetIds": [
+        "scrubber"
+      ],
+      "minimumReputation": 45,
+      "hardness": 1,
+      "strictness": 1.1,
+      "visitProbability": 0.08,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": true,
+      "customerNames": []
+    },
+    {
+      "serviceId": "co_ownership",
+      "familyId": "co_ownership",
+      "squareMetresPerHour": 210,
+      "visitsPerWeek": [
+        1,
+        2
+      ],
+      "slots": {
+        "morning": 5,
+        "evening": 1
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 0,
+        "north": 3,
+        "south": 1,
+        "neighbour": 3
+      },
+      "floorIds": [
+        "hard",
+        "mixed"
+      ],
+      "certificationIds": [],
+      "recommendedAssetIds": [
+        "color_carts"
+      ],
+      "minimumReputation": 0,
+      "hardness": 1.05,
+      "strictness": 1.15,
+      "visitProbability": 0.09,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": []
+    },
+    {
+      "serviceId": "medical_practices",
+      "familyId": "medical",
+      "squareMetresPerHour": 130,
+      "visitsPerWeek": [
+        2,
+        3,
+        5
+      ],
+      "slots": {
+        "morning": 2,
+        "evening": 5
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 0,
+        "north": 3,
+        "south": 1,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "hard"
+      ],
+      "certificationIds": [
+        "chemistry"
+      ],
+      "recommendedAssetIds": [
+        "color_carts"
+      ],
+      "minimumReputation": 52,
+      "hardness": 1,
+      "strictness": 1.6,
+      "visitProbability": 0.15,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": [
+        "Cabinet dentaire du Parc",
+        "Centre médical des Acacias",
+        "Kinés du Canal",
+        "Cabinet du Dr Lemaire",
+        "Polyclinique du Marché",
+        "Cabinet de pédiatrie Pas à Pas"
+      ]
+    },
+    {
+      "serviceId": "holiday_homes",
+      "familyId": "holiday_homes",
+      "squareMetresPerHour": 45,
+      "visitsPerWeek": [
+        1,
+        2
+      ],
+      "slots": {
+        "weekend": 1
+      },
+      "zones": {
+        "centre": 0,
+        "industrial": 0,
+        "north": 1,
+        "south": 7,
+        "neighbour": 1
+      },
+      "floorIds": [
+        "mixed",
+        "delicate"
+      ],
+      "certificationIds": [],
+      "recommendedAssetIds": [
+        "backpack_vacuum"
+      ],
+      "minimumReputation": 0,
+      "hardness": 1.2,
+      "strictness": 1.2,
+      "visitProbability": 0.08,
+      "linenKgPerVisit": 12,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": [
+        "Gîte des Trois Fontaines",
+        "Gîte du Vieux Pont",
+        "Gîte La Bergerie",
+        "Gîte Les Hautes Fagnettes",
+        "La Grange aux Hirondelles",
+        "Chalet du Bois Joli",
+        "Gîte du Moulin Sec",
+        "Domaine des Sapins"
+      ]
+    },
+    {
+      "serviceId": "food_industry",
+      "familyId": "industrial",
+      "squareMetresPerHour": 170,
+      "visitsPerWeek": [
+        3,
+        5
+      ],
+      "slots": {
+        "night": 4,
+        "evening": 1,
+        "morning": 1
+      },
+      "zones": {
+        "centre": 0,
+        "industrial": 7,
+        "north": 1,
+        "south": 0,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "hard"
+      ],
+      "certificationIds": [
+        "haccp",
+        "chemistry"
+      ],
+      "recommendedAssetIds": [
+        "ppe_kit"
+      ],
+      "minimumReputation": 58,
+      "hardness": 1.35,
+      "strictness": 1.5,
+      "visitProbability": 0.18,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": [
+        "Conserverie du Val",
+        "Biscuiterie Marlier",
+        "Ateliers du Saumon",
+        "Fromagerie des Trois Vallées",
+        "Boulangerie industrielle Delcourt",
+        "Salaisons du Condroz-Sud"
+      ]
+    },
+    {
+      "serviceId": "windows",
+      "familyId": "specials",
+      "squareMetresPerHour": 30,
+      "visitsPerWeek": [
+        0
+      ],
+      "slots": {
+        "morning": 3,
+        "midday": 3
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 2,
+        "north": 2,
+        "south": 1,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "glass"
+      ],
+      "certificationIds": [
+        "glass"
+      ],
+      "recommendedAssetIds": [
+        "pure_water"
+      ],
+      "minimumReputation": 0,
+      "hardness": 1.15,
+      "strictness": 1,
+      "visitProbability": 0,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": []
+    },
+    {
+      "serviceId": "post_construction",
+      "familyId": "specials",
+      "squareMetresPerHour": 22,
+      "visitsPerWeek": [
+        0
+      ],
+      "slots": {
+        "morning": 3,
+        "midday": 2
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 2,
+        "north": 2,
+        "south": 1,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "hard",
+        "delicate"
+      ],
+      "certificationIds": [
+        "vca"
+      ],
+      "recommendedAssetIds": [
+        "single_disc"
+      ],
+      "minimumReputation": 0,
+      "hardness": 1.35,
+      "strictness": 1.1,
+      "visitProbability": 0,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": [
+        "Entreprise générale Lorent",
+        "Rénovations Bastin",
+        "Construct & Fils",
+        "Maisons Hanssens",
+        "Atelier Toiture et Murs"
+      ]
+    },
+    {
+      "serviceId": "floor_care",
+      "familyId": "specials",
+      "squareMetresPerHour": 26,
+      "visitsPerWeek": [
+        0
+      ],
+      "slots": {
+        "evening": 3,
+        "weekend": 1
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 2,
+        "north": 2,
+        "south": 1,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "hard"
+      ],
+      "certificationIds": [
+        "chemistry"
+      ],
+      "recommendedAssetIds": [],
+      "minimumReputation": 45,
+      "hardness": 1.3,
+      "strictness": 1.1,
+      "visitProbability": 0,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": []
+    },
+    {
+      "serviceId": "carpets",
+      "familyId": "specials",
+      "squareMetresPerHour": 32,
+      "visitsPerWeek": [
+        0
+      ],
+      "slots": {
+        "evening": 3,
+        "midday": 1
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 2,
+        "north": 2,
+        "south": 1,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "carpet"
+      ],
+      "certificationIds": [],
+      "recommendedAssetIds": [],
+      "minimumReputation": 45,
+      "hardness": 1.15,
+      "strictness": 1,
+      "visitProbability": 0,
+      "linenKgPerVisit": 0,
+      "premium": null,
+      "isTenderOnly": false,
+      "customerNames": []
+    },
+    {
+      "serviceId": "disaster_cleaning",
+      "familyId": "extreme",
+      "squareMetresPerHour": 8,
+      "visitsPerWeek": [
+        0
+      ],
+      "slots": {
+        "morning": 3,
+        "midday": 2
+      },
+      "zones": {
+        "centre": 4,
+        "industrial": 2,
+        "north": 2,
+        "south": 1,
+        "neighbour": 2
+      },
+      "floorIds": [
+        "hard",
+        "mixed"
+      ],
+      "certificationIds": [
+        "vca",
+        "chemistry"
+      ],
+      "recommendedAssetIds": [
+        "ppe_kit"
+      ],
+      "minimumReputation": 50,
+      "hardness": 1.9,
+      "strictness": 1,
+      "visitProbability": 0,
+      "linenKgPerVisit": 0,
+      "premium": "extreme",
+      "isTenderOnly": false,
+      "customerNames": []
+    }
+  ],
+  "slots": [
+    {
+      "id": "morning",
+      "label": "Matin tôt",
+      "hours": "5 h à 8 h 30",
+      "premium": null,
+      "priceUplift": 0
+    },
+    {
+      "id": "midday",
+      "label": "Midi",
+      "hours": "10 h à 16 h",
+      "premium": null,
+      "priceUplift": 0
+    },
+    {
+      "id": "evening",
+      "label": "Soir",
+      "hours": "17 h à 21 h 30",
+      "premium": null,
+      "priceUplift": 0
+    },
+    {
+      "id": "night",
+      "label": "Nuit",
+      "hours": "22 h à 6 h",
+      "premium": "night",
+      "priceUplift": 0.14
+    },
+    {
+      "id": "weekend",
+      "label": "Week-end",
+      "hours": "samedi, 10 h à 16 h",
+      "premium": "saturday",
+      "priceUplift": 0.3
+    }
+  ],
+  "floors": [
+    {
+      "id": "hard",
+      "label": "Sol dur",
+      "rate": 1
+    },
+    {
+      "id": "mixed",
+      "label": "Sol dur et moquette",
+      "rate": 0.93
+    },
+    {
+      "id": "carpet",
+      "label": "Moquette",
+      "rate": 0.88
+    },
+    {
+      "id": "delicate",
+      "label": "Parquet ou marbre",
+      "rate": 0.85
+    },
+    {
+      "id": "glass",
+      "label": "Vitrage",
+      "rate": 1
+    }
+  ],
+  "clutters": [
+    {
+      "id": "clear",
+      "label": "Dégagé",
+      "rate": 1.1
+    },
+    {
+      "id": "normal",
+      "label": "Meublé",
+      "rate": 1
+    },
+    {
+      "id": "crowded",
+      "label": "Encombré",
+      "rate": 0.82
+    }
+  ],
+  "paces": [
+    {
+      "id": "careful",
+      "label": "Soignée",
+      "hours": 1.12,
+      "quality": 12
+    },
+    {
+      "id": "normal",
+      "label": "Normale",
+      "hours": 1,
+      "quality": 0
+    },
+    {
+      "id": "fast",
+      "label": "Serrée",
+      "hours": 0.88,
+      "quality": -15
+    }
+  ],
+  "zones": [
+    {
+      "id": "centre",
+      "label": "Centre-ville"
+    },
+    {
+      "id": "industrial",
+      "label": "Zoning industriel"
+    },
+    {
+      "id": "north",
+      "label": "Périphérie Nord"
+    },
+    {
+      "id": "south",
+      "label": "Campagne Sud"
+    },
+    {
+      "id": "neighbour",
+      "label": "Commune voisine"
+    }
+  ],
+  "travelMinutes": [
+    [
+      5,
+      10,
+      11,
+      19,
+      14
+    ],
+    [
+      10,
+      4,
+      14,
+      21,
+      16
+    ],
+    [
+      11,
+      14,
+      6,
+      26,
+      13
+    ],
+    [
+      19,
+      21,
+      26,
+      8,
+      22
+    ],
+    [
+      14,
+      16,
+      13,
+      22,
+      6
+    ]
+  ],
+  "travelKilometres": [
+    [
+      2,
+      6,
+      6,
+      16,
+      9
+    ],
+    [
+      6,
+      2,
+      9,
+      18,
+      11
+    ],
+    [
+      6,
+      9,
+      3,
+      22,
+      8
+    ],
+    [
+      16,
+      18,
+      22,
+      5,
+      17
+    ],
+    [
+      9,
+      11,
+      8,
+      17,
+      3
+    ]
+  ],
+  "gear": [
+    {
+      "assetId": "color_carts",
+      "floorIds": [],
+      "serviceIds": [],
+      "timeSaved": 0.02,
+      "quality": 5,
+      "strainSaved": 0.08
+    },
+    {
+      "assetId": "backpack_vacuum",
+      "floorIds": [
+        "carpet",
+        "mixed",
+        "delicate"
+      ],
+      "serviceIds": [],
+      "timeSaved": 0.05,
+      "quality": 1,
+      "strainSaved": 0.08
+    },
+    {
+      "assetId": "scrubber",
+      "floorIds": [
+        "hard"
+      ],
+      "serviceIds": [
+        "large_offices",
+        "public_buildings",
+        "food_industry"
+      ],
+      "timeSaved": 0.06,
+      "quality": 2,
+      "strainSaved": 0.1
+    },
+    {
+      "assetId": "ride_on_scrubber",
+      "floorIds": [
+        "hard"
+      ],
+      "serviceIds": [
+        "large_offices",
+        "public_buildings",
+        "food_industry"
+      ],
+      "timeSaved": 0.12,
+      "quality": 3,
+      "strainSaved": 0.1
+    },
+    {
+      "assetId": "pure_water",
+      "floorIds": [],
+      "serviceIds": [
+        "windows"
+      ],
+      "timeSaved": 0.22,
+      "quality": 4,
+      "strainSaved": 0.15
+    },
+    {
+      "assetId": "single_disc",
+      "floorIds": [
+        "hard"
+      ],
+      "serviceIds": [
+        "post_construction"
+      ],
+      "timeSaved": 0.08,
+      "quality": 3,
+      "strainSaved": 0.08
+    },
+    {
+      "assetId": "pressure_washer",
+      "floorIds": [],
+      "serviceIds": [
+        "post_construction",
+        "disaster_cleaning"
+      ],
+      "timeSaved": 0.06,
+      "quality": 2,
+      "strainSaved": 0.05
+    },
+    {
+      "assetId": "ppe_kit",
+      "floorIds": [],
+      "serviceIds": [
+        "disaster_cleaning",
+        "food_industry",
+        "post_construction"
+      ],
+      "timeSaved": 0,
+      "quality": 4,
+      "strainSaved": 0.2
+    }
+  ],
+  "ranges": [
+    {
+      "id": "ready",
+      "label": "Prêt à l'emploi",
+      "description": "Rien à doser, mais le plus cher à l'heure.",
+      "costPerHour": 1.45,
+      "wasteWithoutDoser": 0,
+      "strain": 1,
+      "quality": 0
+    },
+    {
+      "id": "concentrate",
+      "label": "Concentrés",
+      "description": "Économiques avec une centrale de dilution. Dosés à la main, un tiers part à l'égout.",
+      "costPerHour": 0.85,
+      "wasteWithoutDoser": 0.35,
+      "strain": 1.05,
+      "quality": -1
+    },
+    {
+      "id": "eco",
+      "label": "Gamme écolabel",
+      "description": "Un peu plus chère. Moins d'allergies, et exigée par certains marchés publics.",
+      "costPerHour": 1.6,
+      "wasteWithoutDoser": 0.05,
+      "strain": 0.85,
+      "quality": 2
+    }
+  ],
+  "facilities": [
+    {
+      "id": "home",
+      "label": "Coffre de voiture",
+      "description": "Gratuit. Peu de place et une suspension qui souffre.",
+      "monthlyRent": 0,
+      "capacity": {
+        "products": 180,
+        "hygiene": 60,
+        "linen": 12
+      },
+      "deliveryFee": 12,
+      "bulkDiscount": 0,
+      "vehicleWear": 1.2,
+      "allowsLaundry": false
+    },
+    {
+      "id": "box",
+      "label": "Box de stockage",
+      "description": "Stock centralisé et moins de livraisons.",
+      "monthlyRent": 95,
+      "capacity": {
+        "products": 700,
+        "hygiene": 300,
+        "linen": 60
+      },
+      "deliveryFee": 12,
+      "bulkDiscount": 0.04,
+      "vehicleWear": 1,
+      "allowsLaundry": false
+    },
+    {
+      "id": "depot",
+      "label": "Dépôt équipé",
+      "description": "Livraison sur palette et place pour une blanchisserie.",
+      "monthlyRent": 620,
+      "capacity": {
+        "products": 4000,
+        "hygiene": 2000,
+        "linen": 400
+      },
+      "deliveryFee": 0,
+      "bulkDiscount": 0.14,
+      "vehicleWear": 1,
+      "allowsLaundry": true
+    }
+  ],
+  "certifications": [
+    {
+      "id": "vca",
+      "label": "VCA, sécurité de base",
+      "description": "Exigée sur les chantiers et après sinistre.",
+      "cost": 260
+    },
+    {
+      "id": "chemistry",
+      "label": "Produits et code couleur",
+      "description": "Évite le mauvais produit au mauvais endroit.",
+      "cost": 160
+    },
+    {
+      "id": "glass",
+      "label": "Vitres et eau pure",
+      "description": "Vitrages sans traces ni rayures.",
+      "cost": 190
+    },
+    {
+      "id": "height",
+      "label": "Nacelle et travail en hauteur",
+      "description": "Façades et grands vitrages.",
+      "cost": 340
+    },
+    {
+      "id": "haccp",
+      "label": "HACCP alimentaire",
+      "description": "Exigée dans l'agroalimentaire et les cuisines.",
+      "cost": 210
+    },
+    {
+      "id": "first_aid",
+      "label": "Premiers secours",
+      "description": "Réduit la gravité des accidents.",
+      "cost": 180
+    }
+  ],
+  "benefits": [
+    {
+      "id": "eco_vouchers",
+      "label": "Éco-chèques",
+      "description": "Versés en juin, au prorata du temps de travail.",
+      "morale": 3,
+      "departure": 0.92
+    },
+    {
+      "id": "meal_vouchers",
+      "label": "Chèques-repas au maximum",
+      "description": "Au-dessus du minimum prévu par le secteur.",
+      "morale": 6,
+      "departure": 0.82
+    },
+    {
+      "id": "loyalty_bonus",
+      "label": "Prime de fidélité",
+      "description": "Versée en décembre, selon l'ancienneté.",
+      "morale": 4,
+      "departure": 0.75
+    },
+    {
+      "id": "work_phone",
+      "label": "Téléphone professionnel",
+      "description": "Utile aussi pour le pointage.",
+      "morale": 2,
+      "departure": 0.97
+    },
+    {
+      "id": "workwear",
+      "label": "Tenues fournies et lavées",
+      "description": "Remplace l'indemnité d'entretien due à chacun.",
+      "morale": 2,
+      "departure": 0.97
+    }
+  ],
+  "tenderBuyers": [
+    {
+      "id": "municipality",
+      "customerNames": [
+        "Maison communale de Val-Ombré",
+        "Commune de Hautefontaine",
+        "Administration communale de Rivebois"
+      ],
+      "label": "Commune",
+      "minimumReputation": 55,
+      "minimumMonths": 6,
+      "needsEcoRange": true,
+      "certificationIds": [],
+      "weights": {
+        "price": 50,
+        "quality": 35,
+        "reactivity": 15
+      },
+      "monthlyHours": {
+        "min": 55,
+        "max": 125
+      }
+    },
+    {
+      "id": "school",
+      "customerNames": [
+        "École communale des Tilleuls",
+        "Athénée du Vieux Moulin",
+        "École fondamentale du Bois"
+      ],
+      "label": "École",
+      "minimumReputation": 52,
+      "minimumMonths": 6,
+      "needsEcoRange": true,
+      "certificationIds": [
+        "chemistry"
+      ],
+      "weights": {
+        "price": 45,
+        "quality": 35,
+        "reactivity": 20
+      },
+      "monthlyHours": {
+        "min": 50,
+        "max": 110
+      }
+    },
+    {
+      "id": "welfare",
+      "customerNames": [
+        "CPAS de Hautefontaine",
+        "CPAS de Rivebois",
+        "Maison de repos du CPAS"
+      ],
+      "label": "CPAS",
+      "minimumReputation": 58,
+      "minimumMonths": 12,
+      "needsEcoRange": false,
+      "certificationIds": [
+        "chemistry",
+        "haccp"
+      ],
+      "weights": {
+        "price": 40,
+        "quality": 45,
+        "reactivity": 15
+      },
+      "monthlyHours": {
+        "min": 60,
+        "max": 130
+      }
+    },
+    {
+      "id": "sports",
+      "customerNames": [
+        "Centre sportif de Rivebois",
+        "Hall omnisports communal",
+        "Piscine intercommunale"
+      ],
+      "label": "Salle sportive",
+      "minimumReputation": 50,
+      "minimumMonths": 6,
+      "needsEcoRange": false,
+      "certificationIds": [
+        "vca"
+      ],
+      "weights": {
+        "price": 60,
+        "quality": 25,
+        "reactivity": 15
+      },
+      "monthlyHours": {
+        "min": 45,
+        "max": 95
+      }
+    }
+  ],
+  "settings": {
+    "marketUplift": 0.115,
+    "maximumHoursPerVisit": 3.6,
+    "travel": {
+      "automaticSharing": 0.1,
+      "flyingTeamSharing": 0.6,
+      "maximumStops": 4,
+      "vehicleCostPerKm": 0.28,
+      "commuteKilometres": 8,
+      "bikeMinutesFactor": 1.3,
+      "bikeMaximumKilometres": 10
+    },
+    "supplies": {
+      "hygienePerSquareMetre": 0.04,
+      "hygieneUnitCost": 0.9,
+      "resaleMargin": 0.2,
+      "leadDays": 2,
+      "reorderDays": 6,
+      "emergencyPriceFactor": 2.2,
+      "stockOutQuality": -3,
+      "doserAssetId": "dosing_station"
+    },
+    "laundry": {
+      "assetId": "laundry_line",
+      "microfibreKgPerHour": 0.1,
+      "externalCostPerKg": 2.4,
+      "inHouseCostPerKg": 0.75,
+      "linenUnitKg": 5
+    },
+    "clocking": {
+      "paperMinutesPerDay": {
+        "min": 5,
+        "max": 15
+      },
+      "softwareMinutesPerDay": 2,
+      "softwareMonthlyBase": 19,
+      "softwareMonthlyPerUser": 5,
+      "checkedLeakFactor": 0.4,
+      "checkEnergy": 3,
+      "tracedExtrasShare": 0.006,
+      "paperDisputeProbability": 0.04,
+      "paperFineProbability": 0.45
+    },
+    "owner": {
+      "office": {
+        "dailyHours": 2.5,
+        "dailyEnergy": 0.35
+      },
+      "mixed": {
+        "dailyHours": 6,
+        "dailyEnergy": 0
+      },
+      "field": {
+        "dailyHours": 8.5,
+        "dailyEnergy": -0.9
+      }
+    },
+    "quality": {
+      "base": 66,
+      "certified": 8,
+      "uncertified": -12,
+      "missingGear": -6,
+      "dedicatedTeam": 5,
+      "software": 3,
+      "strainWeight": 0.12,
+      "shortfallWeight": 60,
+      "high": 80,
+      "low": 52,
+      "visitReputation": 2,
+      "referralProbability": 0.3
+    },
+    "strain": {
+      "monthlyGain": 14,
+      "recoveryRate": 0.35,
+      "sicknessWeight": 0.9,
+      "injuryThreshold": 55,
+      "injuryProbability": 0.06,
+      "injuryDays": 14,
+      "accidentDailyProbability": 0.00035,
+      "accidentDays": {
+        "min": 3,
+        "max": 12
+      },
+      "insurancePerIncident": 28,
+      "maximumInsuredIncidents": 5
+    },
+    "pool": {
+      "flyingWagePremium": 0.06,
+      "studentHourlyGross": 14.8,
+      "studentProductivity": 0.85,
+      "studentWeeklyHours": [
+        8,
+        12,
+        16
+      ],
+      "maximumStudents": 3,
+      "studentNames": [
+        "Lina",
+        "Noah",
+        "Jade",
+        "Milan",
+        "Eline",
+        "Sacha",
+        "Robin",
+        "Nour"
+      ],
+      "agencyHourlyCost": 39.5,
+      "agencyProductivity": {
+        "min": 0.75,
+        "max": 1
+      },
+      "agencyDailyHours": 7.4,
+      "agencyDays": [
+        1,
+        5,
+        10
+      ],
+      "extraHoursChoices": [
+        0,
+        12,
+        20
+      ]
+    },
+    "benefitCosts": {
+      "mealVoucherEmployerShare": 6,
+      "phoneMonthly": 14,
+      "workwearMonthly": 9,
+      "loyaltyRatePerYear": 0.1
+    },
+    "renegotiation": {
+      "increase": 0.08,
+      "cooldownDays": 180
+    },
+    "planning": {
+      "familiarityGain": 0.08,
+      "splitShiftMorale": -3,
+      "shortNoticeMorale": -4,
+      "rotationWindowHours": 6,
+      "rotationQualityLoss": -6
+    },
+    "takeover": {
+      "seniorityYears": {
+        "min": 1,
+        "max": 11
+      },
+      "wagePremium": {
+        "min": 0.01,
+        "max": 0.07
+      },
+      "refusalMonths": 1.5
+    },
+    "tenders": {
+      "monthlyProbability": 0.65,
+      "maximumOpen": 3,
+      "openDays": {
+        "min": 21,
+        "max": 40
+      },
+      "durationMonths": [
+        12,
+        24,
+        36
+      ],
+      "rivals": {
+        "min": 2,
+        "max": 3
+      },
+      "rivalPrice": {
+        "min": 0.86,
+        "max": 1.04
+      },
+      "rivalQuality": {
+        "min": 0.4,
+        "max": 0.85
+      },
+      "longTermShare": 0.35,
+      "paymentReliability": 0.96,
+      "rivalNames": [
+        "Net & Cie",
+        "ProClean Meuse",
+        "Brillance Services",
+        "Sanipure",
+        "Clair et Net SRL"
+      ],
+      "quietDays": 30
+    },
+    "audit": {
+      "profitableHourlyMargin": 5,
+      "historyMonths": 6
+    }
+  }
+}

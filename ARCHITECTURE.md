@@ -16,13 +16,14 @@ simulateur-d-entrepreneur-belge-en-apk/
 │   ├── voices/*.mp3                à déposer : voix ElevenLabs pré-générées
 │   └── sfx/*.mp3                   à déposer
 └── src/
-    ├── types/game.ts               ✔   tous les contrats de données
+    ├── types/game.ts, cleaning.ts  ✔   tous les contrats de données
     ├── data/
     │   ├── laws/
     │   │   ├── belgium.json        ✔   taux et seuils, avec fiabilité et note
     │   │   └── index.ts            ✔   contrôle du JSON à la compilation
     │   ├── sectors/
     │   │   ├── cleaning.json       ✔   CP 121
+    │   │   ├── cleaningDeep.json   ✔   module nettoyage : familles, zones, cadences, stock, avantages, marchés
     │   │   ├── landscaping.json    ✔   CP 145.04
     │   │   ├── transport.json      ✔   CP 140.03
     │   │   ├── construction.json   ✔   CP 124
@@ -31,9 +32,23 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── commonEvents.json       ✔   aléas communs à tous les secteurs
     │   ├── dilemmas.json, teamEvents.json ✔ histoires, choix et suites
     │   ├── traits, rivals, news, goals, badges, lifestyle (.json) ✔ étape 7
+    │   ├── cleaningStories.json, cleaningEvents.json ✔ aléas propres au nettoyage
     │   ├── life.ts                 ✔   contrôle de ces fichiers
     │   └── audioManifest.ts        ✔   sons, transcriptions, déclencheurs
     ├── engine/                     fonctions pures, sans React (sauf audio.ts et storage.ts)
+    │   ├── cleaning/               ✔   module nettoyage ; inactif si `state.cleaning` vaut null
+    │   │   ├── index.ts            ✔   crochets appelés par le moteur commun
+    │   │   ├── core.ts             ✔   contexte, zones, tirages propres au module
+    │   │   ├── quote.ts            ✔   devis technique et accès aux spécialités
+    │   │   ├── planning.ts         ✔   tournées, affectations, horaires
+    │   │   ├── costs.ts            ✔   coût horaire, primes, indemnités
+    │   │   ├── supplies.ts         ✔   stock, dépôt, blanchisserie
+    │   │   ├── workforce.ts        ✔   renforts, avantages, formations, pénibilité
+    │   │   ├── quality.ts          ✔   note par chantier, visites, plaintes
+    │   │   ├── audit.ts            ✔   marge réelle, pointage, indicateurs
+    │   │   ├── takeover.ts         ✔   reprise du personnel
+    │   │   ├── tenders.ts          ✔   marchés publics
+    │   │   └── cleaning.test.ts    ✔   tests de l'étape 8
     │   ├── simulation.ts           ✔   boucle journalière
     │   ├── simulation.test.ts      ✔
     │   ├── newGame.ts              ✔   état initial
@@ -86,6 +101,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     ├── ui/
     │   ├── components/             ✔   HUD, onglets, panneaux, message vocal
     │   ├── screens/                ✔   accueil, tableau de bord, contrats, équipe, banque, réglages
+    │   ├── cleaning/               ✔   audit, planning, pointage, stock, renforts, spécialités, marchés publics
     │   └── charts/                 ✔   Recharts, chargé à la première ouverture de Banque
     ├── main.tsx, App.tsx           ✔
     └── index.css                   ✔   Tailwind, couleurs et safe-area

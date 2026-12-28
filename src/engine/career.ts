@@ -1,8 +1,9 @@
 /** Compteurs de carrière, objectifs actifs et badges. */
 import { badges, goals } from "../data/life";
-import type { ActiveGoal, CareerStats, GameState, GoalTemplate, Metric } from "../types/game";
+import type { ActiveGoal, CareerStats, GameState, GoalTemplate, Metric, SectorId } from "../types/game";
 import { isEmployedOn } from "./belgianPayroll";
 import { daysBetween, monthOf, yearOf } from "./calendar";
+import { cleaningMetric } from "./cleaning";
 import { applyEffects } from "./eventTemplates";
 import { updateLife, ZEN_ENERGY } from "./life";
 import { sumCents } from "./money";
@@ -17,7 +18,11 @@ const WINTER_START = "12-01";
 const WINTER_END = "03-01";
 
 /** Compteurs : l'objectif part de la valeur du jour. Les autres mesures sont des niveaux à atteindre. */
-const COUNTERS: readonly Metric[] = ["signed", "recurring_signed", "missions", "collected", "vat_on_time", "winters", "profit_years"];
+const COUNTERS: readonly Metric[] = ["signed", "recurring_signed", "missions", "collected", "vat_on_time", "winters", "profit_years", "public_contracts", "holiday_home_rotations"];
+
+/** Liste vide = tous les secteurs. */
+export const isForSector = (sectors: readonly SectorId[], { company }: Pick<GameState, "company">): boolean =>
+  sectors.length === 0 || sectors.includes(company.sectorId);
 
 const eventNumber = (id: string): number => Number(id.slice(id.lastIndexOf("-") + 1));
 
@@ -55,7 +60,7 @@ export const countMission = (state: GameState): GameState =>
   updateLife(state, { stats: { ...state.life.stats, missions: state.life.stats.missions + 1 } });
 
 /** Valeur d'une mesure ; les montants sont en euros. */
-export function metricValue(state: GameState, metric: Metric): number {
+export function metricValue(state: GameState, metric: Metric, config: EngineConfig): number {
   const { life, monthlyMetrics, finances, company, currentDate } = state;
   const { stats, personal } = life;
   switch (metric) {
@@ -104,6 +109,8 @@ export function metricValue(state: GameState, metric: Metric): number {
       return stats.zenSince === null ? 0 : daysBetween(stats.zenSince, currentDate);
     case "premises":
       return personal.ownedItemIds.includes("premises") ? 1 : 0;
+    default:
+      return cleaningMetric(state, metric, config);
   }
 }
 
@@ -116,26 +123,26 @@ export interface GoalProgress {
   readonly isReached: boolean;
 }
 
-const progressOf = (state: GameState, goal: ActiveGoal, template: GoalTemplate): GoalProgress => {
-  const value = metricValue(state, template.metric) - goal.baseline;
+const progressOf = (state: GameState, goal: ActiveGoal, template: GoalTemplate, config: EngineConfig): GoalProgress => {
+  const value = metricValue(state, template.metric, config) - goal.baseline;
   // Un objectif qui revient est chaque fois plus ambitieux.
   const target = template.target * (1 + (state.life.completedGoals[template.id] ?? 0));
   return { goal, template, target, value: Math.min(target, Math.max(0, value)), isReached: value >= target };
 };
 
-export const goalProgress = (state: GameState): readonly GoalProgress[] =>
+export const goalProgress = (state: GameState, config: EngineConfig): readonly GoalProgress[] =>
   state.life.goals.flatMap((goal) => {
     const template = goals.find(({ id }) => id === goal.id);
-    return template === undefined ? [] : [progressOf(state, goal, template)];
+    return template === undefined ? [] : [progressOf(state, goal, template, config)];
   });
 
-const newGoal = (state: GameState, { id, metric }: GoalTemplate): ActiveGoal => ({
+const newGoal = (state: GameState, { id, metric }: GoalTemplate, config: EngineConfig): ActiveGoal => ({
   id,
   startedOn: state.currentDate,
-  baseline: COUNTERS.includes(metric) ? metricValue(state, metric) : 0,
+  baseline: COUNTERS.includes(metric) ? metricValue(state, metric, config) : 0,
 });
 
-function isOffered(state: GameState, template: GoalTemplate): boolean {
+function isOffered(state: GameState, template: GoalTemplate, config: EngineConfig): boolean {
   const { company, life, currentDate } = state;
   const { id, sectors, months, legalForm, offeredFrom, metric, target, isRepeatable } = template;
   const timesDone = life.completedGoals[id] ?? 0;
@@ -145,24 +152,24 @@ function isOffered(state: GameState, template: GoalTemplate): boolean {
   if (legalForm !== null && legalForm !== company.legalForm) return false;
   if (metric === "winters" && company.foundedOn > `${yearOf(currentDate) - (monthOf(currentDate) < 3 ? 1 : 0)}-${WINTER_START}`) return false;
   // Un dividende suppose un premier exercice clôturé en bénéfice.
-  if (metric === "dividends" && metricValue(state, "profit_years") === 0) return false;
-  const value = metricValue(state, metric);
+  if (metric === "dividends" && metricValue(state, "profit_years", config) === 0) return false;
+  const value = metricValue(state, metric, config);
   if (offeredFrom !== null && value < offeredFrom) return false;
   return COUNTERS.includes(metric) || value < target;
 }
 
 /** Garde trois objectifs : d'abord ceux jamais atteints, dans l'ordre du fichier. */
-export function refillGoals(state: GameState): GameState {
+export function refillGoals(state: GameState, config: EngineConfig): GameState {
   let next = updateLife(state, {
     goals: state.life.goals.filter(({ startedOn }) => daysBetween(startedOn, state.currentDate) < GOAL_LIFETIME_DAYS),
   });
   const timesDone = ({ id }: GoalTemplate): number => state.life.completedGoals[id] ?? 0;
   const expired = new Set(state.life.goals.filter((goal) => !next.life.goals.includes(goal)).map(({ id }) => id));
   const offered = goals
-    .filter((template) => !expired.has(template.id) && isOffered(next, template))
+    .filter((template) => !expired.has(template.id) && isOffered(next, template, config))
     .sort((a, b) => timesDone(a) - timesDone(b));
   for (const template of offered.slice(0, Math.max(0, ACTIVE_GOALS - next.life.goals.length))) {
-    next = updateLife(next, { goals: [...next.life.goals, newGoal(next, template)] });
+    next = updateLife(next, { goals: [...next.life.goals, newGoal(next, template, config)] });
   }
   return next;
 }
@@ -170,7 +177,7 @@ export function refillGoals(state: GameState): GameState {
 /** Chaque soir : objectifs atteints, badges gagnés, puis nouveaux objectifs. */
 export function reviewCareer(state: GameState, config: EngineConfig): GameState {
   if (state.company.status === "bankrupt") return state;
-  const rewarded = goalProgress(state)
+  const rewarded = goalProgress(state, config)
     .filter(({ isReached }) => isReached)
     .reduce((current, { template }) => {
       const { life } = current;
@@ -190,7 +197,7 @@ export function reviewCareer(state: GameState, config: EngineConfig): GameState 
 
   const held = new Set(rewarded.life.badges.map(({ id }) => id));
   const decorated = badges
-    .filter(({ id, metric, target }) => !held.has(id) && metricValue(rewarded, metric) >= target)
+    .filter(({ id, metric, target, sectors }) => !held.has(id) && isForSector(sectors, state) && metricValue(rewarded, metric, config) >= target)
     .reduce(
       (current, { id, title, description }) =>
         raiseEvent(updateLife(current, { badges: [...current.life.badges, { id, earnedOn: current.currentDate }] }), {
@@ -202,5 +209,5 @@ export function reviewCareer(state: GameState, config: EngineConfig): GameState 
         }),
       rewarded,
     );
-  return refillGoals(decorated);
+  return refillGoals(decorated, config);
 }

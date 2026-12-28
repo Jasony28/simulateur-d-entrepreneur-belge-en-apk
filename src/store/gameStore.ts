@@ -44,6 +44,8 @@ export interface GameStore {
   readonly resetGame: () => Promise<void>;
   readonly saveNow: () => Promise<void>;
 
+  /** Exécute une action du moteur propre à un secteur. */
+  readonly act: (action: (game: GameState, config: EngineConfig) => GameState) => void;
   readonly advance: (days: number) => void;
   readonly advanceToNextEvent: () => void;
   readonly buyLifestyle: (itemId: string) => void;
@@ -181,6 +183,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
       if (get().saveStatus === "idle") set({ saveStatus: "saved" });
     },
 
+    act: (action) => apply(action, true),
     advance: (days) => {
       const before = get().game;
       apply((game, config) => advanceDays(game, days, config).state, true);

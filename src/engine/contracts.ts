@@ -16,6 +16,12 @@ import type {
   VatTreatment,
 } from "../types/game";
 import { acquireAsset, missingAssets } from "./assets";
+import { startCleaning } from "./cleaning";
+import { recordDay, recordRevenue, reworkToday } from "./cleaning/audit";
+import { describeOpportunity, isOfferedByMarket } from "./cleaning/quote";
+import { offerTakeover, releaseStaff } from "./cleaning/takeover";
+import { releaseDeposit } from "./cleaning/tenders";
+import { fieldCapacity, ownerFieldHours } from "./cleaning/workforce";
 import { fullTimeMonthlyGross, socialContributions } from "./belgianPayroll";
 import { determineVatTreatment, vatOn } from "./belgianTax";
 import {
@@ -88,7 +94,7 @@ export function openForBusiness(state: GameState, config: EngineConfig): GameSta
     },
   );
   const fuelPrice = mechanicOf(config.sector, "fuel_clause")?.startingFuelPrice ?? null;
-  let next: GameState = { ...equipped, operations: { ...equipped.operations, fuelPrice } };
+  let next: GameState = startCleaning({ ...equipped, operations: { ...equipped.operations, fuelPrice } }, config);
   for (let index = 0; index < market.startingOpportunities; index += 1) next = addOpportunity(next, config, true);
   return next;
 }
@@ -180,10 +186,11 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
   const { sector, law } = config;
   const { market } = sector;
   const dice = createDice(state.rngState);
+  const offered = sector.services.filter(({ id }) => isOfferedByMarket(state, id, config));
   const service = dice.pick(
     onlyFeasible
-      ? sector.services.filter((candidate) => isFeasible(state, candidate, config))
-      : sector.services.filter((candidate) => isTrusted(state, candidate, config)),
+      ? offered.filter((candidate) => isFeasible(state, candidate, config))
+      : offered.filter((candidate) => isTrusted(state, candidate, config)),
   );
   const kind = service && dice.pick(service.customerKinds);
   if (service === undefined || kind === undefined) return state;
@@ -234,13 +241,14 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
     negotiationRound: 0,
     customerCounterOffer: roundPrice(marketPrice * dice.between(market.customerBudget)),
   };
-  return {
+  const added: GameState = {
     ...state,
     rngState: dice.state(),
     nextId: state.nextId + 2,
     customers: [...state.customers, customer],
     quotes: [...state.quotes, quote],
   };
+  return describeOpportunity(added, quote, config);
 }
 
 /** Demande sérieuse : réalisable, au prix du marché, d'un client fiable. */
@@ -395,6 +403,7 @@ export function winContract(state: GameState, quote: Quote, config: EngineConfig
   );
   const signed = emitInvoice(prospected, contract, contract.depositInvoiced, depositTerm, config);
   if (!hasTransfer) return signed;
+  if (signed.cleaning !== null) return offerTakeover(signed, contract, config);
   return raiseTemplateEvent(signed, transfer.eventTemplateId, contract.id, customerName(state, quote.customerId), config);
 }
 
@@ -435,9 +444,10 @@ export function dailyCapacityHours(state: GameState, date: IsoDate, config: Engi
         bonus,
     );
   const pace = boostFactor(state, "productivity");
-  const everyone = [isOwnerOff(state, date) ? 0 : market.ownerDailyHours, ...staffHours].map((hours) => hours * pace);
+  const ownerHours = ownerFieldHours(state, market.ownerDailyHours, config);
+  const everyone = [isOwnerOff(state, date) ? 0 : ownerHours, ...staffHours].map((hours) => hours * pace);
   const driving = mechanicOf(config.sector, "driving_time");
-  if (driving === undefined) return sumHours(everyone);
+  if (driving === undefined) return fieldCapacity(state, date, sumHours(everyone), config);
 
   // Un véhicule par chauffeur : sans véhicule libre, le chauffeur ne produit rien.
   const vehicles = state.assets.filter((asset) => asset.kind === "vehicle" && isInService(asset, date)).length;
@@ -547,12 +557,15 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
   const { currentDate } = state;
   if (!isBusinessDay(currentDate, config.law)) return state;
 
-  let capacity = dailyCapacityHours(state, currentDate, config);
+  const available = dailyCapacityHours(state, currentDate, config);
+  const rework = reworkToday(state, available);
+  let capacity = available - rework;
   // Les intempéries limitent le travail extérieur ; l'intérieur continue avec l'équipe présente.
   let outdoorCapacity = isWeatherStopped(state) ? capacity * (1 - config.sector.weatherSensitivity) : capacity;
   const fleetHours = dailyFleetHours(state, config);
   const fullCapacity = capacity;
-  const rework = mechanicOf(config.sector, "rework");
+  const defects = mechanicOf(config.sector, "rework");
+  const hoursByContract = new Map<string, number>();
   const dice = createDice(state.rngState);
   const defective: ClientContract[] = [];
   const worked = new Map<string, ClientContract>();
@@ -573,16 +586,17 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
           hoursNeededToday(contract, currentDate, config),
         );
     capacity -= hours;
+    hoursByContract.set(contract.id, hours);
     if (vehicle !== undefined && vehicleHours !== undefined) fleetHours.set(vehicle, vehicleHours - hours);
     if (isOutdoor) outdoorCapacity -= hours;
     const completedHours = contract.completedHours + hours;
     const progressed: ClientContract = { ...contract, status: "active", completedHours };
     const isDelivered = contract.billing !== "monthly_recurring" && hoursLeft(progressed) <= 0.001;
     // À la première livraison, des défauts peuvent imposer des heures non facturées.
-    const isFirstDelivery = isDelivered && contract.reworkHours === null && rework !== undefined;
+    const isFirstDelivery = isDelivered && contract.reworkHours === null && defects !== undefined;
     const reworkHours =
-      isFirstDelivery && dice.roll() < rework.probability * errorFactor(state)
-        ? Math.ceil(contract.requiredHours * dice.between(rework.hoursShare))
+      isFirstDelivery && dice.roll() < defects.probability * errorFactor(state)
+        ? Math.ceil(contract.requiredHours * dice.between(defects.hoursShare))
         : (contract.reworkHours ?? (isDelivered ? 0 : null));
     const isFinished = isDelivered && reworkHours === (contract.reworkHours ?? 0);
     if (isDelivered && !isFinished) defective.push(contract);
@@ -597,7 +611,8 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
     rngState: dice.state(),
     contracts: state.contracts.map((contract) => worked.get(contract.id) ?? contract),
   };
-  return defective.reduce((current, contract) => reportDefect(current, contract, config), progressed);
+  const recorded = recordDay(progressed, hoursByContract, rework, config);
+  return defective.reduce((current, contract) => reportDefect(current, contract, config), recorded);
 }
 
 /** Défauts à la livraison : fournitures à racheter et heures à votre charge. */
@@ -663,7 +678,7 @@ function invoiceContract(state: GameState, contract: ClientContract, config: Eng
   const dueOn = addDays(state.currentDate, config.law.invoicing.defaultPaymentTermDays.value);
   return directCosts(state, service, workAmount, contract.quantities, share, config).reduce(
     (current, cost) => buyOnCredit(current, { ...cost, dueOn }, config.law),
-    invoiced,
+    recordRevenue(invoiced, contract, workAmount),
   );
 }
 
@@ -776,8 +791,9 @@ function refundDeposit(state: GameState, contract: ClientContract, { law }: Engi
   return recordExpense(addAccruals(owed, { outputVat: -vat }), net);
 }
 
-function loseContract(state: GameState, contract: ClientContract, reason: string, config: EngineConfig): GameState {
-  const ended = replaceContract(refundDeposit(changeReputation(state, -8), contract, config), {
+export function loseContract(state: GameState, contract: ClientContract, reason: string, config: EngineConfig): GameState {
+  const left = releaseDeposit(releaseStaff(state, contract, config), contract.id);
+  const ended = replaceContract(refundDeposit(changeReputation(left, -8), contract, config), {
     ...contract,
     status: "terminated",
     endsOn: state.currentDate,

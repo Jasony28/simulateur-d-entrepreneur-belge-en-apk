@@ -9,6 +9,8 @@
  * - tout l'état est sérialisable en JSON et immuable.
  */
 
+import type { CleaningConfig, CleaningEffect, CleaningState } from "./cleaning";
+
 // ---------------------------------------------------------------------------
 // Primitives
 // ---------------------------------------------------------------------------
@@ -215,6 +217,41 @@ export interface LawConfig {
     readonly overloadFineMax: LawParam<Euros>;
     readonly privacyFineMin: LawParam<Euros>;
     readonly privacyFineMax: LawParam<Euros>;
+  };
+  /** Règles et montants de la CP 121, modifiables par CCT. */
+  readonly cleaning: {
+    readonly nightPremiumPerHour: LawParam<Euros>;
+    readonly saturdayPremiumRate: LawParam<Rate>;
+    readonly sundayPremiumRate: LawParam<Rate>;
+    readonly extremePremiumRate: LawParam<Rate>;
+    readonly yearEndReferenceStart: LawParam<MonthDay>;
+    readonly yearEndPaymentMonth: LawParam<number>;
+    readonly mealVoucherEmployerShare: LawParam<Euros>;
+    readonly mealVoucherEmployerMaximum: LawParam<Euros>;
+    readonly ecoVoucherYearlyMaximum: LawParam<Euros>;
+    readonly workwearWeeklyAllowance: LawParam<Euros>;
+    readonly carAllowancePerKm: LawParam<Euros>;
+    readonly bicycleAllowancePerKm: LawParam<Euros>;
+    readonly minimumShiftHours: LawParam<number>;
+    readonly takeoverMinimumSeniorityMonths: LawParam<number>;
+    readonly scheduleFineMin: LawParam<Euros>;
+    readonly scheduleFineMax: LawParam<Euros>;
+  };
+  readonly partTime: {
+    readonly scheduleNoticeBusinessDays: LawParam<number>;
+    readonly extraHoursMonthlyCredit: LawParam<number>;
+    readonly extraHoursPremiumRate: LawParam<Rate>;
+  };
+  readonly students: {
+    readonly yearlyHours: LawParam<number>;
+    readonly employerRate: LawParam<Rate>;
+    readonly studentRate: LawParam<Rate>;
+  };
+  readonly publicProcurement: {
+    readonly depositRate: LawParam<Rate>;
+    readonly depositThreshold: LawParam<Euros>;
+    readonly paymentTermDays: LawParam<number>;
+    readonly longPaymentTermDays: LawParam<number>;
   };
   readonly lateCharges: {
     readonly vatInterestRate: LawParam<Rate>;
@@ -511,6 +548,8 @@ export interface SectorConfig {
   readonly stories: readonly StoryTemplate[];
   readonly startingCapital: { readonly recommended: Euros; readonly minimum: Euros };
   readonly market: MarketConfig;
+  /** Simulation détaillée du nettoyage ; absente des autres secteurs. */
+  readonly cleaning?: CleaningConfig;
 }
 
 // ---------------------------------------------------------------------------
@@ -910,6 +949,8 @@ export type LedgerCategory =
   | "loan"
   | "owner_draw"
   | "dividend"
+  /** Cautionnement d'un marché public, bloqué puis rendu : ce n'est pas une charge. */
+  | "deposit"
   | LiabilityKind;
 
 /** Mouvement bancaire. La somme du journal égale toujours le solde bancaire. */
@@ -1039,6 +1080,7 @@ export interface ScaledAmount {
 
 /** Montants en euros : les effets viennent des fichiers de données. */
 export type EventEffect =
+  | CleaningEffect
   | {
       readonly kind: "cost";
       readonly label: string;
@@ -1123,6 +1165,14 @@ export type EventRequirement =
   | "running_contract"
   | "two_employees"
   | "loyal_employee"
+  /** Chantiers de nettoyage en cours, par nature. */
+  | "holiday_home_site"
+  | "sensitive_site"
+  | "food_site"
+  | "early_office_site"
+  | "loyal_site"
+  | "largest_site"
+  | "delicate_floor_site"
   | "fuel";
 
 export interface EventChoice {
@@ -1296,7 +1346,16 @@ export type Metric =
   | "rival_lead"
   | "vat_clean_days"
   | "zen_days"
-  | "premises";
+  | "premises"
+  | "public_contracts"
+  | "sink_free_months"
+  | "in_house_laundry"
+  | "holiday_home_rotations"
+  | "tracked_fleet"
+  | "certifications"
+  | "planned_sites"
+  | "service_quality"
+  | "hourly_margin";
 
 export interface GoalTemplate {
   readonly id: string;
@@ -1319,6 +1378,8 @@ export interface BadgeTemplate {
   readonly description: string;
   readonly metric: Metric;
   readonly target: number;
+  /** Vide = tous les secteurs. */
+  readonly sectors: readonly SectorId[];
 }
 
 export interface Boost {
@@ -1437,6 +1498,8 @@ export interface GameState {
   readonly ledger: readonly LedgerEntry[];
   readonly monthlyMetrics: readonly MonthlyMetrics[];
   readonly life: Life;
+  /** null hors du secteur du nettoyage. */
+  readonly cleaning: CleaningState | null;
 }
 
 export interface SaveFile {

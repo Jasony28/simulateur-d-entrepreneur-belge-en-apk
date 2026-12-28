@@ -55,6 +55,20 @@ ligne ici.
 | `insolvency.paymentDefaultDaysBeforeWarning` | 30 | days | L'aveu de faillite doit être fait dans le mois de la cessation de paiements : le jeu demande une décision à ce moment. |
 | `temporaryUnemployment.weatherEmployerDailySupplement` | 5.41 | EUR/day | Supplément employeur par jour de chômage temporaire (5,41 depuis le 01/09/2026 selon une source, 5,31 avant). Règles propres à la CP 124 : une partie des heures perdues reste à charge de l'employeur, non modélisé. |
 | `transport.extraVehicleCapacity` | 5000 | EUR/vehicle | Capacité à prouver pour chaque véhicule supplémentaire. |
+| `cleaning.nightPremiumPerHour` | 3.049 | EUR/hour | CP 121, travail entre 22 h et 6 h. 2,983 en 2025 ; montant 2026 lu dans un barème dont les libellés étaient peu lisibles. |
+| `cleaning.saturdayPremiumRate` | 0.25 | rate | CP 121 : sursalaire du samedi selon les barèmes ACCG 2026. Conditions exactes non relues. |
+| `cleaning.sundayPremiumRate` | 1 | rate | CP 121 : 100 % les dimanches et jours fériés selon les barèmes ACCG 2026. Conditions exactes non relues. |
+| `cleaning.ecoVoucherYearlyMaximum` | 250 | EUR/year | Maximum exonéré par an, à temps plein. Avenir des éco-chèques en discussion. |
+| `cleaning.workwearWeeklyAllowance` | 2.466 | EUR/week | CP 121, catégorie 1A, entretien des vêtements de travail au 01/01/2026. Due si l'employeur ne les lave pas. |
+| `cleaning.carAllowancePerKm` | 0.1929 | EUR/km | CP 121 : indemnité de mobilité avec sa propre voiture (brochure ACCG 2025-2026). |
+| `cleaning.bicycleAllowancePerKm` | 0.36 | EUR/km | CP 121 : indemnité vélo, aussi entre chantiers (brochure ACCG 2025-2026). |
+| `cleaning.minimumShiftHours` | 3 | hours | Loi du 16/03/1971, art. 21 : 3 h par prestation. L'arrêté royal du 18/06/1990 permet des dérogations dans le nettoyage de locaux professionnels ; le jeu garde 3 h. |
+| `cleaning.takeoverMinimumSeniorityMonths` | 6 | months | CCT de reprise du 12/05/2003, modifiée en 2023 : ancienneté exigée sur le chantier, texte exact non relu. |
+| `partTime.scheduleNoticeBusinessDays` | 7 | businessDays | Délai pour annoncer un horaire variable. Une CCT peut le réduire ; réforme en cours. |
+| `partTime.extraHoursMonthlyCredit` | 12 | hours/month | Heures complémentaires par mois civil sans sursalaire, horaire fixe (Securex). |
+| `partTime.extraHoursPremiumRate` | 0.5 | rate | Sursalaire au-delà du crédit, en semaine. |
+| `publicProcurement.paymentTermDays` | 30 | days | Délai de traitement d'une facture par un pouvoir adjudicateur. |
+| `publicProcurement.longPaymentTermDays` | 60 | days | Vérification et paiement cumulés, cas le plus long du jeu. |
 
 ## Estimations de jeu (`game_estimate`)
 
@@ -82,3 +96,6 @@ La loi ne fixe pas ces montants : ils servent à la simulation.
 | `transport.tachographFineMin` | 300 | EUR | Le barème réel dépend des heures dépassées (AR du 08/12/2024, annexe non consultée). |
 | `transport.tachographFineMax` | 3000 | EUR | Plusieurs infractions constatées lors du même contrôle. |
 | `lateCharges.onssPlanMaxMonths` | 24 | months | Plan amiable ONSS : durée maximale non trouvée dans les sources consultées. |
+| `cleaning.extremePremiumRate` | 0.1 | rate | Supplément pour travaux pénibles ou insalubres. La CCT prévoit des primes par type de travail, non recoupées. |
+| `cleaning.scheduleFineMin` | 200 | EUR | Horaires ou pointages irréguliers constatés lors d'un contrôle. Minimum du jeu. |
+| `cleaning.scheduleFineMax` | 2000 | EUR | Même infraction, maximum du jeu. Les amendes réelles se multiplient par travailleur. |

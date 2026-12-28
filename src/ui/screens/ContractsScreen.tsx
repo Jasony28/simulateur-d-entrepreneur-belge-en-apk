@@ -26,6 +26,9 @@ import { grossAmount, isReceivable } from "../../engine/state";
 import { subcontractOf, subcontractPrice } from "../../engine/subcontracting";
 import { useGameStore } from "../../store/gameStore";
 import type { AssetTemplate, BillingModel, ClientContract, Invoice, Quote, VatTreatment } from "../../types/game";
+import { openTenders } from "../../engine/cleaning/tenders";
+import { TechnicalQuoteDetails } from "../cleaning/TechnicalQuote";
+import { TenderList } from "../cleaning/TendersSheet";
 import { CreditCriteria } from "../components/CreditSection";
 import { AmountInput, Button, Segmented, Toggle } from "../components/controls";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
@@ -56,9 +59,30 @@ const clauseLabels: Readonly<Record<IndexationClause, { readonly label: string; 
 const priceUnit = (billing: BillingModel | undefined): string => (billing === "monthly_recurring" ? "/mois" : "");
 
 export function ContractsScreen() {
+  const { game } = useGame();
+  const [market, setMarket] = useState<"private" | "public">("private");
   return (
     <>
-      <Opportunities />
+      {game.cleaning !== null && (
+        <div className="px-4">
+          <Segmented
+            label="Origine des demandes"
+            options={[
+              { value: "private", label: "Clients privés" },
+              { value: "public", label: `Appels d'offres publics (${openTenders(game).length})` },
+            ]}
+            value={market}
+            onChange={setMarket}
+          />
+        </div>
+      )}
+      {game.cleaning !== null && market === "public" ? (
+        <Section title="Appels d'offres publics" aside="Prix HTVA">
+          <TenderList />
+        </Section>
+      ) : (
+        <Opportunities />
+      )}
       <Contracts />
       <Invoices />
       <Equipment />
@@ -176,6 +200,7 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
         )
       }
     >
+      <TechnicalQuoteDetails quote={quote} netPrice={toCents(price)} onReprice={(marketPrice) => setPrice(Math.round(marketPrice / 100))} />
       <Row label="Travail" value={`${formatNumber(quote.labourHours)} h${unit}`} />
       <Row label="Budget annoncé par le client" value={budget === null ? "Non précisé" : `${formatMoney(budget)}${unit}`} />
       <Row

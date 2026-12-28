@@ -10,6 +10,7 @@ import {
   type UsualMonthlyCost,
 } from "./belgianPayroll";
 import { addDays, nextBusinessDay } from "./calendar";
+import { seniorityStart } from "./cleaning/workforce";
 import { toCents } from "./money";
 import { createDice } from "./random";
 import { drawTraits, STARTING_MORALE } from "./team";
@@ -132,7 +133,7 @@ const findStaff = (state: GameState, employeeId: string): Employee | undefined =
 export function previewDismissal(state: GameState, employeeId: string, config: EngineConfig): DismissalPreview | null {
   const employee = findStaff(state, employeeId);
   if (employee === undefined) return null;
-  const indemnity = dismissalIndemnity(employee, state.currentDate, config.sector.jointCommittee, config.law);
+  const indemnity = dismissalIndemnity({ ...employee, startsOn: seniorityStart(state, employee) }, state.currentDate, config.sector.jointCommittee, config.law);
   return { indemnity, noticeEndsOn: addDays(state.currentDate, indemnity.weeks * DAYS_PER_WEEK) };
 }
 

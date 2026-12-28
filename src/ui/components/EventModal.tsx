@@ -3,19 +3,22 @@ import { previewChoice, type ChoicePreview } from "../../engine/scaling";
 import { voicemailFor, type Voicemail } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
 import { formatExactMoney, formatLongDate, formatMoney } from "../format";
+import { TakeoverDetails } from "../cleaning/TakeoverDetails";
 import { useGame } from "../useGame";
 import { Button } from "./controls";
 import { Sheet } from "./layout";
 
 const signed = (delta: number): string => (delta > 0 ? `+${delta}` : `−${-delta}`);
 
-const describe = ({ cost, isCostBeforeVat, revenue, energy, morale, reputation, isUncertain }: ChoicePreview): string =>
+const describe = ({ cost, isCostBeforeVat, revenue, energy, morale, reputation, siteQuality, reworkHours, isUncertain }: ChoicePreview): string =>
   [
     cost > 0 && `coût ${formatMoney(cost)}${isCostBeforeVat ? " HTVA" : ""}`,
     revenue > 0 && `à facturer ${formatMoney(revenue)} HTVA`,
     energy !== 0 && `énergie ${signed(energy)}`,
     morale !== 0 && `moral ${signed(morale)}`,
     reputation !== 0 && `réputation ${signed(reputation)}`,
+    siteQuality !== 0 && `qualité du chantier ${signed(siteQuality)}`,
+    reworkHours > 0 && `${reworkHours} h à refaire`,
     isUncertain && "suite incertaine",
   ]
     .filter((part) => part !== false)
@@ -63,6 +66,7 @@ export function EventModal() {
       {voicemail !== null && <VoicemailPlayer voicemail={voicemail} />}
       <p className="text-base leading-relaxed">{event.body}</p>
       {event.amount !== null && <p className="mt-2 text-2xl font-bold">{formatExactMoney(event.amount)}</p>}
+      {canChoose && <TakeoverDetails contractId={event.relatedEntityId} />}
     </Sheet>
   );
 }
