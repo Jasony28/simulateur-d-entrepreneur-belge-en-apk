@@ -14,6 +14,7 @@ import {
   acceptanceProbability,
   depositOptions,
   indexationClause,
+  isLoyalCustomer,
   MARGIN_CHOICES,
   marginOf,
   priceForMargin,
@@ -37,6 +38,7 @@ import { CreditCriteria } from "../components/CreditSection";
 import { AmountInput, Button, Segmented, Toggle } from "../components/controls";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
 import { MissingGear } from "../components/MissingGear";
+import { ClienteleSection } from "../clientele/Clientele";
 import { ProjectSection } from "../projects/Projects";
 import { Permits } from "../components/SectorPanel";
 import { countryLabel, formatDate, formatMoney, formatNumber, formatPercent, vatLabels } from "../format";
@@ -89,6 +91,7 @@ export function ContractsScreen() {
       ) : (
         <Opportunities />
       )}
+      <ClienteleSection />
       <ProjectSection />
       <Contracts />
       <Invoices />
@@ -107,7 +110,7 @@ function Opportunities() {
 
   return (
     <Section title="Demandes de devis" aside="Prix HTVA">
-      {quotes.length === 0 && <Empty>Aucune demande ouverte. De nouvelles arrivent selon la saison et votre réputation.</Empty>}
+      {quotes.length === 0 && <Empty>Aucune demande ouverte. De nouvelles arrivent selon la saison, votre réputation et votre publicité.</Empty>}
       {quotes.map((quote) => {
         const service = serviceOf(quote.serviceTemplateId, config);
         const isSent = quote.status === "sent";
@@ -126,7 +129,9 @@ function Opportunities() {
             <Avatar name={customerName(game, quote.customerId)} />
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold">{service?.label}</span>
-              <span className="block text-sm text-muted">{customerName(game, quote.customerId)}</span>
+              <span className="block text-sm text-muted">
+                {customerName(game, quote.customerId)} {isLoyalCustomer(game, quote.customerId) && <Tag tone="accent">Client fidèle</Tag>}
+              </span>
               <span className="block text-sm text-muted">
                 {formatNumber(quote.labourHours)} h{priceUnit(service?.billing)}
               </span>

@@ -176,5 +176,21 @@
     "metric": "skilled_staff",
     "target": 4,
     "sectors": []
+  },
+  {
+    "id": "three_ads",
+    "title": "On ne voit que vous",
+    "description": "Avoir trois publicités en même temps",
+    "metric": "running_ads",
+    "target": 3,
+    "sectors": []
+  },
+  {
+    "id": "comebacks",
+    "title": "Toujours les mêmes",
+    "description": "Faire revenir cinq anciens clients",
+    "metric": "comebacks",
+    "target": 5,
+    "sectors": []
   }
 ]

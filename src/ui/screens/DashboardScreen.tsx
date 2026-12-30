@@ -19,6 +19,7 @@ import { Moments } from "../components/Moments";
 import { ChallengeCard } from "../progress/Challenges";
 import { ProjectSection } from "../projects/Projects";
 import { SceneCard } from "../scene/SceneCard";
+import { ComplaintNotice } from "../clientele/Clientele";
 import { CandidatesNotice } from "../team/Recruitment";
 import { SectorPanel } from "../components/SectorPanel";
 import { formatDate, formatMoney, formatNumber } from "../format";
@@ -45,6 +46,7 @@ export function DashboardScreen() {
       <ChallengeCard />
       <ProjectSection isCompact />
       <CandidatesNotice />
+      <ComplaintNotice />
       <LocalNews />
       <CareerSection />
       <Alerts />

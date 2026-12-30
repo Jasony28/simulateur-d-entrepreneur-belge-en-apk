@@ -620,7 +620,7 @@ describe("parties complètes", () => {
 });
 
 describe("migration", () => {
-  const strip = ({ cleaning: _cleaning, progress: _progress, projects: _projects, people: _people, ...rest }: GameState): object => rest;
+  const strip = ({ cleaning: _cleaning, progress: _progress, projects: _projects, people: _people, clientele: _clientele, ...rest }: GameState): object => rest;
 
   it("ajoute une fiche à chaque contrat sans changer ni heures, ni prix, ni argent", () => {
     const game = playBot(startGame("cleaning", { seed: 6 }), "2027-10-05", config);

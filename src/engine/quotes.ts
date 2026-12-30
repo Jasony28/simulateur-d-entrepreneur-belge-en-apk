@@ -1,5 +1,6 @@
 /** Devis : prix, conditions, chance d'accord et négociation avec le client. */
 import type { BillingModel, Cents, GameState, Quote, Rate, SectorConfig, VatTreatment } from "../types/game";
+import { advertisingTrust } from "./advertising";
 import { vatRate } from "./belgianTax";
 import { addDays, nextBusinessDay } from "./calendar";
 import { canFollowFuel, customerName, isFeasible, replaceQuote, roundPrice, serviceOf, winContract } from "./contracts";
@@ -15,6 +16,9 @@ const TERM_PENALTY_PER_DAY = 0.004;
 const TERM_BONUS_PER_DAY = 0.002;
 /** Un dirigeant épuisé négocie moins bien. */
 const EXHAUSTION_PENALTY = 0.07;
+/** Un client déjà content signe plus volontiers. */
+const LOYALTY_BONUS = 0.12;
+const LOYAL_STARS = 4;
 const REVISION_CLAUSE_PENALTY = 0.03;
 /** Part des refus qui deviennent une contre-offre. */
 const COUNTER_OFFER_SHARE = 0.4;
@@ -74,6 +78,10 @@ export function indexationClause(state: GameState, quote: Quote, config: EngineC
 const serviceBilling = ({ serviceTemplateId }: Quote, { services }: SectorConfig): BillingModel | undefined =>
   services.find(({ id }) => id === serviceTemplateId)?.billing;
 
+/** Client déjà servi, et content. */
+export const isLoyalCustomer = ({ clientele }: GameState, customerId: string): boolean =>
+  clientele.contacts.some(({ customer, stars }) => customer.id === customerId && stars >= LOYAL_STARS);
+
 /** Chance que le client signe à ces conditions, entre 0 et 1. Il compare des prix TVA comprise. */
 export function acceptanceProbability(state: GameState, quote: Quote, terms: QuoteTerms, config: EngineConfig): number {
   const { law, sector } = config;
@@ -91,7 +99,9 @@ export function acceptanceProbability(state: GameState, quote: Quote, terms: Quo
     depositEffect +
     termEffect -
     clauseEffect(state, quote, terms, config) +
-    talentValue(state, "acceptance") -
+    talentValue(state, "acceptance") +
+    (isLoyalCustomer(state, quote.customerId) ? LOYALTY_BONUS : 0) +
+    advertisingTrust(state) -
     (isExhausted(state) ? EXHAUSTION_PENALTY : 0);
   return Math.min(0.98, Math.max(0.02, probability));
 }

@@ -91,6 +91,8 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── progress.ts, talents.ts ✔   niveaux, talents, classement local, bulletin mensuel
     │   ├── haggling.ts             ✔   négociation au téléphone
     │   ├── challenges.ts           ✔   défis : départ imposé, but, étoiles (données : data/challenges.json)
+    │   ├── advertising.ts          ✔   publicités et effet des avis sur les demandes (données : data/clientele.json)
+    │   ├── clientele.ts            ✔   avis, réponses et rappel des anciens clients
     │   ├── people.ts               ✔   annonce, candidats, entretien, salaire négocié, formations, attentions (données : data/recruitment.json)
     │   ├── yearReview.ts           ✔   bilan annuel, déduit de l'état
     │   ├── projects.ts             ✔   grands chantiers : offre, étapes, rythme, imprévus, réception (données : data/projects.json, projectEvents.json)
@@ -115,6 +117,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── screens/                ✔   accueil, tableau de bord, contrats, équipe, banque, réglages
     │   ├── scene/                  ✔   entreprise dessinée, visages
     │   ├── progress/               ✔   bulletin, talents, classement, appel
+    │   ├── clientele/              ✔   publicité, avis, anciens clients
     │   ├── team/                   ✔   recrutement et soin de l'équipe
     │   ├── projects/               ✔   grand chantier : offre, suivi, dessin
     │   ├── cleaning/               ✔   audit, planning, pointage, stock, renforts, spécialités, marchés publics

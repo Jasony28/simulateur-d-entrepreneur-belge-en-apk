@@ -1,0 +1,60 @@
+{
+  "ads": [
+    { "id": "website", "title": "Site web et fiche en ligne", "description": "On vous trouve, avec vos avis. S'ils sont bons, tant mieux.", "setup": 790, "monthly": 19, "days": null, "demand": 0.07, "trust": 0.03, "reputation": 0, "needsVehicle": false },
+    { "id": "online_ads", "title": "Annonces sur internet", "description": "Le voisin cherche, vous apparaissez. Lui aussi, d'ailleurs.", "setup": 0, "monthly": 180, "days": null, "demand": 0.16, "trust": 0, "reputation": 0, "needsVehicle": false },
+    { "id": "flyers", "title": "Toutes-boîtes dans la commune", "description": "Entre la promo du supermarché et le menu de la pizzeria.", "setup": 290, "monthly": 0, "days": 30, "demand": 0.2, "trust": 0, "reputation": 0, "needsVehicle": false },
+    { "id": "lettering", "title": "Lettrage du véhicule", "description": "Votre nom roule. Votre façon de conduire aussi.", "setup": 420, "monthly": 0, "days": null, "demand": 0.05, "trust": 0.02, "reputation": 0, "needsVehicle": true },
+    { "id": "sponsoring", "title": "Sponsor du club de foot local", "description": "Un panneau derrière le but. Celui où il ne se passe rien.", "setup": 600, "monthly": 0, "days": 365, "demand": 0.04, "trust": 0.03, "reputation": 3, "needsVehicle": false }
+  ],
+  "reviews": {
+    "5": [
+      "Rien à redire. Et pourtant j'ai cherché.",
+      "Travail impeccable, équipe polie. J'ai vérifié deux fois que c'était en Belgique.",
+      "Je recommande. Même ma belle-mère recommande.",
+      "À l'heure, propre, au prix prévu. Je suis encore sous le choc."
+    ],
+    "4": [
+      "Très bien. Je ne mets jamais cinq, par principe.",
+      "Bon travail. La camionnette était garée un peu en travers.",
+      "Bon résultat. J'aurais voulu une facture moins bien écrite, elle était très lisible.",
+      "Sérieux et efficaces. Le café a été bu, ce qui est bon signe."
+    ],
+    "3": [
+      "Correct. Ni plus, ni moins, ni vraiment moins.",
+      "Le résultat va. Les explications étaient plus longues que les travaux.",
+      "Moyen. Comme la météo, mais facturé."
+    ],
+    "2": [
+      "On m'avait promis mieux. Surtout le commercial.",
+      "Il a fallu repasser. Puis repasser encore.",
+      "J'ai beaucoup de patience. J'en avais."
+    ],
+    "1": [
+      "Une étoile, parce que zéro n'existe pas.",
+      "J'ai fini le travail moi-même. Je suis dentiste.",
+      "Mon chien a été plus utile, et il dormait."
+    ]
+  },
+  "lateReviews": [
+    "Livré en retard. Le mot « demain » a perdu tout son sens.",
+    "Bon travail, je suppose. Je l'attendais au trimestre dernier.",
+    "Des dates annoncées, aucune tenue. Cohérent, au moins."
+  ],
+  "replies": [
+    { "id": "tact", "label": "Répondre avec tact", "detail": "Énergie −3. Une fois sur deux, l'avis remonte d'une étoile.", "success": 0.55, "won": "Le client a relu son avis, puis l'a adouci.", "lost": "Le client a répondu « Merci pour votre retour ». C'est tout." },
+    { "id": "gesture", "label": "Faire un geste commercial", "detail": "L'avis passe à quatre étoiles", "success": 1, "won": "Remboursement reçu, avis corrigé. Tout le monde a compris.", "lost": "" },
+    { "id": "irony", "label": "Répondre avec ironie", "detail": "Très drôle une fois sur trois : réputation +3. Sinon −3.", "success": 0.34, "won": "Votre réponse a fait le tour de la commune. On vous trouve drôle.", "lost": "Votre réponse a fait le tour de la commune. On ne vous trouve pas drôle." }
+  ],
+  "calls": {
+    "yes": [
+      "« Vous tombez bien, j'allais justement vous appeler. » C'est faux, mais il y a du travail.",
+      "« Ah, vous ! J'ai gardé votre carte sur le frigo. » Une demande vous attend.",
+      "« Tant que ce n'est pas l'autre équipe. » Une demande vous attend."
+    ],
+    "no": [
+      "« Tout va bien, merci. » Vous avez trop bien travaillé.",
+      "« Rappelez après les vacances. » Lesquelles, cela reste flou.",
+      "« Je suis en réunion. » On entend une tondeuse."
+    ]
+  }
+}

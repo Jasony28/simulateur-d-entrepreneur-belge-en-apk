@@ -114,6 +114,10 @@ export function metricValue(state: GameState, metric: Metric, config: EngineConf
       return personal.ownedItemIds.includes("premises") ? 1 : 0;
     case "skilled_staff":
       return currentStaff(state).filter(({ skill }) => skill >= SKILLED).length;
+    case "running_ads":
+      return state.clientele.ads.length;
+    case "comebacks":
+      return state.clientele.comebacks;
     case "projects_delivered":
       return state.projects.delivered.length;
     default:

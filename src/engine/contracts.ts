@@ -15,6 +15,7 @@ import type {
   ServiceTemplate,
   VatTreatment,
 } from "../types/game";
+import { advertisingDemand } from "./advertising";
 import { acquireAsset, missingAssets } from "./assets";
 import { startCleaning } from "./cleaning";
 import { recordDay, recordRevenue, reworkToday } from "./cleaning/audit";
@@ -116,7 +117,7 @@ export function generateOpportunities(state: GameState, config: EngineConfig): G
   const dice = createDice(state.rngState);
   const season = seasonality[monthOf(currentDate) - 1] ?? 1;
   const reputationFactor = 0.5 + state.company.reputation / 100;
-  const attraction = boostFactor(state, "demand") * teamDemand(state);
+  const attraction = boostFactor(state, "demand") * teamDemand(state) * advertisingDemand(state);
   const probability = (market.opportunitiesPerMonth * season * reputationFactor * attraction) / BUSINESS_DAYS_PER_MONTH;
   const hasNewRequest = dice.roll() < probability;
   const rolled = { ...expired, rngState: dice.state() };
@@ -183,24 +184,25 @@ export function legalVatTreatment(
   );
 }
 
-function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: boolean): GameState {
+/** `known` : un ancien client qui redemande un prix ; sinon un nouveau client est tiré au sort. */
+function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: boolean, known?: Customer): GameState {
   const { sector, law } = config;
   const { market } = sector;
   const dice = createDice(state.rngState);
-  const offered = sector.services.filter(({ id }) => isOfferedByMarket(state, id, config));
+  const offered = sector.services.filter(({ id, customerKinds }) => isOfferedByMarket(state, id, config) && (known === undefined || customerKinds.includes(known.kind)));
   const service = dice.pick(
     onlyFeasible
       ? offered.filter((candidate) => isFeasible(state, candidate, config))
       : offered.filter((candidate) => isTrusted(state, candidate, config)),
   );
-  const kind = service && dice.pick(service.customerKinds);
+  const kind = known?.kind ?? (service && dice.pick(service.customerKinds));
   if (service === undefined || kind === undefined) return state;
 
   const size = dice.roll();
   const scale = ({ min, max }: { readonly min: number; readonly max: number }): number => min + (max - min) * size;
   const marketPrice = roundPrice(toCents(scale(service.marketPrice)) * state.wageIndexFactor);
   const labourHours = Math.round(scale(service.labourHours));
-  const customer: Customer = {
+  const customer: Customer = known ?? {
     id: `customer-${state.nextId}`,
     name: dice.pick(market.customerNames[kind]) ?? service.label,
     kind,
@@ -246,10 +248,22 @@ function addOpportunity(state: GameState, config: EngineConfig, onlyFeasible: bo
     ...state,
     rngState: dice.state(),
     nextId: state.nextId + 2,
-    customers: [...state.customers, customer],
+    customers: [...state.customers.filter(({ id }) => id !== customer.id), customer],
     quotes: [...state.quotes, quote],
   };
   return describeOpportunity(added, quote, config);
+}
+
+/** Demande réalisable d'un ancien client, au prix du marché. */
+export function addOpportunityFrom(state: GameState, customer: Customer, config: EngineConfig): GameState {
+  const added = addOpportunity(state, config, true, customer);
+  const quote = added === state ? undefined : added.quotes.at(-1);
+  if (quote === undefined) return state;
+  // Une description de chantier peut rebaptiser le client : celui-ci garde son nom.
+  return {
+    ...replaceQuote(added, { ...quote, customerCounterOffer: quote.marketPrice }),
+    customers: added.customers.map((existing) => (existing.id === customer.id ? customer : existing)),
+  };
 }
 
 /** Demande sérieuse : réalisable, au prix du marché, d'un client fiable. */

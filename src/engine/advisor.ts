@@ -34,6 +34,7 @@ const VEHICLE_LOAD = 0.7;
 const CASH_TO_HIRE = 1_200_000;
 /** Mois de salaires actuels à garder en plus avant d'engager encore. */
 const PAYROLL_MONTHS_IN_RESERVE = 2;
+const CASH_TO_ADVERTISE = 400_000;
 const CASH_TO_EQUIP = 800_000;
 
 /** Part des heures disponibles déjà vendues. */
@@ -147,6 +148,9 @@ export function nextAdvice(state: GameState, config: EngineConfig): Advice | nul
     return { id: "rest", title: "Souffler un peu", body: "Fatigué, vous négociez moins bien et vous oubliez des choses.", target: "rest" };
   }
   const isFull = expectedLoad(state, config) >= COMFORTABLE_LOAD;
+  if (!isFull && !isAtRisk && state.clientele.ads.length === 0 && state.finances.availableCash > CASH_TO_ADVERTISE) {
+    return { id: "advertise", title: "Se faire connaître", body: "Votre agenda a des trous et votre compte respire. Une publicité amènerait des demandes.", target: "contracts" };
+  }
   return {
     id: "wait",
     title: isFull ? "Votre agenda est bien rempli" : "Laisser tourner la boutique",
