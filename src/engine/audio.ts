@@ -37,7 +37,7 @@ export interface AudioEngine {
 const clampVolume = (volume: number): number => (Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 1);
 
 export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
-  const createClip = options.createClip ?? ((path: string): AudioClip => new Audio(path));
+  const createClip = options.createClip ?? ((path: string): AudioClip => new Audio(`.${path}`));
   let settings = options.settings;
   let isUnlocked = false;
   let pendingVoice: VoiceId | null = null;

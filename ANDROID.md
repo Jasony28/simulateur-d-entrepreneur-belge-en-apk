@@ -10,6 +10,17 @@ Chaque push sur `main` lance « Construire l'APK » (`.github/workflows/build-ap
 
 Le lien donne la dernière construction réussie de `main`. Installer par-dessus garde la partie.
 
+## Mises à jour depuis le jeu
+
+Chaque push sur `main` publie aussi `jeu.zip` et `mise-a-jour.json`. À l'ouverture, le jeu compare les versions et propose
+l'installation (`src/platform/update.ts`). Une version qui ne démarre pas est retirée au lancement suivant.
+
+- Nouvelle version : augmenter `version` dans `package.json` et écrire ses nouveautés dans `src/data/updates.json`.
+- Module Capacitor ou fichier de `android/` modifié : mettre `minimumApp` à cette version. Le jeu renvoie alors vers l'APK.
+- Le travail « Essayer la mise à jour sur Android » rejoue une mise à jour sur un émulateur.
+
+## Clé de test
+
 La clé de test est gardée dans le cache GitHub, effacé après 7 jours sans construction. Une nouvelle
 clé oblige à désinstaller l'ancienne version, ce qui efface la partie.
 

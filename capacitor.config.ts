@@ -7,6 +7,8 @@ const config: CapacitorConfig = {
   // Pas de `server.url` : tout est embarqué dans l'APK, le jeu fonctionne hors ligne.
   webDir: "dist",
   plugins: {
+    // Mise à jour lancée par le joueur seulement (src/platform/update.ts). Adresses vides : aucun contact avec l'éditeur du module.
+    CapacitorUpdater: { autoUpdate: false, updateUrl: "", statsUrl: "", channelUrl: "" },
     // Le bandeau du haut est foncé : icônes système claires.
     SystemBars: { style: "DARK", initialViewportFitValueHint: "cover" },
   },

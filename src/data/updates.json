@@ -1,0 +1,9 @@
+{
+  "minimumApp": "0.10.0",
+  "notes": {
+    "0.10.0": [
+      "Les mises à jour s'installent depuis le jeu, sans retélécharger l'APK.",
+      "Le jeu prévient à l'ouverture quand une nouvelle version existe."
+    ]
+  }
+}

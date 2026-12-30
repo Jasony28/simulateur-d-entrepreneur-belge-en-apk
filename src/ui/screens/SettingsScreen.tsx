@@ -3,7 +3,8 @@ import { FAST_FORWARD_CHOICES } from "../../engine/fastForward";
 import { useGameStore } from "../../store/gameStore";
 import { AudioInventory } from "../components/AudioInventory";
 import { Button, Segmented } from "../components/controls";
-import { Row, Section, Sheet } from "../components/layout";
+import { UpdateSettings } from "../components/UpdatePanel";
+import { Section, Sheet } from "../components/layout";
 import { formatPercent } from "../format";
 
 export function SettingsScreen() {
@@ -51,9 +52,10 @@ export function SettingsScreen() {
         </div>
       </Section>
 
-      <Section title="Application">
-        <Row label="Version" value={__APP_VERSION__} />
-        <p className="border-t border-line py-2.5 text-sm leading-relaxed text-muted">
+      <UpdateSettings />
+
+      <Section title="À savoir">
+        <p className="py-2.5 text-sm leading-relaxed text-muted">
           Jeu de simulation : les montants légaux sont simplifiés et ne remplacent pas l'avis d'un comptable.
         </p>
       </Section>

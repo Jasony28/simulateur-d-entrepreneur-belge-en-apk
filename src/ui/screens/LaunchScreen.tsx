@@ -10,6 +10,7 @@ import { useGameStore } from "../../store/gameStore";
 import type { LegalForm, Region, SectorId } from "../../types/game";
 import { AmountInput, Button, Segmented } from "../components/controls";
 import { formatDateWithYear, formatMoney } from "../format";
+import { UpdateOffer } from "../components/UpdatePanel";
 import { Sheet } from "../components/layout";
 import { BusinessScene } from "../scene/BusinessScene";
 
@@ -20,7 +21,7 @@ export function LaunchScreen() {
   const [isCreating, setIsCreating] = useState(false);
 
   return (
-    <div className="pt-safe pb-safe px-safe flex h-full flex-col bg-slate-bar text-white">
+    <div className="pt-safe pb-safe px-safe flex h-full flex-col overflow-y-auto bg-slate-bar text-white">
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pt-14 pb-6">
         <h1 className="text-[34px] leading-[1.1] font-bold text-balance">Simulateur d'entrepreneur belge</h1>
         <p className="mt-3 max-w-sm text-base leading-relaxed text-on-slate">
@@ -41,6 +42,7 @@ export function LaunchScreen() {
         </div>
 
         <div className="mt-auto grid gap-3">
+          <UpdateOffer />
           {loadProblem !== null && (
             <p className="rounded-md bg-danger-soft p-3 text-[15px] text-danger">
               La sauvegarde n'a pas pu être lue. Elle a été mise de côté. Vous pouvez commencer une nouvelle partie.

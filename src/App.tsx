@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
+import { confirmStart } from "./platform/update";
 import { useGameStore, type TabId } from "./store/gameStore";
+import { watchForUpdates } from "./store/updateStore";
 import { EventModal } from "./ui/components/EventModal";
 import { Hud } from "./ui/components/Hud";
 import { TabBar } from "./ui/components/TabBar";
@@ -23,6 +25,12 @@ const SCREENS: Readonly<Record<TabId, () => React.JSX.Element>> = {
 
 export function App() {
   const phase = useGameStore((state) => state.phase);
+  const isReady = phase !== "loading";
+  useEffect(() => {
+    if (!isReady) return;
+    void confirmStart();
+    watchForUpdates();
+  }, [isReady]);
   if (phase === "loading") return <div className="h-full bg-slate-bar" />;
   return phase === "launch" ? <LaunchScreen /> : <PlayScreen />;
 }

@@ -97,6 +97,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── history.ts              ✔   journal des événements et décisions
     │   └── crisis.test.ts          ✔   tests de l'étape 5
     ├── platform/
+    │   ├── update.ts               ✔   mise à jour depuis le jeu (GitHub, empreinte, retour arrière)
     │   ├── haptics.ts              ✔
     │   └── backButton.ts           ✔   pile de modales
     ├── store/

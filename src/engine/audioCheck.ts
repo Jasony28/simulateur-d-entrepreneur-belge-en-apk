@@ -16,7 +16,7 @@ export interface AudioInventory {
 export type FileReader = (path: string) => Promise<Uint8Array | null>;
 
 const readLocalFile: FileReader = async (path) => {
-  const response = await fetch(path);
+  const response = await fetch(`.${path}`);
   return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
 };
 
