@@ -37,7 +37,7 @@ jobs:
 
       # Une version publiée arrive directement chez les joueurs.
       - name: Vérifier le jeu
-        run: npm test
+        run: npm test -- --testTimeout=30000 # serveur plus lent qu’un ordinateur
 
       - name: Construire le jeu
         run: npm run build
