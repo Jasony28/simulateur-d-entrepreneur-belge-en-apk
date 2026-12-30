@@ -4,7 +4,8 @@ import type { SfxId, VoiceId } from "../data/audioManifest";
 import { acquireAsset } from "../engine/assets";
 import { createAudioEngine, type AudioEngine } from "../engine/audio";
 import { requestCredit, type CreditRequest } from "../engine/banking";
-import { nextBusinessDay } from "../engine/calendar";
+import { daysBetween, nextBusinessDay } from "../engine/calendar";
+import { refillGoals } from "../engine/career";
 import { pursueInvoice } from "../engine/collections";
 import { openForBusiness } from "../engine/contracts";
 import { negotiatePaymentPlan } from "../engine/debts";
@@ -22,15 +23,22 @@ import { createAutosave, createSaveFile, DEFAULT_SETTINGS, loadSave } from "../e
 import { hireSubcontractor } from "../engine/subcontracting";
 import { voicemailFor } from "../engine/voicemail";
 import { vibrate, type HapticCue } from "../platform/haptics";
-import type { AppSettings, Asset, AudioSettings, Cents, GameState, Policies, VatTreatment } from "../types/game";
+import type { AppSettings, Asset, AudioSettings, Cents, GameState, IsoDate, Policies, VatTreatment } from "../types/game";
 import { engineConfigFor } from "./engineConfig";
 import { feedbackFor, eventsToShow, summarise, type PeriodSummary } from "./feedback";
 
-export interface GameStore {
+export type TabId = "dashboard" | "contracts" | "team" | "bank" | "settings";
+
+interface GameStore {
   readonly phase: "loading" | "launch" | "playing";
   readonly loadProblem: string | null;
   readonly settings: AppSettings;
   readonly game: GameState | null;
+  readonly tab: TabId;
+  /** Temps en train de passer ; null à l'arrêt. */
+  readonly passage: { readonly from: IsoDate; readonly duration: number } | null;
+  /** Panneaux de progression à montrer, après les événements. */
+  readonly prompts: readonly ("bulletin" | "talent")[];
   /** Événements à montrer, dans l'ordre ; le premier est affiché. */
   readonly openEventIds: readonly string[];
   readonly playingVoice: VoiceId | null;
@@ -69,6 +77,10 @@ export interface GameStore {
   readonly extendProtection: () => void;
   readonly proposePlan: (plan: ReorganisationPlan) => void;
 
+  /** Montre un écran ; Retour ramène à l'accueil. */
+  readonly setTab: (tab: TabId) => void;
+  readonly openTalents: () => void;
+  readonly closePrompt: () => void;
   readonly openEvent: (eventId: string) => void;
   readonly closeEvent: () => void;
   readonly chooseOption: (eventId: string, choiceId: string) => void;
@@ -81,7 +93,11 @@ export interface GameStore {
   readonly testSfx: () => void;
 }
 
+/** Durée de l'animation du temps, en millisecondes. */
+const PASSAGE_MS = { base: 350, perDay: 45, max: 1300 };
+
 export const useGameStore = create<GameStore>()((set, get) => {
+  let passageTimer: ReturnType<typeof setTimeout> | undefined;
   const autosave = createAutosave((error) => {
     console.error("Sauvegarde impossible", error);
     set({ saveStatus: "failed" });
@@ -106,7 +122,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
     else void audio.playVoice(voicemail.voiceId);
   };
 
-  /** Applique une action du moteur, puis en tire les modales, sons et vibrations. */
+  /** Applique une action du moteur, puis en tire les modales, sons et vibrations. Pendant que le temps passe, ils attendent. */
   const apply = (action: (game: GameState, config: EngineConfig) => GameState, tapFeedback = false): void => {
     const { game, openEventIds } = get();
     const config = game && engineConfigFor(game.company.sectorId);
@@ -116,14 +132,46 @@ export const useGameStore = create<GameStore>()((set, get) => {
 
     const shown = eventsToShow(game, next).map(({ id }) => id);
     set({ game: next, openEventIds: [...openEventIds, ...shown] });
+    if (next.progress.bulletin !== game.progress.bulletin) set({ prompts: [...get().prompts, "bulletin"] });
+    // Un seul panneau, même après plusieurs niveaux : il propose les talents l'un après l'autre.
+    if (next.progress.level > game.progress.level && !get().prompts.includes("talent")) set({ prompts: [...get().prompts, "talent"] });
+    if (get().passage !== null) return;
     const feedback = feedbackFor(game, next);
     if (feedback !== null) cue(feedback.sfx, feedback.haptic);
     else if (tapFeedback) cue("sfx_click", "tap");
     if (openEventIds.length === 0 && shown.length > 0) announceFirstEvent();
   };
 
+  /** Laisse passer le temps : l'état change aussitôt, les annonces attendent la fin de l'animation. */
+  const letTimePass = (action: (game: GameState, config: EngineConfig) => GameState, stopOf: () => PeriodSummary["stop"]): void => {
+    const before = get().game;
+    if (before === null || get().passage !== null) return;
+    set({ passage: { from: before.currentDate, duration: 0 }, summary: null });
+    apply(action);
+    const after = get().game;
+    if (after === null || after === before) return set({ passage: null });
+    const days = daysBetween(before.currentDate, after.currentDate);
+    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = isStill ? 0 : Math.min(PASSAGE_MS.max, PASSAGE_MS.base + days * PASSAGE_MS.perDay);
+    set({ passage: { from: before.currentDate, duration }, summary: summarise(before, after, stopOf()) });
+    void vibrate("tap", get().settings.hapticsEnabled);
+    passageTimer = setTimeout(() => {
+      set({ passage: null });
+      const feedback = feedbackFor(before, after);
+      if (feedback !== null) cue(feedback.sfx, feedback.haptic);
+      if (get().openEventIds.length > 0) announceFirstEvent();
+    }, duration);
+  };
+  const endPassage = (): void => {
+    clearTimeout(passageTimer);
+    set({ passage: null, prompts: [] });
+  };
+
   return {
     phase: "loading",
+    tab: "dashboard",
+    passage: null,
+    prompts: [],
     loadProblem: null,
     settings: DEFAULT_SETTINGS,
     game: null,
@@ -160,7 +208,8 @@ export const useGameStore = create<GameStore>()((set, get) => {
       if (config === null) return;
       const startDate = nextBusinessDay(config.law.meta.asOf, config.law);
       const created = createNewGame({ ...options, startDate, seed: Date.now() % 2 ** 32 }, config.law);
-      set({ game: openForBusiness(created, config), phase: "playing", openEventIds: [], summary: null });
+      endPassage();
+      set({ game: refillGoals(openForBusiness(created, config), config), phase: "playing", tab: "dashboard", openEventIds: [], summary: null });
       cue("sfx_click", "tap");
     },
     resume: () => {
@@ -168,10 +217,14 @@ export const useGameStore = create<GameStore>()((set, get) => {
       set({ phase: "playing" });
       cue("sfx_click", "tap");
     },
-    leaveToLaunch: () => set({ phase: "launch", openEventIds: [], summary: null }),
+    leaveToLaunch: () => {
+      endPassage();
+      set({ phase: "launch", tab: "dashboard", openEventIds: [], summary: null });
+    },
     resetGame: async () => {
       audio.stopVoice();
-      set({ game: null, phase: "launch", openEventIds: [], summary: null });
+      endPassage();
+      set({ game: null, tab: "dashboard", phase: "launch", openEventIds: [], summary: null });
       await autosave.flush();
     },
     saveNow: async () => {
@@ -184,22 +237,17 @@ export const useGameStore = create<GameStore>()((set, get) => {
     },
 
     act: (action) => apply(action, true),
-    advance: (days) => {
-      const before = get().game;
-      apply((game, config) => advanceDays(game, days, config).state, true);
-      const after = get().game;
-      if (before !== null && after !== null && before !== after) set({ summary: summarise(before, after) });
-    },
+    advance: (days) => letTimePass((game, config) => advanceDays(game, days, config).state, () => null),
     advanceToNextEvent: () => {
-      const before = get().game;
       let stop: PeriodSummary["stop"] = null;
-      apply((game, config) => {
-        const result = advanceToNextEvent(game, get().settings.fastForwardDays, config);
-        stop = { reason: result.reason, label: result.label };
-        return result.state;
-      }, true);
-      const after = get().game;
-      if (before !== null && after !== null && before !== after) set({ summary: summarise(before, after, stop) });
+      letTimePass(
+        (game, config) => {
+          const result = advanceToNextEvent(game, get().settings.fastForwardDays, config);
+          stop = { reason: result.reason, label: result.label };
+          return result.state;
+        },
+        () => stop,
+      );
     },
     buyLifestyle: (itemId) => apply((game) => buyLifestyle(game, itemId), true),
     injectSavings: (amount) => apply((game) => injectSavings(game, amount), true),
@@ -225,6 +273,9 @@ export const useGameStore = create<GameStore>()((set, get) => {
     extendProtection: () => apply(extendProtection, true),
     proposePlan: (plan) => apply((game, config) => proposePlan(game, plan, config), true),
 
+    setTab: (tab) => set({ tab }),
+    openTalents: () => set({ prompts: ["talent"] }),
+    closePrompt: () => set({ prompts: get().prompts.slice(1) }),
     openEvent: (eventId) => {
       set({ openEventIds: [eventId] });
       announceFirstEvent();

@@ -5,9 +5,9 @@ import { isAwaitingAnswer } from "../../engine/pacing";
 import { isBlocked } from "../../engine/simulation";
 import { voicemailFor } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
-import type { PeriodSummary } from "../../store/feedback";
-import type { RandomEvent } from "../../types/game";
+import type { EventKind, RandomEvent } from "../../types/game";
 import { CleaningHub } from "../cleaning/CleaningHub";
+import { AdviceCard } from "../components/AdviceCard";
 import { Button } from "../components/controls";
 import { BankruptcyReport } from "../components/CrisisSections";
 import { HistoryButton } from "../components/History";
@@ -15,6 +15,8 @@ import { CareerSection } from "../components/CareerSection";
 import { LocalNews } from "../components/LocalNews";
 import { OwnerSection } from "../components/OwnerSection";
 import { Empty, Row, Section } from "../components/layout";
+import { Moments } from "../components/Moments";
+import { SceneCard } from "../scene/SceneCard";
 import { SectorPanel } from "../components/SectorPanel";
 import { formatDate, formatMoney, formatNumber } from "../format";
 import { useGame } from "../useGame";
@@ -22,24 +24,8 @@ import { useGame } from "../useGame";
 const ALERT_DAYS = 14;
 const MAX_ALERTS = 6;
 
-function describeStop({ reason, label }: NonNullable<PeriodSummary["stop"]>): string {
-  switch (reason) {
-    case "event":
-      return `Arrêt : ${label ?? "un événement"}.`;
-    case "tax_deadline":
-      return `Arrêt : ${label ?? "une échéance"} à payer demain.`;
-    case "cash_alert":
-      return "Arrêt : risque de découvert dans les prochaines semaines.";
-    case "limit":
-      return "Rien de particulier pendant cette période.";
-    case "blocked":
-      return "Une décision vous attend.";
-  }
-}
-
 export function DashboardScreen() {
   const { game, config } = useGame();
-  const summary = useGameStore((state) => state.summary);
   const { weeklyCapacityHours, weeklyCommittedHours, peakWeeklyHours } = workload(game, config);
   const isOverloaded = weeklyCommittedHours > weeklyCapacityHours;
   const nextDeadline = upcomingDeadlines(game, config)[0];
@@ -49,22 +35,16 @@ export function DashboardScreen() {
 
   return (
     <>
-      <LocalNews />
-      {summary !== null && (
-        <p className="px-4 text-sm text-muted" role="status">
-          {summary.days} jour{summary.days > 1 ? "s" : ""} passé{summary.days > 1 ? "s" : ""}. Encaissé :{" "}
-          <strong className="text-ink">{formatMoney(summary.received)}</strong>
-          {summary.signed > 0 && `. Devis signés : ${summary.signed}`}
-          {summary.rejected > 0 && `. Devis refusés : ${summary.rejected}`}
-          {summary.stop !== null && <span className="block">{describeStop(summary.stop)}</span>}
-        </p>
-      )}
-
+      <SceneCard />
       <BankruptcyReport />
-      <Alerts />
+      <Moments />
+      <AdviceCard />
+      <LocalNews />
       <CareerSection />
+      <Alerts />
       <OwnerSection />
-
+      <CleaningHub />
+      <SectorPanel />
       <Section title="Situation">
         <Row
           label="Demandes de devis à traiter"
@@ -124,12 +104,12 @@ export function DashboardScreen() {
           />
         )}
       </Section>
-
-      <CleaningHub />
-      <SectorPanel />
     </>
   );
 }
+
+/** Déjà montrés sous la scène, dans les objectifs ou dans Contrats. */
+const SHOWN_ELSEWHERE: readonly EventKind[] = ["quote_rejected", "goal_reached", "badge_earned"];
 
 function Alerts() {
   const { game } = useGame();
@@ -138,13 +118,13 @@ function Alerts() {
   const since = addDays(game.currentDate, -ALERT_DAYS);
   const alerts = [...game.events]
     .reverse()
-    .filter((event) => isPending(event) || (event.raisedOn >= since && event.kind !== "quote_rejected"))
+    .filter((event) => isPending(event) || (event.raisedOn >= since && !SHOWN_ELSEWHERE.includes(event.kind)))
     .sort((a, b) => Number(isPending(b)) - Number(isPending(a)))
     .slice(0, MAX_ALERTS);
 
   return (
     <Section title="Alertes et messages">
-      {alerts.length === 0 && <Empty>Rien à signaler. Répondez aux demandes de devis dans Contrats.</Empty>}
+      {alerts.length === 0 && <Empty>Rien à signaler. Profitez-en, ça ne dure pas.</Empty>}
       {alerts.map((event) => (
         <button
           key={event.id}
@@ -174,7 +154,8 @@ export function TimeControls() {
   const advance = useGameStore((state) => state.advance);
   const advanceToNextEvent = useGameStore((state) => state.advanceToNextEvent);
   const leaveToLaunch = useGameStore((state) => state.leaveToLaunch);
-  const blocked = isBlocked(game);
+  const isPassing = useGameStore((state) => state.passage !== null);
+  const blocked = isBlocked(game) || isPassing;
   const isOver = game.company.status === "bankrupt";
   return (
     <div className="px-safe border-t border-line bg-card">
@@ -185,10 +166,9 @@ export function TimeControls() {
           </Button>
         ) : (
           <>
-            {blocked && <p className="mb-2 text-sm text-danger">Une décision vous attend dans les alertes.</p>}
             <div className="grid grid-cols-2 gap-2">
               <Button className="col-span-2 px-2!" disabled={blocked} onClick={advanceToNextEvent}>
-                Avancer jusqu'au prochain événement
+                {isPassing ? "Le temps passe…" : "Avancer jusqu'au prochain événement"}
               </Button>
               <Button variant="secondary" className="px-1!" disabled={blocked} onClick={() => advance(1)}>
                 Jour suivant

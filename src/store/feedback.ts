@@ -16,8 +16,8 @@ const newEvents = (previous: GameState, next: GameState): readonly RandomEvent[]
   return next.events.filter(({ id }) => !known.has(id));
 };
 
-/** Nouvelles agréables ou personnelles : montrées aussi, sans être critiques. */
-const SPOTLIGHT_KINDS: readonly EventKind[] = ["goal_reached", "badge_earned", "good_news", "rival", "team_drama", "owner_health"];
+/** Nouvelles agréables ou personnelles : montrées aussi, sans être critiques. Objectifs et badges défilent sous la scène. */
+const SPOTLIGHT_KINDS: readonly EventKind[] = ["good_news", "rival", "team_drama", "owner_health"];
 
 /** Événements apparus à montrer dans une modale. */
 export const eventsToShow = (previous: GameState, next: GameState): readonly RandomEvent[] =>
@@ -44,7 +44,47 @@ export function feedbackFor(previous: GameState, next: GameState): Feedback | nu
   return null;
 }
 
+export type MomentKind = "cash" | "signed" | "lost" | "goal" | "badge";
+
+/** Un fait marquant de la période, montré en une ligne. */
+export interface Moment {
+  readonly id: string;
+  readonly kind: MomentKind;
+  readonly label: string;
+  readonly amount: Cents | null;
+}
+
+function momentsOf(previous: GameState, next: GameState): readonly Moment[] {
+  const nameOf = (customerId: string | undefined): string => next.customers.find(({ id }) => id === customerId)?.name ?? "Client";
+  const customerOfQuote = (quoteId: string | null): string => nameOf(next.quotes.find(({ id }) => id === quoteId)?.customerId);
+  const known = new Set(previous.invoices.filter(({ status }) => status === "paid").map(({ id }) => id));
+  const events = newEvents(previous, next);
+  const fromEvents = events.flatMap(({ id, kind, title, relatedEntityId }): Moment[] => {
+    switch (kind) {
+      case "goal_reached":
+        return [{ id, kind: "goal", label: title, amount: null }];
+      case "badge_earned":
+        return [{ id, kind: "badge", label: title, amount: null }];
+      case "quote_signed": {
+        const contract = next.contracts.find((item) => item.id === relatedEntityId);
+        return [{ id, kind: "signed", label: `${nameOf(contract?.customerId)} a signé`, amount: contract?.netPrice ?? null }];
+      }
+      case "quote_rejected":
+        return [{ id, kind: "lost", label: `${customerOfQuote(relatedEntityId)} a dit non`, amount: null }];
+      default:
+        return [];
+    }
+  });
+  const payments = next.invoices
+    .filter(({ id, status }) => status === "paid" && !known.has(id))
+    .map((invoice): Moment => ({ id: invoice.id, kind: "cash", label: `${nameOf(invoice.customerId)} a payé`, amount: grossAmount(invoice) }))
+    .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0));
+  const order: readonly MomentKind[] = ["goal", "badge", "signed", "cash", "lost"];
+  return [...fromEvents, ...payments].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+}
+
 export interface PeriodSummary {
+  readonly moments: readonly Moment[];
   readonly days: number;
   readonly received: Cents;
   readonly signed: number;
@@ -56,6 +96,7 @@ export interface PeriodSummary {
 export function summarise(previous: GameState, next: GameState, stop: PeriodSummary["stop"] = null): PeriodSummary {
   const events = newEvents(previous, next);
   return {
+    moments: momentsOf(previous, next),
     days: daysBetween(previous.currentDate, next.currentDate),
     received: newPayments(previous, next).reduce((total, amount) => total + amount, 0),
     signed: events.filter(({ kind }) => kind === "quote_signed").length,

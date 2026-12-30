@@ -8,6 +8,7 @@ import { WorkerFile } from "../cleaning/WorkerFile";
 import { Button, Segmented } from "../components/controls";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
 import { formatDate, formatDateWithYear, formatExactMoney, formatMoney, formatNumber, formatPercent } from "../format";
+import { Avatar } from "../scene/Avatar";
 import { useGame } from "../useGame";
 
 export function TeamScreen() {
@@ -29,8 +30,9 @@ export function TeamScreen() {
             key={employee.id}
             type="button"
             onClick={() => setSelectedId(employee.id)}
-            className="block w-full border-t border-line text-left first:border-t-0 active:bg-paper"
+            className="flex w-full items-center gap-3 border-t border-line text-left first:border-t-0 active:bg-paper [&>div]:flex-1"
           >
+            <Avatar name={employee.name} mood={employee.morale >= 65 ? "happy" : employee.morale < 35 ? "cross" : "calm"} />
             <Row
               label={
                 <>

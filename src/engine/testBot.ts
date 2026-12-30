@@ -165,7 +165,8 @@ export function accountingGap(
   const unpaid = sumCents(state.liabilities.filter(({ status }) => status !== "paid").map(({ amount }) => amount));
   const accrued = sumCents(Object.values(finances.accruals)) - 2 * finances.accruals.deductibleVat;
   const profits = sumCents(state.monthlyMetrics.map(({ operatingResult }) => operatingResult));
-  const taxes = sumCents(finances.closedFiscalYears.map(({ incomeTax }) => incomeTax));
+  // En cours d'année, l'impôt provisionné compte déjà.
+  const taxes = sumCents(finances.closedFiscalYears.map(({ incomeTax }) => incomeTax)) + finances.accruals.incomeTax;
   const borrowed = sumCents(state.loans.map(({ outstanding }) => outstanding));
   const actual = finances.bankBalance + receivables + bookValue + depositsHeld(state) - unpaid - accrued - borrowed;
   const { grossDividends, injected } = state.life.personal;

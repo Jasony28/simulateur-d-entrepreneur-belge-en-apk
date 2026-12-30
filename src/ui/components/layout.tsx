@@ -94,7 +94,7 @@ export function Sheet({ title, subtitle, onClose, children, footer }: SheetProps
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="pb-safe relative mx-auto flex max-h-[88%] w-full max-w-xl flex-col rounded-t-xl bg-card text-ink"
+        className="sheet-in pb-safe relative mx-auto flex max-h-[88%] w-full max-w-xl flex-col rounded-t-xl bg-card text-ink"
       >
         <header className="flex items-start justify-between gap-3 border-b border-line py-3 pr-2 pl-4">
           <div className="min-w-0 pt-1.5">

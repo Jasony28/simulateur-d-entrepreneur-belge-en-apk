@@ -16,7 +16,7 @@ simulateur-d-entrepreneur-belge-en-apk/
 │   ├── voices/*.mp3                à déposer : voix ElevenLabs pré-générées
 │   └── sfx/*.mp3                   à déposer
 └── src/
-    ├── types/game.ts, cleaning.ts  ✔   tous les contrats de données
+    ├── types/game.ts, cleaning.ts, progress.ts ✔   tous les contrats de données
     ├── data/
     │   ├── laws/
     │   │   ├── belgium.json        ✔   taux et seuils, avec fiabilité et note
@@ -34,6 +34,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── traits, rivals, news, goals, badges, lifestyle (.json) ✔ étape 7
     │   ├── cleaningStories.json, cleaningEvents.json ✔ aléas propres au nettoyage
     │   ├── life.ts                 ✔   contrôle de ces fichiers
+    │   ├── progress.json, talents.json, haggling.json, progress.ts ✔ niveaux, talents, classement, appels
     │   └── audioManifest.ts        ✔   sons, transcriptions, déclencheurs
     ├── engine/                     fonctions pures, sans React (sauf audio.ts et storage.ts)
     │   ├── cleaning/               ✔   module nettoyage ; inactif si `state.cleaning` vaut null
@@ -87,6 +88,10 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── team.ts                 ✔   traits et moral
     │   ├── personal.ts             ✔   épargne privée, boutique, dividendes, apports
     │   ├── career.ts               ✔   compteurs, objectifs, badges
+    │   ├── progress.ts, talents.ts ✔   niveaux, talents, classement local, bulletin mensuel
+    │   ├── haggling.ts             ✔   négociation au téléphone
+    │   ├── advisor.ts              ✔   conseil « à faire maintenant »
+    │   ├── progress.test.ts        ✔   tests de l'étape 9
     │   ├── fastForward.ts          ✔   avance jusqu'au prochain événement
     │   ├── life.test.ts            ✔   tests de l'étape 7
     │   ├── history.ts              ✔   journal des événements et décisions
@@ -101,6 +106,8 @@ simulateur-d-entrepreneur-belge-en-apk/
     ├── ui/
     │   ├── components/             ✔   HUD, onglets, panneaux, message vocal
     │   ├── screens/                ✔   accueil, tableau de bord, contrats, équipe, banque, réglages
+    │   ├── scene/                  ✔   entreprise dessinée, visages
+    │   ├── progress/               ✔   bulletin, talents, classement, appel
     │   ├── cleaning/               ✔   audit, planning, pointage, stock, renforts, spécialités, marchés publics
     │   └── charts/                 ✔   Recharts, chargé à la première ouverture de Banque
     ├── main.tsx, App.tsx           ✔

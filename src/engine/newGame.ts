@@ -1,6 +1,7 @@
 import type { Cents, Company, GameState, IsoDate, LawConfig, LegalForm, Region, SectorId } from "../types/game";
 import { createLife } from "./life";
 import { toCents } from "./money";
+import { createProgress } from "./progress";
 import { emptyFiscalYear, postToBank, recordExpense, refreshCashPosition } from "./state";
 
 export interface NewGameOptions {
@@ -91,6 +92,7 @@ export function createNewGame(options: NewGameOptions, law: LawConfig): GameStat
     ledger: [],
     monthlyMetrics: [],
     life: createLife(options.seed, company, options.startDate, 1),
+    progress: createProgress(options.seed, company),
     cleaning: null,
   };
 

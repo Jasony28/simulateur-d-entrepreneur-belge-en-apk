@@ -487,7 +487,7 @@ describe("avancer jusqu'au prochain événement", () => {
 describe("reprise d'une partie de l'étape 6", () => {
   it("conserve tout et ajoute une vie privée neuve", () => {
     const current = playBot(startGame("construction", { seed: 6 }), "2027-10-01", configFor("construction"));
-    const { life: _life, ...game } = current;
+    const { life: _life, progress: _progress, ...game } = current;
     const { fastForwardDays: _days, ...settings } = DEFAULT_SETTINGS;
     const employees = game.employees.map(({ traits: _t, monthlyPerk: _p, wageAdvance: _w, ...rest }) => ({ ...rest, morale: 50 }));
     const old = JSON.parse(JSON.stringify({ schemaVersion: 4, settings, game: { ...game, employees } })) as Record<string, unknown> & { schemaVersion: number };

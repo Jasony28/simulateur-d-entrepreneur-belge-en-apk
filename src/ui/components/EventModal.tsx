@@ -4,6 +4,7 @@ import { voicemailFor, type Voicemail } from "../../engine/voicemail";
 import { useGameStore } from "../../store/gameStore";
 import { formatExactMoney, formatLongDate, formatMoney } from "../format";
 import { TakeoverDetails } from "../cleaning/TakeoverDetails";
+import { Avatar } from "../scene/Avatar";
 import { useGame } from "../useGame";
 import { Button } from "./controls";
 import { Sheet } from "./layout";
@@ -28,13 +29,19 @@ const describe = ({ cost, isCostBeforeVat, revenue, energy, morale, reputation, 
 /** Événement en tête de file : message vocal s'il en a un, puis explication et choix éventuel. */
 export function EventModal() {
   const { game, config } = useGame();
-  const eventId = useGameStore((state) => state.openEventIds[0]);
+  const eventId = useGameStore((state) => (state.passage === null ? state.openEventIds[0] : undefined));
   const closeEvent = useGameStore((state) => state.closeEvent);
   const chooseOption = useGameStore((state) => state.chooseOption);
   const event = game.events.find(({ id }) => id === eventId);
   if (event === undefined) return null;
 
   const voicemail = voicemailFor(event, game.events);
+  // Le visage de la personne concernée : travailleur, client ou rival.
+  const customerId = game.quotes.find(({ id }) => id === event.relatedEntityId)?.customerId ?? game.contracts.find(({ id }) => id === event.relatedEntityId)?.customerId;
+  const person =
+    game.employees.find(({ id }) => id === event.relatedEntityId)?.name ??
+    game.customers.find(({ id }) => id === customerId)?.name ??
+    (event.kind === "rival" ? game.life.rival.boss : null);
   const canChoose = isAwaitingAnswer(game, event);
 
   return (
@@ -64,7 +71,10 @@ export function EventModal() {
       }
     >
       {voicemail !== null && <VoicemailPlayer voicemail={voicemail} />}
-      <p className="text-base leading-relaxed">{event.body}</p>
+      <div className="flex items-start gap-3">
+        {person !== null && voicemail === null && <Avatar name={person} size={52} mood={event.kind === "good_news" ? "happy" : "calm"} />}
+        <p className="text-base leading-relaxed">{event.body}</p>
+      </div>
       {event.amount !== null && <p className="mt-2 text-2xl font-bold">{formatExactMoney(event.amount)}</p>}
       {canChoose && <TakeoverDetails contractId={event.relatedEntityId} />}
     </Sheet>

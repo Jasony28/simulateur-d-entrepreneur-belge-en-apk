@@ -86,6 +86,14 @@ export function pursueInvoice(state: GameState, invoiceId: string, { law }: Engi
   return refreshCashPosition(paymentOn === null ? writeOff(charged, pursued) : charged);
 }
 
+/** Factures échues qu'un simple rappel, gratuit, peut encore débloquer aujourd'hui. */
+export const remindable = ({ invoices, currentDate }: GameState): readonly Invoice[] =>
+  invoices.filter((invoice) => invoice.status === "overdue" && nextCollectionStep(invoice) === "reminder" && nextStepAllowedOn(invoice) <= currentDate);
+
+/** Un rappel aimable à chaque retardataire ; jamais de mise en demeure sans décision du joueur. */
+export const remindAll = (state: GameState, config: EngineConfig): GameState =>
+  remindable(state).reduce((next, { id }) => pursueInvoice(next, id, config), state);
+
 /** Créance perdue : la TVA facturée se récupère, le reste devient une charge. */
 export function writeOff(state: GameState, invoice: Invoice): GameState {
   const lost = replaceInvoice(state, { ...invoice, status: "written_off" });

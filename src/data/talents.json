@@ -1,0 +1,14 @@
+[
+  { "id": "negotiator", "title": "Tchatche", "description": "Vos devis passent mieux : +5 points de chance d'accord", "effect": { "kind": "acceptance", "value": 0.05 } },
+  { "id": "haggler", "title": "Nerfs d'acier", "description": "Au téléphone, chaque client vous laisse un essai de plus", "effect": { "kind": "patience", "value": 1 } },
+  { "id": "reader", "title": "Sixième sens", "description": "Au téléphone, vous devinez jusqu'où le client peut monter", "effect": { "kind": "read_ceiling", "value": 1 } },
+  { "id": "flair", "title": "Le nez", "description": "Vous repérez les mauvais payeurs avant de signer", "effect": { "kind": "read_reliability", "value": 1 } },
+  { "id": "network", "title": "Carte de visite facile", "description": "12 % de demandes de devis en plus", "effect": { "kind": "demand", "value": 0.12 } },
+  { "id": "organised", "title": "Classeur à anneaux", "description": "Toute l'équipe travaille 4 % plus vite", "effect": { "kind": "productivity", "value": 0.04 } },
+  { "id": "prevention", "title": "Prévention d'abord", "description": "20 % de maladies en moins dans l'équipe", "effect": { "kind": "sickness", "value": -0.2 } },
+  { "id": "endurance", "title": "Lève-tôt", "description": "Une journée de travail vous fatigue nettement moins", "effect": { "kind": "stamina", "value": 0.25 } },
+  { "id": "calm", "title": "Sang-froid", "description": "Les crises vous coûtent deux fois moins d'énergie", "effect": { "kind": "crisis_calm", "value": 0.5 } },
+  { "id": "charisma", "title": "Patron apprécié", "description": "Moral de l'équipe +3 chaque mois", "effect": { "kind": "monthly_morale", "value": 3 } },
+  { "id": "local_figure", "title": "Figure locale", "description": "Réputation +1 chaque mois, jusqu'à 75", "effect": { "kind": "monthly_reputation", "value": 1 } },
+  { "id": "address_book", "title": "Carnet d'adresses", "description": "Une demande sérieuse garantie chaque trimestre", "effect": { "kind": "quarterly_request", "value": 1 } }
+]

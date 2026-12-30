@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { badges } from "../../data/life";
 import { goalProgress, isForSector, metricValue } from "../../engine/career";
-import type { Metric } from "../../types/game";
+import { progressConfig } from "../../data/progress";
+import type { GoalTemplate, Metric } from "../../types/game";
 import { formatDateWithYear, formatMoney, formatNumber } from "../format";
 import { useGame } from "../useGame";
 import { Button } from "./controls";
@@ -11,6 +12,25 @@ const MONEY_METRICS: readonly Metric[] = ["monthly_revenue", "total_revenue", "a
 
 const formatMetric = (metric: Metric, value: number): string =>
   MONEY_METRICS.includes(metric) ? formatMoney(value * 100) : formatNumber(value);
+
+const describeReward = (reward: GoalTemplate["reward"]): string =>
+  [
+    ...reward.flatMap((effect) => {
+      switch (effect.kind) {
+        case "reputation":
+          return [`réputation +${effect.delta}`];
+        case "energy":
+          return [`énergie +${effect.delta}`];
+        case "morale":
+          return [`moral de l'équipe +${effect.delta}`];
+        case "qualified_opportunity":
+          return ["un client sérieux"];
+        default:
+          return [];
+      }
+    }),
+    `${progressConfig.points.goal} points`,
+  ].join(", ");
 
 /** Trois objectifs en cours et accès aux badges. */
 export function CareerSection() {
@@ -30,7 +50,7 @@ export function CareerSection() {
                 : `${formatMetric(template.metric, value)} / ${formatMetric(template.metric, target)}`}
             </span>
           </div>
-          <p className="mb-2 text-sm leading-snug text-muted">{template.description}</p>
+          <p className="mb-2 text-sm leading-snug text-muted">{template.description}. Récompense : {describeReward(template.reward)}.</p>
           <Meter value={value / target} />
         </div>
       ))}

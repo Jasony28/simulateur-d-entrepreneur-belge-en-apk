@@ -3,6 +3,7 @@ import type { EventKind, GameState, LiabilityKind, RandomEvent } from "../types/
 import { addDays } from "./calendar";
 import { forecastCash } from "./forecast";
 import { advanceDay, isBlocked } from "./simulation";
+import { servableRequests, loadRatio } from "./advisor";
 import type { EngineConfig } from "./state";
 import { voicemailFor } from "./voicemail";
 
@@ -25,12 +26,10 @@ const STOPPING_KINDS: readonly EventKind[] = [
   "good_news",
   "rival",
   "owner_health",
-  "goal_reached",
-  "badge_earned",
   "quote_counter_offer",
 ];
 
-export type StopReason = "event" | "tax_deadline" | "cash_alert" | "limit" | "blocked";
+export type StopReason = "event" | "tax_deadline" | "cash_alert" | "level_up" | "new_request" | "month_end" | "limit" | "blocked";
 
 export interface FastForwardResult {
   readonly state: GameState;
@@ -42,6 +41,9 @@ export interface FastForwardResult {
 
 const isStopping = (event: RandomEvent, state: GameState): boolean =>
   event.severity === "critical" || STOPPING_KINDS.includes(event.kind) || voicemailFor(event, state.events) !== null;
+
+/** Au-dessus de ce taux d'occupation, une demande de plus n'interrompt pas. */
+const ROOM_FOR_REQUESTS = 0.7;
 
 /** Échéance envers l'État à payer demain : le joueur peut encore agir. */
 const deadlineTomorrow = ({ liabilities, currentDate }: GameState): string | null =>
@@ -58,6 +60,7 @@ export function advanceToNextEvent(state: GameState, maxDays: number, config: En
   for (let elapsed = 0; elapsed < maxDays; elapsed += 1) {
     if (isBlocked(current)) return { state: current, daysElapsed: elapsed, reason: "blocked", label: null };
     const known = new Set(current.events.map(({ id }) => id));
+    const before = current;
     current = advanceDay(current, config);
     const days = elapsed + 1;
     const next = current;
@@ -68,6 +71,11 @@ export function advanceToNextEvent(state: GameState, maxDays: number, config: En
     const isAtRisk = isCashAtRisk(current, config);
     if (isAtRisk && !wasAtRisk) return { state: current, daysElapsed: days, reason: "cash_alert", label: null };
     wasAtRisk = isAtRisk;
+    if (current.progress.pendingTalents > before.progress.pendingTalents) return { state: current, daysElapsed: days, reason: "level_up", label: null };
+    if (current.progress.bulletin !== before.progress.bulletin) return { state: current, daysElapsed: days, reason: "month_end", label: null };
+    const hasNewRequest =
+      servableRequests(before, config) === 0 && servableRequests(current, config) > 0 && loadRatio(current, config) < ROOM_FOR_REQUESTS;
+    if (hasNewRequest) return { state: current, daysElapsed: days, reason: "new_request", label: null };
   }
   return { state: current, daysElapsed: maxDays, reason: "limit", label: null };
 }

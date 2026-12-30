@@ -1,0 +1,54 @@
+{
+  "levels": [
+    { "title": "Indépendant débutant", "experience": 0 },
+    { "title": "Connu dans la rue", "experience": 60 },
+    { "title": "Connu dans le quartier", "experience": 160 },
+    { "title": "Patron pour de bon", "experience": 320 },
+    { "title": "Petite entreprise solide", "experience": 560 },
+    { "title": "PME de la commune", "experience": 880 },
+    { "title": "PME de la région", "experience": 1300 },
+    { "title": "Référence du métier", "experience": 1900 },
+    { "title": "Notable malgré vous", "experience": 2700 },
+    { "title": "Institution locale", "experience": 3800 }
+  ],
+  "points": { "signed": 10, "mission": 8, "goal": 25, "badge": 40, "revenuePerPoint": 1000 },
+  "reputationCap": 75,
+  "league": {
+    "scale": { "cleaning": 1, "landscaping": 1.8, "transport": 2.5, "construction": 3.5, "tech": 1.8 },
+    "rivalRevenue": 15000,
+    "drift": { "min": 0.95, "max": 1.06 },
+    "companies": [
+      { "name": "L'Entreprise Demi-Tour", "revenue": 1500 },
+      { "name": "Les Fils de Gaston", "revenue": 3000 },
+      { "name": "Maison Verlinck-Tasse", "revenue": 5000 },
+      { "name": "Ets Pirotte-Quart", "revenue": 8000 },
+      { "name": "Compagnie du Vieux Rail", "revenue": 12000 },
+      { "name": "Atelier Kiekenpoot", "revenue": 18000 },
+      { "name": "La Condrusienne Réunie", "revenue": 26000 },
+      { "name": "Groupe Trois-Canaux", "revenue": 38000 },
+      { "name": "Holding Grand-Place", "revenue": 55000 }
+    ]
+  },
+  "comments": {
+    "great": [
+      "Votre comptable a souri. Il nie, mais il y avait un témoin.",
+      "Un mois comme celui-là, on l'encadre. Puis on provisionne la TVA.",
+      "La banque vous a proposé un café. Un vrai, pas celui de la machine."
+    ],
+    "good": [
+      "Un bon mois. Personne n'en parlera, et c'est très bien ainsi.",
+      "Ça tourne. Ne touchez à rien pendant au moins une heure.",
+      "Bénéfice au rendez-vous. Le beau-frère a déjà une idée pour l'investir."
+    ],
+    "flat": [
+      "Ni chaud ni froid. Comme un mois de novembre, en moins gris.",
+      "L'équilibre est atteint. C'est aussi le nom d'une position inconfortable.",
+      "Vous avez travaillé tout le mois pour garder la même somme."
+    ],
+    "bad": [
+      "Mois difficile. Même la plante du bureau a l'air inquiète.",
+      "Les charges sont arrivées à l'heure. Les recettes, moins.",
+      "Le comptable a dit « intéressant ». Ce n'était pas un compliment."
+    ]
+  }
+}

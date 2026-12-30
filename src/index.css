@@ -95,3 +95,73 @@
     animation: none;
   }
 }
+
+/* Scène de l'entreprise et passage du temps. */
+@keyframes scene-drift {
+  to {
+    transform: translateX(26px);
+  }
+}
+@keyframes scene-bob {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes scene-fall {
+  from {
+    transform: translate(3px, -24px);
+  }
+  to {
+    transform: translate(-3px, 24px);
+  }
+}
+@keyframes scene-wave {
+  50% {
+    transform: skewY(5deg);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(32px);
+    opacity: 0.4;
+  }
+}
+.scene-clouds {
+  animation: scene-drift 26s ease-in-out infinite alternate;
+}
+.scene-person {
+  animation: scene-bob 1.8s ease-in-out infinite;
+}
+.scene-rain {
+  animation: scene-fall 0.5s linear infinite;
+}
+.scene-snow {
+  animation: scene-fall 3.4s linear infinite;
+}
+.scene-flag {
+  transform-origin: 85px 14px;
+  animation: scene-wave 2.6s ease-in-out infinite;
+}
+.rise-in {
+  animation: rise-in 0.32s ease-out backwards;
+}
+.sheet-in {
+  animation: sheet-in 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-clouds,
+  .scene-person,
+  .scene-rain,
+  .scene-snow,
+  .scene-flag,
+  .rise-in,
+  .sheet-in {
+    animation: none;
+  }
+}

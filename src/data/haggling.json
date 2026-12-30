@@ -1,0 +1,68 @@
+{
+  "energyCost": 3,
+  "minimumEnergy": 10,
+  "patience": 3,
+  "steps": { "strong": 0.55, "fair": 0.25, "weak": 0 },
+  "patienceCost": { "strong": 1, "fair": 1, "weak": 2 },
+  "arguments": [
+    { "id": "quality", "label": "Défendre la qualité", "line": "Avec nous, le travail est fait une fois. Mais bien." },
+    { "id": "figures", "label": "Montrer vos calculs", "line": "Regardez, je vous détaille tout : heures, matériel, trajets." },
+    { "id": "silence", "label": "Laisser un silence", "line": "…" },
+    { "id": "chat", "label": "Parler de tout et de rien", "line": "Et sinon, les travaux devant chez vous, ça avance ?" }
+  ],
+  "personalities": [
+    {
+      "id": "hurried",
+      "label": "Pressé",
+      "ceiling": { "min": 1.04, "max": 1.16 },
+      "reactions": { "quality": "fair", "figures": "weak", "silence": "strong", "chat": "weak" },
+      "openings": ["Oui, vite, je suis en voiture. Vous me faites combien ?", "J'ai deux minutes. Une et demie, maintenant. Votre prix ?"],
+      "strong": ["Bon, bon, d'accord, montez un peu. J'ai un autre appel.", "Vous êtes encore là ? Allez, je fais un effort et on avance."],
+      "fair": ["Oui, oui, je vous crois. Un petit geste, pas plus.", "Très bien. Mais abrégez."],
+      "weak": ["Vous me lisez l'annuaire, là ? Je n'ai pas le temps.", "Je passe sous un tunnel. Enfin, j'aimerais bien."]
+    },
+    {
+      "id": "suspicious",
+      "label": "Méfiant",
+      "ceiling": { "min": 1, "max": 1.12 },
+      "reactions": { "quality": "weak", "figures": "strong", "silence": "fair", "chat": "weak" },
+      "openings": ["Le dernier m'avait promis la lune. J'ai eu une facture. Expliquez-moi.", "Avant de parler prix : qu'est-ce qui n'est pas compris ?"],
+      "strong": ["Ah. Au moins c'est clair. À ce compte-là, je peux monter.", "Vous comptez les trajets séparément ? Honnête. Bon, j'ajoute quelque chose."],
+      "fair": ["Hm. Vous ne dites rien. Soit vous êtes honnête, soit vous calculez.", "Admettons. Un peu plus, mais je note tout."],
+      "weak": ["C'est exactement ce que disait le précédent.", "Gardez ça pour votre site web."]
+    },
+    {
+      "id": "chatty",
+      "label": "Bavard",
+      "ceiling": { "min": 1.02, "max": 1.15 },
+      "reactions": { "quality": "fair", "figures": "weak", "silence": "weak", "chat": "strong" },
+      "openings": ["Ah, enfin quelqu'un au bout du fil ! Vous n'êtes pas de la famille Lambert, par hasard ?", "Je vous écoute, mais d'abord : quel temps, hein ?"],
+      "strong": ["Ne m'en parlez pas ! Tenez, vous m'êtes sympathique, je monte un peu.", "Ha ! Ma sœur dit pareil. Allez, je fais un geste."],
+      "fair": ["Mon grand-père disait toujours : la qualité, ça se paie. Un peu.", "C'est vrai, ça. Je peux ajouter un petit quelque chose."],
+      "weak": ["Allô ? Allô ? Vous êtes parti ?", "Oh, les chiffres, moi, vous savez. Ma femme dit que je n'écoute pas. Pardon ?"]
+    },
+    {
+      "id": "demanding",
+      "label": "Exigeant",
+      "ceiling": { "min": 1.05, "max": 1.2 },
+      "reactions": { "quality": "strong", "figures": "fair", "silence": "weak", "chat": "weak" },
+      "openings": ["Je passerai vérifier derrière. Avec un gant blanc.", "Le prix, on verra. Je veux surtout que ce soit impeccable."],
+      "strong": ["Voilà ce que je voulais entendre. Pour ça, je paie.", "Une fois, mais bien. Je retiens la phrase. Et je monte."],
+      "fair": ["Correct. Présentation sobre. Je peux ajuster un peu.", "Vos calculs tiennent debout. Un petit effort de ma part, alors."],
+      "weak": ["Votre silence ne me rassure pas du tout.", "Je ne vous appelle pas pour bavarder."]
+    },
+    {
+      "id": "stingy",
+      "label": "Radin",
+      "ceiling": { "min": 0.96, "max": 1.05 },
+      "reactions": { "quality": "weak", "figures": "fair", "silence": "strong", "chat": "fair" },
+      "openings": ["Mon neveu le ferait pour une pizza. Alors, votre prix d'ami ?", "Je vous préviens, j'ai trois autres devis. Tous moins chers. Évidemment."],
+      "strong": ["Bon, ne raccrochez pas ! Je retourne le coussin du canapé.", "Ce silence me coûte de l'argent. Allez, un peu plus."],
+      "fair": ["Vous me faites mal au portefeuille. Un petit geste, le dernier.", "Je note. Ça me fait mal, mais je note."],
+      "weak": ["La qualité, la qualité. Et la quantité de zéros, on en parle ?", "Mon neveu, lui, ne fait pas de discours."]
+    }
+  ],
+  "final": ["C'est mon dernier prix. À prendre ou à laisser.", "Je n'irai pas plus haut. Vous signez ?"],
+  "hangup": ["Écoutez, je vais voir ailleurs. Bonne journée.", "Non. On va s'arrêter là. Clic."],
+  "deal": ["Marché conclu. Envoyez les papiers.", "Vendu. Vous commencez quand ?"]
+}

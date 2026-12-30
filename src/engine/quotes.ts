@@ -8,6 +8,7 @@ import { mechanicOf } from "./mechanics";
 import { counterOfferSeverity } from "./pacing";
 import { createDice } from "./random";
 import { changeReputation, raiseEvent, type EngineConfig } from "./state";
+import { talentValue } from "./talents";
 
 // Réglages d'équilibrage de la négociation.
 const TERM_PENALTY_PER_DAY = 0.004;
@@ -89,7 +90,8 @@ export function acceptanceProbability(state: GameState, quote: Quote, terms: Quo
     priceEffect -
     depositEffect +
     termEffect -
-    clauseEffect(state, quote, terms, config) -
+    clauseEffect(state, quote, terms, config) +
+    talentValue(state, "acceptance") -
     (isExhausted(state) ? EXHAUSTION_PENALTY : 0);
   return Math.min(0.98, Math.max(0.02, probability));
 }

@@ -1,11 +1,20 @@
+import { useState } from "react";
+import { addDays } from "../../engine/calendar";
 import { invoicedThisYear } from "../../engine/state";
+import { useGameStore } from "../../store/gameStore";
 import { formatLongDate, formatMoney } from "../format";
 import { useGame } from "../useGame";
+import { useTween } from "../useTween";
 
 /** Bandeau permanent : l'argent facturé, en banque, réservé et réellement disponible restent séparés. */
 export function Hud() {
   const { game } = useGame();
-  const { bankBalance, taxReserve, availableCash } = game.finances;
+  const passage = useGameStore((state) => state.passage);
+  const { finances } = game;
+  const duration = Math.max(700, passage?.duration ?? 0);
+  const bankBalance = useTween(finances.bankBalance, duration);
+  const taxReserve = useTween(finances.taxReserve, duration);
+  const availableCash = useTween(finances.availableCash, duration);
   const isShort = availableCash < 0;
 
   return (
@@ -14,7 +23,7 @@ export function Hud() {
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span className="truncate font-semibold">{game.company.name}</span>
           <time dateTime={game.currentDate} className="shrink-0 text-on-slate">
-            {formatLongDate(game.currentDate)}
+            <PassingDate />
           </time>
         </div>
 
@@ -35,6 +44,15 @@ export function Hud() {
       </div>
     </header>
   );
+}
+
+/** Le calendrier défile pendant que le temps passe. */
+function PassingDate() {
+  const { game } = useGame();
+  const passage = useGameStore((state) => state.passage);
+  const [startDay] = useState(game.dayNumber);
+  const day = Math.round(useTween(game.dayNumber - startDay, passage?.duration ?? 0));
+  return <>{formatLongDate(addDays(game.currentDate, startDay + day - game.dayNumber))}</>;
 }
 
 /** Le solde bancaire en une barre : la part hachurée appartient déjà à l'État et à l'ONSS. */

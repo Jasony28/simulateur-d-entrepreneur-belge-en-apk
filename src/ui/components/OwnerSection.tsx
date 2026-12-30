@@ -47,7 +47,7 @@ const OBSTACLES: Readonly<Record<PurchaseObstacle, string>> = {
   off: "Vous êtes déjà en repos",
 };
 
-function OwnerSheet({ onClose }: { readonly onClose: () => void }) {
+export function OwnerSheet({ onClose }: { readonly onClose: () => void }) {
   const [view, setView] = useState<"shop" | "money">("shop");
   return (
     <Sheet title="Votre vie privée" onClose={onClose}>

@@ -620,7 +620,7 @@ describe("parties complètes", () => {
 });
 
 describe("migration", () => {
-  const strip = ({ cleaning: _cleaning, ...rest }: GameState): object => rest;
+  const strip = ({ cleaning: _cleaning, progress: _progress, ...rest }: GameState): object => rest;
 
   it("ajoute une fiche à chaque contrat sans changer ni heures, ni prix, ni argent", () => {
     const game = playBot(startGame("cleaning", { seed: 6 }), "2027-10-05", config);
@@ -643,6 +643,8 @@ describe("migration", () => {
   it("laisse les autres secteurs sans module", () => {
     const game = playBot(startGame("transport", { seed: 3 }), "2027-03-05", configFor("transport"));
     const old = JSON.parse(JSON.stringify({ ...createSaveFile(DEFAULT_SETTINGS, null), schemaVersion: 5, game: strip(game) })) as { schemaVersion: number };
-    expect((migrateSave(old) as unknown as SaveFile).game).toEqual(game);
+    const migrated = (migrateSave(old) as unknown as SaveFile).game!;
+    expect(migrated.cleaning).toBeNull();
+    expect(strip(migrated)).toEqual(strip(game));
   });
 });

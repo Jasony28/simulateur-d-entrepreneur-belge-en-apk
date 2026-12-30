@@ -8,6 +8,7 @@ import { toCents } from "./money";
 import { isInCrisis } from "./pacing";
 import { createDice } from "./random";
 import type { EngineConfig } from "./state";
+import { talentValue } from "./talents";
 
 const STARTING_ENERGY = 80;
 /** En dessous, le dirigeant négocie moins bien et commet des oublis. */
@@ -96,10 +97,11 @@ export function createLife(seed: number, company: Pick<Company, "sectorId" | "re
 // ---------------------------------------------------------------------------
 
 /** Multiplicateur des élans en cours ; 1 sans élan. */
-export const boostFactor = ({ life, currentDate }: GameState, kind: BoostKind): number =>
+export const boostFactor = ({ life, currentDate, progress }: GameState, kind: BoostKind): number =>
   Math.max(
     0.2,
-    1 + life.boosts.filter((boost) => boost.kind === kind && boost.until >= currentDate).reduce((total, { rate }) => total + rate, 0),
+    1 + life.boosts.filter((boost) => boost.kind === kind && boost.until >= currentDate).reduce((total, { rate }) => total + rate, 0) +
+      (kind === "materials" ? 0 : talentValue({ progress }, kind)),
   );
 
 /** Un élan du même nom remplace le précédent : ils ne s'empilent pas. */
@@ -120,9 +122,9 @@ export const endBoost = (state: GameState, label: string): GameState =>
 export function dailyEnergyChange(state: GameState, loadRatio: number, hasTeamLeader: boolean, config: EngineConfig): number {
   const { life, currentDate } = state;
   if (!isBusinessDay(currentDate, config.law) || isOwnerOff(state, currentDate)) return (100 - life.energy) * REST_RECOVERY;
-  const crisis = isInCrisis(state) ? CRISIS_DRAIN * (life.personal.cushion > 0 ? CUSHION_CRISIS_FACTOR : 1) : 0;
+  const crisis = isInCrisis(state) ? CRISIS_DRAIN * (life.personal.cushion > 0 ? CUSHION_CRISIS_FACTOR : 1) * (1 - talentValue(state, "crisis_calm")) : 0;
   const overload = Math.min(MAX_OVERLOAD_DRAIN, Math.max(0, loadRatio - 1) * 2);
-  const work = Math.max(0, WORKDAY_DRAIN + overload - (hasTeamLeader ? TEAM_LEADER_RELIEF : 0));
+  const work = Math.max(0, WORKDAY_DRAIN + overload - (hasTeamLeader ? TEAM_LEADER_RELIEF : 0) - talentValue(state, "stamina"));
   return -(work + crisis) * (life.personal.ownedItemIds.includes("car") ? COMFORTABLE_CAR_FACTOR : 1) + ownerRoleEnergy(state, config);
 }
 

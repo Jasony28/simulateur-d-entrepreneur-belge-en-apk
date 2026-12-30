@@ -3,11 +3,15 @@ import { belgianLaw } from "../../data/laws";
 import { sectorChoices, sectors } from "../../data/sectors";
 import { toCents } from "../../engine/money";
 import { incorporationCost } from "../../engine/newGame";
+import { monthOf } from "../../engine/calendar";
+import { companyStage } from "../../engine/progress";
+import { currentStaff } from "../../engine/staffing";
 import { useGameStore } from "../../store/gameStore";
 import type { LegalForm, Region, SectorId } from "../../types/game";
 import { AmountInput, Button, Segmented } from "../components/controls";
 import { formatDateWithYear, formatMoney } from "../format";
 import { Sheet } from "../components/layout";
+import { BusinessScene } from "../scene/BusinessScene";
 
 export function LaunchScreen() {
   const game = useGameStore((state) => state.game);
@@ -22,6 +26,19 @@ export function LaunchScreen() {
         <p className="mt-3 max-w-sm text-base leading-relaxed text-on-slate">
           Signez, facturez, payez la TVA et l'ONSS. L'argent en banque n'est pas toujours le vôtre.
         </p>
+
+        <div className="my-6 overflow-hidden rounded-lg">
+          <BusinessScene
+            companyName={game?.company.name ?? "Votre nom ici"}
+            region={game?.company.region ?? "wallonia"}
+            sectorId={game?.company.sectorId ?? "cleaning"}
+            month={game === null ? 5 : monthOf(game.currentDate)}
+            weather={game?.weather ?? "clear"}
+            stage={game === null ? 1 : companyStage(game)}
+            staffNames={game === null ? ["Luc M.", "Nadia B."] : currentStaff(game).map(({ name }) => name)}
+            vehicles={game === null ? 1 : game.assets.filter(({ kind }) => kind === "vehicle").length}
+          />
+        </div>
 
         <div className="mt-auto grid gap-3">
           {loadProblem !== null && (
@@ -69,6 +86,15 @@ const LEGAL_FORMS: readonly { readonly value: LegalForm; readonly label: string 
   { value: "srl", label: "SRL" },
 ];
 
+/** Enseigne proposée si le joueur n'en écrit pas. */
+const DEFAULT_NAMES: Readonly<Record<SectorId, string>> = {
+  cleaning: "Net & Clair",
+  landscaping: "Tonte & Co",
+  transport: "Colis Presto",
+  construction: "Brique par Brique",
+  tech: "Bug & Fils",
+};
+
 function NewGameSheet({ replacesSave, onClose }: { readonly replacesSave: boolean; readonly onClose: () => void }) {
   const newGame = useGameStore((state) => state.newGame);
   const [companyName, setCompanyName] = useState("");
@@ -78,13 +104,9 @@ function NewGameSheet({ replacesSave, onClose }: { readonly replacesSave: boolea
   const capital = sectors[sectorId].startingCapital;
   const [equity, setEquity] = useState(capital.recommended);
 
-  const name = companyName.trim();
+  const name = companyName.trim() || DEFAULT_NAMES[sectorId];
   const problem =
-    name === ""
-      ? "Donnez un nom à votre entreprise."
-      : equity < capital.minimum
-        ? `Il faut au moins ${formatMoney(toCents(capital.minimum))} pour ce secteur.`
-        : null;
+    equity < capital.minimum ? `Il faut au moins ${formatMoney(toCents(capital.minimum))} pour ce secteur.` : null;
 
   return (
     <Sheet
@@ -105,6 +127,9 @@ function NewGameSheet({ replacesSave, onClose }: { readonly replacesSave: boolea
         </>
       }
     >
+      <div className="-mx-4 -mt-4 mb-4">
+        <BusinessScene companyName={name} region={region} sectorId={sectorId} month={1} weather="clear" stage={0} staffNames={[]} vehicles={0} />
+      </div>
       <div className="grid gap-5">
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold">Nom de l'entreprise</span>
@@ -113,7 +138,7 @@ function NewGameSheet({ replacesSave, onClose }: { readonly replacesSave: boolea
             value={companyName}
             maxLength={32}
             autoComplete="off"
-            placeholder="Ex. Net & Clair"
+            placeholder={DEFAULT_NAMES[sectorId]}
             onChange={(event) => setCompanyName(event.target.value)}
             className="min-h-12 w-full rounded-md border border-[#9fb0aa] px-3 text-base outline-none focus:border-accent"
           />

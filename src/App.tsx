@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { useGameStore } from "./store/gameStore";
+import { useEffect, useRef } from "react";
+import { useGameStore, type TabId } from "./store/gameStore";
 import { EventModal } from "./ui/components/EventModal";
 import { Hud } from "./ui/components/Hud";
-import { TabBar, type TabId } from "./ui/components/TabBar";
+import { TabBar } from "./ui/components/TabBar";
+import { CallSheet } from "./ui/progress/CallSheet";
+import { Prompts } from "./ui/progress/Prompts";
 import { modalStack } from "./ui/modals";
 import { BankScreen } from "./ui/screens/BankScreen";
 import { ContractsScreen } from "./ui/screens/ContractsScreen";
@@ -26,17 +28,20 @@ export function App() {
 }
 
 function PlayScreen() {
-  const [tab, setTab] = useState<TabId>("dashboard");
+  const tab = useGameStore((state) => state.tab);
+  const setTab = useGameStore((state) => state.setTab);
+  const isPassing = useGameStore((state) => state.passage !== null);
   const scroller = useRef<HTMLElement>(null);
   const Screen = SCREENS[tab];
   useEffect(() => {
+    // Nouvel écran, ou temps qui passe : on remonte voir la scène.
     // Accolades nécessaires : scrollTo renvoie une promesse sur les versions récentes de Chrome.
     void scroller.current?.scrollTo(0, 0);
-  }, [tab]);
+  }, [tab, isPassing]);
 
   const isHome = tab === "dashboard";
   // Retour Android : revient d'abord à l'accueil, puis quitte le jeu.
-  useEffect(() => (isHome ? undefined : modalStack.open(() => setTab("dashboard"))), [isHome]);
+  useEffect(() => (isHome ? undefined : modalStack.open(() => setTab("dashboard"))), [isHome, setTab]);
 
   return (
     <div className="flex h-full flex-col bg-paper">
@@ -49,6 +54,8 @@ function PlayScreen() {
       {tab === "dashboard" && <TimeControls />}
       <TabBar active={tab} onChange={setTab} />
       <EventModal />
+      <CallSheet />
+      <Prompts />
     </div>
   );
 }

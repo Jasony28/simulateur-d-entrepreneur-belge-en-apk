@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { acquisitionCost, missingAssets } from "../../engine/assets";
+import { acquireAsset, acquisitionCost, missingAssets } from "../../engine/assets";
 import { assessCredit, assetCreditAmount, creditTerms } from "../../engine/banking";
 import { lateChargesFor, nextCollectionStep, nextStepAllowedOn, type CollectionStep } from "../../engine/collections";
 import {
@@ -8,7 +8,7 @@ import {
   openOpportunities,
   serviceOf,
 } from "../../engine/contracts";
-import { acquisitionCostOf, directCosts, exceedsFinancialCapacity, missingPermits } from "../../engine/mechanics";
+import { acquirePermit, acquisitionCostOf, directCosts, exceedsFinancialCapacity, missingPermits, permitObstacle } from "../../engine/mechanics";
 import { toCents } from "../../engine/money";
 import {
   acceptanceProbability,
@@ -25,7 +25,11 @@ import {
 import { grossAmount, isReceivable } from "../../engine/state";
 import { subcontractOf, subcontractPrice } from "../../engine/subcontracting";
 import { useGameStore } from "../../store/gameStore";
-import type { AssetTemplate, BillingModel, ClientContract, Invoice, Quote, VatTreatment } from "../../types/game";
+import type { AssetTemplate, BillingModel, ClientContract, Invoice, Quote, ServiceTemplate, VatTreatment } from "../../types/game";
+import { haggling } from "../../data/progress";
+import { callObstacle, startCall } from "../../engine/haggling";
+import { talentValue } from "../../engine/talents";
+import { Avatar } from "../scene/Avatar";
 import { openTenders } from "../../engine/cleaning/tenders";
 import { TechnicalQuoteDetails } from "../cleaning/TechnicalQuote";
 import { TenderList } from "../cleaning/TendersSheet";
@@ -114,9 +118,10 @@ function Opportunities() {
             type="button"
             disabled={isSent}
             onClick={() => (counterOffer === undefined ? setSelectedId(quote.id) : openEvent(counterOffer.id))}
-            className="flex w-full justify-between gap-4 border-t border-line py-3 text-left first:border-t-0 enabled:active:bg-paper"
+            className="flex w-full items-start gap-3 border-t border-line py-3 text-left first:border-t-0 enabled:active:bg-paper"
           >
-            <span className="min-w-0">
+            <Avatar name={customerName(game, quote.customerId)} />
+            <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold">{service?.label}</span>
               <span className="block text-sm text-muted">{customerName(game, quote.customerId)}</span>
               <span className="block text-sm text-muted">
@@ -143,9 +148,46 @@ function Opportunities() {
   );
 }
 
+/** Ce qui manque pour répondre à la demande, à prendre sans quitter le devis. */
+function MissingGear({ service }: { readonly service: ServiceTemplate }) {
+  const { game, config } = useGame();
+  const { act } = useGameStore.getState();
+  return (
+    <div className="grid gap-2">
+      <p className="text-[15px]">Pour répondre à cette demande, il vous manque :</p>
+      {missingAssets(game, service, config).map((template) => {
+        const isLeased = template.monthlyLeasePrice !== null;
+        const cost = acquisitionCost(game, template, config);
+        return (
+          <Button
+            key={template.id}
+            variant="secondary"
+            disabled={exceedsFinancialCapacity(game, template, config) || (!isLeased && !cost.isAffordable)}
+            onClick={() => act((state, engine) => acquireAsset(state, template.id, isLeased ? "leased" : "owned", engine))}
+          >
+            {template.label}, {isLeased ? `leasing ${formatMoney(toCents(template.monthlyLeasePrice ?? 0))}/mois` : `achat ${formatMoney(cost.total)}`}
+          </Button>
+        );
+      })}
+      {missingPermits(game, service, config).map((template) => (
+        <Button
+          key={template.id}
+          variant="secondary"
+          disabled={permitObstacle(game, template, config) !== null}
+          onClick={() => act((state, engine) => acquirePermit(state, template.id, engine))}
+        >
+          {template.label}, {formatMoney(toCents(template.cost))}
+          {template.monthlyCost > 0 && `, puis ${formatMoney(toCents(template.monthlyCost))}/mois`}
+          {permitObstacle(game, template, config) !== null && <span className="block text-sm font-normal">Pas encore possible</span>}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClose: () => void }) {
   const { game, config } = useGame();
-  const { sendQuote, acceptCustomerOffer, declineOpportunity } = useGameStore.getState();
+  const { sendQuote, acceptCustomerOffer, declineOpportunity, act } = useGameStore.getState();
   const [price, setPrice] = useState(Math.round(quote.marketPrice / 100));
   const vatChoices = vatOptions(quote, config);
   const depositChoices = depositOptions(quote, config);
@@ -167,6 +209,7 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
   const margin = marginOf(quote, terms.netPrice);
   const chosenMargin = MARGIN_CHOICES.find((choice) => priceForMargin(quote, choice) === terms.netPrice);
   const budget = quote.customerCounterOffer;
+  const obstacle = callObstacle(game, quote, config);
   const answer = (action: () => void) => (): void => {
     action();
     onClose();
@@ -179,13 +222,18 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
       onClose={onClose}
       footer={
         missing.length > 0 ? (
-          <p className="text-[15px] text-danger">
-            Il vous manque : {missing.map(({ label }) => label).join(", ")}. Voir plus bas dans cet écran.
-          </p>
+          <MissingGear service={service} />
         ) : (
           <div className="grid gap-2">
             <Button disabled={price <= 0 || vatTreatment === null} onClick={answer(() => sendQuote(quote.id, terms))}>
               {vatTreatment === null ? "Choisissez d'abord la TVA" : `Envoyer mon devis à ${formatMoney(toCents(price))}`}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={vatTreatment === null || obstacle !== null}
+              onClick={answer(() => act((state, engine) => startCall(state, quote.id, terms.vatTreatment, engine)))}
+            >
+              {obstacle === "called" ? "Client déjà appelé" : obstacle === "energy" ? "Trop fatigué pour négocier" : `Négocier au téléphone, énergie −${haggling.energyCost}`}
             </Button>
             {budget !== null && (
               <Button
@@ -221,6 +269,13 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
       )}
       {customer !== undefined && customer.countryCode !== config.law.meta.country && (
         <Row label="Pays du client" value={countryLabel(customer.countryCode)} />
+      )}
+      {customer !== undefined && talentValue(game, "read_reliability") > 0 && (
+        <Row
+          label="Votre nez vous dit"
+          value={customer.paymentReliability < 0.35 ? "Mauvais payeur" : customer.paymentReliability < 0.65 ? "Payeur moyen" : "Bon payeur"}
+          tone={customer.paymentReliability < 0.35 ? "danger" : "normal"}
+        />
       )}
       <Row
         label="Délai demandé par le client"

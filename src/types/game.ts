@@ -10,6 +10,7 @@
  */
 
 import type { CleaningConfig, CleaningEffect, CleaningState } from "./cleaning";
+import type { Progress } from "./progress";
 
 // ---------------------------------------------------------------------------
 // Primitives
@@ -1475,6 +1476,7 @@ export interface Life {
 export type Weather = "clear" | "rain" | "storm" | "frost" | "snow" | "heatwave";
 
 export interface GameState {
+  readonly progress: Progress;
   readonly currentDate: IsoDate;
   readonly dayNumber: number;
   /** État du générateur pseudo-aléatoire : même graine, mêmes choix, même partie. */

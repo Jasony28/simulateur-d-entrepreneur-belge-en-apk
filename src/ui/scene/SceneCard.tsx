@@ -1,0 +1,50 @@
+import { useState } from "react";
+import { monthOf } from "../../engine/calendar";
+import { isOwnerOff } from "../../engine/life";
+import { companyStage, levelView, ownRank } from "../../engine/progress";
+import { currentStaff, isAtWork } from "../../engine/staffing";
+import { Meter } from "../components/layout";
+import { formatNumber } from "../format";
+import { CompanySheet } from "../progress/CompanySheet";
+import { useGame } from "../useGame";
+import { BusinessScene } from "./BusinessScene";
+
+/** Votre entreprise en image, avec son niveau et sa place dans la zone. */
+export function SceneCard() {
+  const { game } = useGame();
+  const [isOpen, setIsOpen] = useState(false);
+  const level = levelView(game);
+  const present = currentStaff(game).filter((employee) => isAtWork(employee, game.currentDate));
+  return (
+    <section className="-mt-3 border-b border-line bg-card">
+      <BusinessScene
+        companyName={game.company.name}
+        region={game.company.region}
+        sectorId={game.company.sectorId}
+        month={monthOf(game.currentDate)}
+        weather={game.weather}
+        stage={companyStage(game)}
+        staffNames={present.map(({ name }) => name)}
+        vehicles={game.assets.filter(({ kind }) => kind === "vehicle").length}
+        isResting={isOwnerOff(game, game.currentDate)}
+      />
+      <button type="button" aria-label={`Niveau ${level.number}, ${level.title}, ${ownRank(game)}e de la zone`} onClick={() => setIsOpen(true)} className="block min-h-12 w-full px-4 pt-2.5 pb-3 text-left active:bg-paper">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 text-[15px] leading-snug font-bold">
+            {level.number}. {level.title}
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-accent">{ownRank(game)}e de la zone</span>
+        </span>
+        <span className="mt-1 flex items-center gap-3">
+          <span className="flex-1">
+            <Meter value={level.share} />
+          </span>
+          <span className="shrink-0 text-sm text-muted">
+            {level.nextAt === null ? "Niveau maximal" : `${formatNumber(level.experience)} / ${formatNumber(level.nextAt)} points`}
+          </span>
+        </span>
+      </button>
+      {isOpen && <CompanySheet onClose={() => setIsOpen(false)} />}
+    </section>
+  );
+}
