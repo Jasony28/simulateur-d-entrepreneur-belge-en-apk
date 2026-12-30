@@ -29,6 +29,9 @@
       "Faites-vous connaître : cinq publicités, du toutes-boîtes au sponsor du club de foot.",
       "Vos clients laissent des avis. Répondez avec tact, avec un geste, ou avec ironie.",
       "Rappelez vos anciens clients contents : ils reviennent, et signent plus facilement."
+    ],
+    "0.15.1": [
+      "La mise à jour depuis le jeu n'échoue plus quand une version plus récente est sortie entre-temps."
     ]
   }
 }

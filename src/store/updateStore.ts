@@ -31,10 +31,16 @@ export const useUpdateStore = create<UpdateStore>()((set, get) => ({
     }
   },
   install: async () => {
-    const { update, status } = get();
-    if (update === null || status === "installing") return;
+    const { update: announced, status } = get();
+    if (announced === null || status === "installing" || status === "checking") return;
     set({ status: "installing", percent: 0 });
     try {
+      // jeu.zip est remplacé à chaque version : l'empreinte lue à l'ouverture peut être périmée.
+      const update = await findUpdate();
+      if (update === null) return set({ update, status: "up_to_date" });
+      set({ update });
+      // La partie Android a changé entre-temps : l'écran propose alors l'APK.
+      if (update.kind === "apk") return set({ status: "available" });
       await useGameStore.getState().saveNow();
       if (useGameStore.getState().saveStatus === "failed") throw new Error("Partie non enregistrée");
       await installUpdate(update, (percent) => set({ percent }));
