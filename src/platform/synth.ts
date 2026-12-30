@@ -1,7 +1,7 @@
-/** Bruitages fabriqués par le téléphone : aucun fichier, aucun réseau. Un MP3 fourni reste prioritaire. */
+/** Bruitages fabriqués par le téléphone, en secours si un MP3 manque ou ne se lit pas. */
 import type { SfxId } from "../data/audioManifest";
 
-export type ToneId = SfxId | "ring" | "level" | "win" | "lose";
+export type ToneId = SfxId | "ring";
 export type Synth = (id: ToneId, volume: number) => boolean;
 
 interface Note {
@@ -28,9 +28,9 @@ const TONES: Readonly<Record<ToneId, readonly Note[]>> = {
   sfx_notification: chime([880, 1175], 0.12, 0.25),
   sfx_error: [{ at: 0, hertz: 175, length: 0.16, wave: "triangle", gain: 0.8 }],
   ring: [0, 0.09, 0.18, 0.45, 0.54, 0.63].map((at, index) => ({ at, hertz: index % 2 === 0 ? 988 : 1245, length: 0.09, gain: 0.6 })),
-  level: chime([392, 523, 659, 784, 1047], 0.1, 0.4),
-  win: [...chime([523, 659, 784, 1047, 1319], 0.12, 0.5), { at: 0.6, hertz: 784, length: 0.9, gain: 0.5 }, { at: 0.6, hertz: 1047, length: 0.9, gain: 0.5 }],
-  lose: chime([392, 370, 349, 294], 0.2, 0.4),
+  sfx_level: chime([392, 523, 659, 784, 1047], 0.1, 0.4),
+  sfx_win: [...chime([523, 659, 784, 1047, 1319], 0.12, 0.5), { at: 0.6, hertz: 784, length: 0.9, gain: 0.5 }, { at: 0.6, hertz: 1047, length: 0.9, gain: 0.5 }],
+  sfx_lose: chime([392, 370, 349, 294], 0.2, 0.4),
 };
 const ATTACK = 0.008;
 /** Un son pur paraît plus fort qu'un enregistrement. */

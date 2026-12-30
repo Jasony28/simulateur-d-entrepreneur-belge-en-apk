@@ -5,7 +5,7 @@
 ```
 simulateur-d-entrepreneur-belge-en-apk/
 ├── ARCHITECTURE.md, ANDROID.md     ✔   structure ; construction de l'APK
-├── AUDIO_SETUP.md                  ✔   noms et format des 21 MP3 attendus
+├── AUDIO_SETUP.md                  ✔   origine, noms et format des 24 MP3
 ├── TAUX_A_VERIFIER.md              ✔   paramètres légaux non confirmés, contrôlé par un test
 ├── package.json, tsconfig.json     ✔   TypeScript strict + Vitest
 ├── vite.config.ts, index.html      ✔
@@ -13,8 +13,8 @@ simulateur-d-entrepreneur-belge-en-apk/
 ├── capacitor.config.ts             ✔   webDir: "dist"
 ├── android/                        ✔   généré par `npx cap add android`, versionné
 ├── public/audio/
-│   ├── voices/*.mp3                à déposer : voix ElevenLabs pré-générées
-│   └── sfx/*.mp3                   à déposer
+│   ├── voices/*.mp3                ✔   15 messages vocaux, voix de synthèse
+│   └── sfx/*.mp3                   ✔   9 bruitages
 └── src/
     ├── types/game.ts, cleaning.ts, progress.ts ✔   tous les contrats de données
     ├── data/
@@ -100,7 +100,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   └── crisis.test.ts          ✔   tests de l'étape 5
     ├── platform/
     │   ├── update.ts               ✔   mise à jour depuis le jeu (GitHub, empreinte, retour arrière)
-    │   ├── synth.ts                ✔   bruitages fabriqués par le téléphone, sans MP3
+    │   ├── synth.ts                ✔   bruitages de secours si un MP3 manque
     │   ├── haptics.ts              ✔
     │   └── backButton.ts           ✔   pile de modales
     ├── store/

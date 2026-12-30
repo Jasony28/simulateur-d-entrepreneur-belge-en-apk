@@ -282,9 +282,15 @@ describe("fichiers audio et documentation", () => {
       if (path.includes("onss")) return Promise.reject(new Error("absent"));
       return Promise.resolve(path.includes("worker") ? mp3 : html);
     });
-    expect([voices.length, sfx.length]).toEqual([15, 6]);
+    expect([voices.length, sfx.length]).toEqual([15, 9]);
     expect(voices.filter(({ isPresent }) => isPresent)).toHaveLength(3);
     expect(sfx.some(({ isPresent }) => isPresent)).toBe(false);
+  });
+
+  it("fournit un MP3 pour chaque voix et chaque bruitage", () => {
+    const provided = Object.keys(import.meta.glob("../../public/audio/*/*.mp3")).map((file) => file.replace("../../public", ""));
+    const expected = [...Object.values(voiceManifest), ...Object.values(sfxManifest)].map(({ path }) => path);
+    expect(provided.sort()).toEqual(expected.sort());
   });
 
   it("documente chaque son attendu et chaque taux non confirmé", () => {

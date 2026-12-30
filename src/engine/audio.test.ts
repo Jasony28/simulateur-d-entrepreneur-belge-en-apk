@@ -46,7 +46,7 @@ function setup(isMissing = false, hasSynth = true) {
 describe("moteur audio", () => {
   it("fabrique le bruitage et la sonnerie quand le MP3 manque, sans rechercher deux fois le fichier", async () => {
     const { audio, clips, tones, tap } = setup(true);
-    expect(audio.playTone("level")).toBe(false);
+    expect(await audio.playSfx("sfx_level")).toBe(false);
     tap();
     expect(await audio.playSfx("sfx_click")).toBe(true);
     expect(await audio.playSfx("sfx_click")).toBe(true);
@@ -56,7 +56,7 @@ describe("moteur audio", () => {
     expect(clips).toHaveLength(2);
     audio.updateSettings({ muted: true });
     expect(await audio.playSfx("sfx_click")).toBe(false);
-    expect(audio.playTone("win")).toBe(false);
+    expect(await audio.playSfx("sfx_win")).toBe(false);
     expect(tones).toHaveLength(4);
   });
 
@@ -103,9 +103,9 @@ describe("moteur audio", () => {
 });
 
 describe("manifeste audio", () => {
-  it("contient 15 voix et 6 effets, chacun au bon chemin", () => {
+  it("contient 15 voix et 9 effets, chacun au bon chemin", () => {
     expect(Object.keys(voiceManifest)).toHaveLength(15);
-    expect(Object.keys(sfxManifest)).toHaveLength(6);
+    expect(Object.keys(sfxManifest)).toHaveLength(9);
     for (const [id, entry] of Object.entries(voiceManifest)) {
       expect(entry.path).toBe(`/audio/voices/${id}.mp3`);
       expect(entry.transcript.length).toBeGreaterThan(0);

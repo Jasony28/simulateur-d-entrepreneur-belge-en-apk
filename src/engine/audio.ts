@@ -28,8 +28,6 @@ export interface AudioEngine {
   /** À brancher une fois au démarrage : le premier tap autorise le son. Renvoie la désinscription. */
   readonly unlockOnFirstTap: (target: EventTarget) => () => void;
   readonly playSfx: (id: SfxId) => Promise<boolean>;
-  /** Son sans fichier MP3 prévu. */
-  readonly playTone: (id: ToneId) => boolean;
   /** Coupe la voix en cours. Avant le premier tap, garde la dernière voix demandée pour plus tard. */
   readonly playVoice: (id: VoiceId) => Promise<boolean>;
   readonly stopVoice: () => void;
@@ -122,7 +120,6 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       missing.add(path);
       return playTone(id);
     },
-    playTone: (id) => playTone(id),
     playVoice,
     stopVoice,
     getPlayingVoice: () => current?.id ?? null,

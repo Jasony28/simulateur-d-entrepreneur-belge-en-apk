@@ -31,7 +31,7 @@ export function AudioInventory() {
       <Row label="Bruitages chargés" value={inventory !== null && countPresent(inventory.sfx) === 0 ? "Fabriqués par le jeu" : count(inventory?.sfx)} tone={isComplete ? "accent" : "normal"} />
       <p className="border-t border-line py-2.5 text-sm leading-relaxed text-muted">
         {isComplete
-          ? "Tous les sons sont dans l'application."
+          ? "Tous les sons sont dans l'application. Voix de synthèse créées par une IA (Supertonic 3, Supertone)."
           : "Sans fichier de voix, une sonnerie annonce le message et son texte s'affiche."}
       </p>
       <Button variant="secondary" className="w-full" disabled={inventory === null} onClick={() => setIsOpen(true)}>

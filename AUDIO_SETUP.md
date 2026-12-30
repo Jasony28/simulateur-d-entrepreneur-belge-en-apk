@@ -1,7 +1,13 @@
-# Ajouter les voix et les bruitages
+# Voix et bruitages
 
-Le jeu fonctionne sans ces fichiers : il fabrique lui-même les bruitages, et une sonnerie annonce le texte des messages. Un MP3 ajouté remplace le son fabriqué. Les MP3 sont lus depuis l'APK, sans réseau
-et sans appel à ElevenLabs.
+Les 15 voix et les 9 bruitages sont fournis avec le jeu et lus sur l'appareil, sans réseau.
+
+- **Voix** : voix de synthèse créées par une IA, avec Supertonic 3 (Supertone Inc., licence MIT jointe au modèle distribué
+  par le projet sherpa-onnx). Aucune personne réelle n'a été enregistrée ni imitée à notre demande.
+- **Bruitages** : calculés pour ce jeu, sans enregistrement extérieur.
+
+Un fichier supprimé n'empêche pas de jouer : le jeu fabrique alors un bruitage de secours, et une sonnerie annonce le texte
+du message. Pour changer un son, remplacer le MP3 en gardant exactement son nom.
 
 ## Format
 
@@ -10,7 +16,7 @@ et sans appel à ElevenLabs.
 | Format | MP3 mono | MP3 mono |
 | Débit | 64 kbps | 96 à 128 kbps |
 | Fréquence | 44,1 kHz | 44,1 kHz |
-| Durée | 8 à 20 s | moins de 1,5 s |
+| Durée | 8 à 20 s | moins de 3 s |
 
 Les noms doivent être exacts : minuscules, `_`, extension `.mp3`.
 
@@ -34,7 +40,7 @@ Les noms doivent être exacts : minuscules, `_`, extension `.mp3`.
 | `voice_client_quote_signed_01.mp3` | Client | Bonjour ! Votre devis est validé par la direction. Je viens de le renvoyer signé par mail, on peut bloquer les dates de démarrage. |
 | `voice_subcontractor_30bis_01.mp3` | Sous-traitant | Je t'envoie ma facture pour le chantier. J'ai un retard temporaire côté ONSS : vérifie l'obligation de retenue légale (article 30bis) avant d'effectuer le virement. |
 
-## 6 bruitages, dans `public/audio/sfx/`
+## 9 bruitages, dans `public/audio/sfx/`
 
 | Fichier | Usage |
 |---|---|
@@ -44,14 +50,14 @@ Les noms doivent être exacts : minuscules, `_`, extension `.mp3`.
 | `sfx_notification.mp3` | Notification |
 | `sfx_error.mp3` | Action impossible |
 | `sfx_click.mp3` | Appui sur un bouton |
+| `sfx_level.mp3` | Niveau atteint |
+| `sfx_win.mp3` | Défi réussi |
+| `sfx_lose.mp3` | Défi manqué |
 
-## Étapes sur PC
+## Remplacer un son
 
-1. Générer les voix dans ElevenLabs avec les textes ci-dessus et télécharger les MP3.
-2. Si besoin, convertir une voix : `ffmpeg -i entree.mp3 -ac 1 -ar 44100 -b:a 64k voice_worker_sick_01.mp3`
-3. Sur GitHub, ouvrir `public/audio/voices`, puis « Add file », « Upload files », et déposer les 15 fichiers.
-   Valider avec « Commit changes » sur `main`. Refaire de même dans `public/audio/sfx` avec les 6 bruitages.
-4. GitHub reconstruit l'APK en quelques minutes. Le lien d'installation ne change pas (voir `ANDROID.md`).
-5. Dans le jeu, Réglages, « Fichiers audio » doit afficher 15/15 voix et 6/6 bruitages. La liste montre les fichiers absents.
+1. Convertir si besoin : `ffmpeg -i entree.mp3 -ac 1 -ar 44100 -b:a 64k voice_worker_sick_01.mp3`
+2. Sur GitHub, ouvrir `public/audio/voices` ou `public/audio/sfx`, puis « Add file », « Upload files », et valider sur `main`.
+3. Dans le jeu, Réglages, « Fichiers audio » doit afficher 15/15 voix et 9/9 bruitages.
 
-Vérifier avant l'envoi que l'abonnement ElevenLabs permet cet usage : le dépôt est public.
+Le dépôt est public : vérifier que la licence du son permet cet usage.

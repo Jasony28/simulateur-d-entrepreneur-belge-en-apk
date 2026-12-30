@@ -31,6 +31,9 @@ export const sfxManifest = {
   sfx_notification: sfx("sfx_notification"),
   sfx_error: sfx("sfx_error"),
   sfx_click: sfx("sfx_click"),
+  sfx_level: sfx("sfx_level"),
+  sfx_win: sfx("sfx_win"),
+  sfx_lose: sfx("sfx_lose"),
 } as const satisfies Record<string, SfxEntry>;
 
 export const voiceManifest = {

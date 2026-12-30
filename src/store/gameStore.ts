@@ -125,13 +125,13 @@ export const useGameStore = create<GameStore>()((set, get) => {
   const announceChange = (before: GameState, after: GameState): boolean => {
     const result = after.progress.challenge?.result ?? null;
     if (result !== null && before.progress.challenge?.result === null) {
-      audio.playTone(result.stars > 0 ? "win" : "lose");
+      void audio.playSfx(result.stars > 0 ? "sfx_win" : "sfx_lose");
       void vibrate(result.stars > 0 ? "quote_signed" : "error", get().settings.hapticsEnabled);
       return true;
     }
     const feedback = feedbackFor(before, after);
     if (after.progress.level > before.progress.level && feedback?.sfx !== "sfx_bank_alert") {
-      audio.playTone("level");
+      void audio.playSfx("sfx_level");
       void vibrate("quote_signed", get().settings.hapticsEnabled);
       return true;
     }
