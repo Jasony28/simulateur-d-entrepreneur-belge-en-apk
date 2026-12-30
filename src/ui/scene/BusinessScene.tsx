@@ -1,4 +1,5 @@
 import type { Region, SectorId, Weather } from "../../types/game";
+import type { FittingId } from "../../types/workplace";
 import { lookOf } from "./Avatar";
 
 export interface SceneProps {
@@ -12,6 +13,8 @@ export interface SceneProps {
   readonly stage: number;
   readonly staffNames: readonly string[];
   readonly vehicles: number;
+  /** Seuls ceux qui se voient de la rue sont dessinés. */
+  readonly fittingIds?: readonly FittingId[];
   readonly isResting?: boolean;
   /** Le temps passe : la nuit tombe et les véhicules partent travailler. Durée en millisecondes, 0 à l'arrêt. */
   readonly passing?: number;
@@ -36,7 +39,7 @@ const leavesOf = (month: number): string | null => {
 };
 
 /** L'entreprise vue de la rue : elle grandit avec l'équipe et change avec la saison. */
-export function BusinessScene({ companyName, region, sectorId, month, weather, stage, staffNames, vehicles, isResting = false, passing = 0 }: SceneProps) {
+export function BusinessScene({ companyName, region, sectorId, month, weather, stage, staffNames, vehicles, fittingIds = [], isResting = false, passing = 0 }: SceneProps) {
   const isWhite = weather === "snow";
   const leaves = leavesOf(month);
   const people = staffNames.slice(0, MAX_PEOPLE);
@@ -58,7 +61,8 @@ export function BusinessScene({ companyName, region, sectorId, month, weather, s
         <path d="M344 122V86" stroke="#5a4636" strokeWidth="4" />
         {leaves === null ? <path d="M344 96l-10-14M344 92l9-15M344 88v-17" stroke="#5a4636" strokeWidth="2" /> : <circle cx="344" cy="80" r="16" fill={leaves} />}
       </g>
-      <Building stage={stage} name={companyName} isWhite={isWhite} />
+      <Building stage={stage} name={companyName} isWhite={isWhite} isLit={fittingIds.includes("sign")} />
+      {fittingIds.includes("flowers") && <Flowers />}
       <Prop sectorId={sectorId} />
       <g className={passing > 0 ? "scene-drive" : undefined} style={{ animationDuration: `${passing}ms` }}>
         {Array.from({ length: parked }, (_, index) => (
@@ -66,6 +70,11 @@ export function BusinessScene({ companyName, region, sectorId, month, weather, s
         ))}
       </g>
       {!isResting && <Person name={companyName} x={104} isOwner />}
+      {fittingIds.includes("dog") && (
+        <g transform="translate(36 141)">
+          <DogFigure />
+        </g>
+      )}
       {people.map((name, index) => (
         <Person key={`${name}-${index}`} name={name} x={120 + index * 15} />
       ))}
@@ -116,11 +125,12 @@ const Houses = ({ isWhite }: { readonly isWhite: boolean }) => (
 
 const SIGN = "#1f6b4a";
 
-function Sign({ x, y, width, name }: { readonly x: number; readonly y: number; readonly width: number; readonly name: string }) {
+function Sign({ x, y, width, name, isLit }: { readonly isLit: boolean; readonly x: number; readonly y: number; readonly width: number; readonly name: string }) {
   const text = name.length > 22 ? `${name.slice(0, 21)}…` : name;
   const size = Math.min(9.5, (width - 8) / Math.max(1, text.length * 0.58));
   return (
     <g>
+      {isLit && <rect x={x - 4} y={y - 4} width={width + 8} height="22" rx="5" fill="#ffd976" opacity=".8" />}
       <rect x={x} y={y} width={width} height="14" rx="1.500" fill={SIGN} />
       <text x={x + width / 2} y={y + 7.300} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight="700" fill="#fff">
         {text}
@@ -128,6 +138,33 @@ function Sign({ x, y, width, name }: { readonly x: number; readonly y: number; r
     </g>
   );
 }
+
+const Flowers = () => (
+  <g>
+    {[[8, "#b13a35"], [16, "#e7b93c"], [24, "#d98aa8"], [32, "#b13a35"], [40, "#e7b93c"]].map(([x, colour]) => (
+      <g key={x}>
+        <path d={`M${x} 121v-7`} stroke="#4f8a5b" strokeWidth="2" />
+        <circle cx={x} cy="112" r="3" fill={String(colour)} />
+      </g>
+    ))}
+    <path d="M3 119h42l-2 8H5z" fill="#8c5a32" />
+  </g>
+);
+
+/** Posé sur le sol à l'origine, tourné vers la droite. */
+export const DogFigure = () => (
+  <g className="scene-person">
+    <path d="M-9-5v5M-5-5v5M4-5v5M8-5v5" stroke="#8a5a2e" strokeWidth="2.600" strokeLinecap="round" />
+    <rect x="-11" y="-12" width="21" height="8" rx="4" fill="#b97a3f" />
+    <path d="M-10-10c-4-1-5-5-3-8" fill="none" stroke="#b97a3f" strokeWidth="2.600" strokeLinecap="round" />
+    <circle cx="11" cy="-14" r="5" fill="#b97a3f" />
+    <rect x="13" y="-14" width="7" height="4.500" rx="2" fill="#e3c092" />
+    <circle cx="19.500" cy="-13" r="1.300" fill="#1d2830" />
+    <circle cx="12.500" cy="-15.500" r=".9" fill="#1d2830" />
+    <path d="M8-18l-2 7 4-1z" fill="#8a5a2e" />
+    <path d="M7-9l5 1" stroke="#1f6b4a" strokeWidth="2" />
+  </g>
+);
 
 const Pane = ({ x, y, width = 14, height = 13 }: { readonly x: number; readonly y: number; readonly width?: number; readonly height?: number }) => (
   <g>
@@ -148,7 +185,7 @@ function Shutter({ x, width, height }: { readonly x: number; readonly width: num
   );
 }
 
-function Building({ stage, name, isWhite }: { readonly stage: number; readonly name: string; readonly isWhite: boolean }) {
+function Building({ stage, name, isWhite, isLit }: { readonly stage: number; readonly name: string; readonly isWhite: boolean; readonly isLit: boolean }) {
   const roof = isWhite ? "#fff" : "#3b4a54";
   if (stage <= 0) {
     return (
@@ -161,7 +198,7 @@ function Building({ stage, name, isWhite }: { readonly stage: number; readonly n
         <Pane x={83} y={80} />
         <rect x="72" y="98" width="13" height="20" fill="#2d3a42" />
         <Shutter x={110} width={34} height={20} />
-        <Sign x={106} y={84} width={42} name={name} />
+        <Sign x={106} y={84} width={42} name={name} isLit={isLit} />
       </g>
     );
   }
@@ -170,7 +207,7 @@ function Building({ stage, name, isWhite }: { readonly stage: number; readonly n
       <g>
         <path d="M54 118V72l53-22 53 22v46z" fill="#a4553f" />
         <path d="M49 75l58-24 58 24" fill="none" stroke={roof} strokeWidth="5" />
-        <Sign x={66} y={71} width={82} name={name} />
+        <Sign x={66} y={71} width={82} name={name} isLit={isLit} />
         <Shutter x={104} width={46} height={27} />
         <Pane x={62} y={91} width={20} height={15} />
         <rect x="87" y="96" width="12" height="22" fill="#2d3a42" />
@@ -183,7 +220,7 @@ function Building({ stage, name, isWhite }: { readonly stage: number; readonly n
         <rect x="52" y="58" width="146" height="60" fill="#c4cccb" />
         <path d="M52 58h146" stroke={roof} strokeWidth="6" />
         <path d="M52 66h146M52 112h146" stroke="#a9b3b2" />
-        <Sign x={62} y={65} width={104} name={name} />
+        <Sign x={62} y={65} width={104} name={name} isLit={isLit} />
         <Shutter x={112} width={34} height={30} />
         <Shutter x={154} width={34} height={30} />
         <Pane x={60} y={86} width={20} height={14} />
@@ -200,7 +237,7 @@ function Building({ stage, name, isWhite }: { readonly stage: number; readonly n
       <rect x="52" y="34" width="66" height="84" fill="#a4553f" />
       <path d="M49 34h72" stroke={roof} strokeWidth="6" />
       {[56, 76].flatMap((y) => [58, 78, 98].map((x) => <Pane key={`${x}-${y}`} x={x} y={y} />))}
-      <Sign x={55} y={39} width={60} name={name} />
+      <Sign x={55} y={39} width={60} name={name} isLit={isLit} />
       <rect x="77" y="96" width="16" height="22" fill="#2d3a42" />
       <path d="M85 32V8" stroke="#55646c" strokeWidth="1.500" />
       <g className="scene-flag">
@@ -225,7 +262,7 @@ const Van = ({ x, isTruck }: { readonly x: number; readonly isTruck: boolean }) 
   </g>
 );
 
-function Person({ name, x, isOwner = false }: { readonly name: string; readonly x: number; readonly isOwner?: boolean }) {
+export function Person({ name, x, isOwner = false }: { readonly name: string; readonly x: number; readonly isOwner?: boolean }) {
   const { skin, hair } = lookOf(name);
   return (
     <g transform={`translate(${x} ${isOwner ? 113 : 115})`}>

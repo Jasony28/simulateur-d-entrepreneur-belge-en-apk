@@ -10,6 +10,7 @@ import type {
   Rate,
   SectorConfig,
 } from "../types/game";
+import { equipmentValue } from "./fittings";
 import { resumeLoans } from "./banking";
 import { addDays, addMonths, daysBetween, monthsBetween } from "./calendar";
 import { REORGANISATION_PLAN_ID, splitEvenly } from "./debts";
@@ -334,9 +335,9 @@ export const isEquityInsufficient = (startingEquity: Cents, { startingCapital }:
   startingEquity < applyRate(toCents(startingCapital.recommended), SUFFICIENT_EQUITY_SHARE);
 
 export function bankruptcyOutcome(state: GameState, { law, sector }: EngineConfig): BankruptcyOutcome {
-  const { company, finances, assets, invoices, loans, currentDate } = state;
+  const { company, finances, invoices, loans, currentDate } = state;
   const receivables = sumCents(invoices.filter(isReceivable).map(grossAmount));
-  const equipment = sumCents(assets.map((asset) => (asset.financing === "owned" ? asset.bookValue : 0)));
+  const equipment = equipmentValue(state);
   const realisedAssets =
     Math.max(0, finances.bankBalance) +
     applyRate(receivables, RECEIVABLES_RECOVERY_SHARE) +

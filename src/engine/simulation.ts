@@ -64,6 +64,7 @@ import { growCompany } from "./progress";
 import { moveRival, publishNews } from "./life";
 import { chargePremisesRent, OWNER_DRAW_LABEL, OWNER_PAY_LABEL, payPrivateLife, receiveOwnerIncome } from "./personal";
 import { runClientele } from "./clientele";
+import { runWorkplace } from "./workplace";
 import { runPeople } from "./people";
 import { offerProjects, runProjects } from "./projects";
 import { livePeople, rollStories } from "./stories";
@@ -107,6 +108,7 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   runPeople,
   renewPermits,
   updateAssets,
+  runWorkplace,
   decideCreditApplication,
   payLoanInstalments,
   chargeOverdraftInterest,

@@ -1,4 +1,5 @@
 /** Aléas du secteur, contrôle ONSS et décisions du joueur. */
+import { fittingValue } from "./fittings";
 import type { Cents, Euros, EventKind, EventRequirement, GameState, RandomEventTemplate } from "../types/game";
 import { dimonaExposure, dimonaSanction } from "./belgianPayroll";
 import { cleaningTargets, isScheduleFined } from "./cleaning";
@@ -147,6 +148,8 @@ function riskFactor(state: GameState, kind: EventKind, config: EngineConfig): nu
   switch (kind) {
     case "worker_sick":
       return boostFactor(state, "sickness") * strainSickness(state, config);
+    case "vehicle_breakdown":
+      return 1 + fittingValue(state, "breakdown");
     case "customer_dispute":
       return errorFactor(state);
     case "employee_departure":

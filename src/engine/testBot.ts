@@ -1,4 +1,5 @@
 /** Robot de test : joue une partie entière, pour vérifier les comptes et l'équilibre d'un secteur. */
+import { equipmentValue } from "./fittings";
 import { belgianLaw as law } from "../data/laws";
 import { sectors } from "../data/sectors";
 import type { EventKind, GameState, LedgerEntry, LegalForm, Quote, SectorId } from "../types/game";
@@ -161,7 +162,7 @@ export function accountingGap(
   const state = playBot(initial, until, config, { ...options, onDay });
   const { finances } = state;
   const receivables = sumCents(state.invoices.filter(isReceivable).map(grossAmount));
-  const bookValue = sumCents(state.assets.map((asset) => (asset.financing === "owned" ? asset.bookValue : 0)));
+  const bookValue = equipmentValue(state);
   const unpaid = sumCents(state.liabilities.filter(({ status }) => status !== "paid").map(({ amount }) => amount));
   const accrued = sumCents(Object.values(finances.accruals)) - 2 * finances.accruals.deductibleVat;
   const profits = sumCents(state.monthlyMetrics.map(({ operatingResult }) => operatingResult));
