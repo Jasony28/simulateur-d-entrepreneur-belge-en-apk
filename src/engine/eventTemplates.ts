@@ -13,6 +13,7 @@ import { declareBankruptcy, openReorganisation } from "./insolvency";
 import { addBoost, changeEnergy, changeRivalForm, endBoost, restOwner, updateLife } from "./life";
 import { setPolicy, shockFuelPrice } from "./mechanics";
 import { applyRate, sumCents, toCents } from "./money";
+import { changeProject } from "./projects";
 import { negotiateQuote } from "./quotes";
 import { createDice } from "./random";
 import { scaledCents } from "./scaling";
@@ -204,6 +205,8 @@ function applyEffect(
         const minimum = Math.min(employee.workShare, config.sector.jointCommittee.minimumPartTimeShare);
         return { ...employee, workShare: Math.max(minimum, Math.round((employee.workShare + effect.delta) * 100) / 100) };
       });
+    case "project_change":
+      return targetId === null ? state : changeProject(state, targetId, effect);
     case "owner_rest":
       return restOwner(state, effect.days, effect.energy);
     default:

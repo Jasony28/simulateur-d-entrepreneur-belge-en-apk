@@ -4,6 +4,7 @@ import { canUseWeatherUnemployment } from "./belgianPayroll";
 import { addDays, daysBetween, isBusinessDay, monthOf } from "./calendar";
 import { raiseTemplateEvent } from "./eventTemplates";
 import { mechanicOf } from "./mechanics";
+import { worksOutdoors } from "./projects";
 import { createDice } from "./random";
 import { isAtWork } from "./staffing";
 import { raiseEvent, type EngineConfig } from "./state";
@@ -14,12 +15,12 @@ const MILD_WEATHER: readonly Weather[] = ["rain", "storm"];
 
 export const isWeatherStopped = ({ weather }: GameState): boolean => weather !== "clear";
 
-const hasOutdoorWork = (state: GameState, { sector }: EngineConfig): boolean =>
+const hasOutdoorWork = (state: GameState, config: EngineConfig): boolean =>
   state.contracts.some(
-    ({ status, startsOn, serviceTemplateId }) =>
-      (status === "planned" || status === "active") &&
-      startsOn <= state.currentDate &&
-      sector.services.some(({ id, isOutdoor }) => id === serviceTemplateId && isOutdoor),
+    (contract) =>
+      (contract.status === "planned" || contract.status === "active") &&
+      contract.startsOn <= state.currentDate &&
+      worksOutdoors(state, contract, config),
   );
 
 /** Tire la météo du jour, puis applique la règle choisie par le joueur pour son équipe. */

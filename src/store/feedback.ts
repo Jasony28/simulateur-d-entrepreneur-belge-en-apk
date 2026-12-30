@@ -17,7 +17,7 @@ const newEvents = (previous: GameState, next: GameState): readonly RandomEvent[]
 };
 
 /** Nouvelles agréables ou personnelles : montrées aussi, sans être critiques. Objectifs et badges défilent sous la scène. */
-const SPOTLIGHT_KINDS: readonly EventKind[] = ["good_news", "rival", "team_drama", "owner_health"];
+const SPOTLIGHT_KINDS: readonly EventKind[] = ["good_news", "rival", "team_drama", "owner_health", "project"];
 
 /** Événements apparus à montrer dans une modale. */
 export const eventsToShow = (previous: GameState, next: GameState): readonly RandomEvent[] =>
@@ -38,7 +38,7 @@ export function feedbackFor(previous: GameState, next: GameState): Feedback | nu
     return { sfx: "sfx_bank_alert", haptic: "overdraft_alert" };
   }
   if (events.some(({ severity }) => severity === "critical")) return { sfx: "sfx_notification", haptic: "error" };
-  if (has("quote_signed", "goal_reached", "badge_earned")) return { sfx: "sfx_quote_signed", haptic: "quote_signed" };
+  if (has("quote_signed", "project", "goal_reached", "badge_earned")) return { sfx: "sfx_quote_signed", haptic: "quote_signed" };
   if (newPayments(previous, next).length > 0) return { sfx: "sfx_wire_in", haptic: "wire_in" };
   if (events.some(({ severity }) => severity === "warning")) return { sfx: "sfx_notification", haptic: "tap" };
   return null;

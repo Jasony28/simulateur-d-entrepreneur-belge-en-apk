@@ -144,5 +144,21 @@
     "sectors": [
       "cleaning"
     ]
+  },
+  {
+    "id": "first_project",
+    "title": "Dernière pierre",
+    "description": "Livrer un grand chantier",
+    "metric": "projects_delivered",
+    "target": 1,
+    "sectors": []
+  },
+  {
+    "id": "three_projects",
+    "title": "Bâtisseur",
+    "description": "Livrer trois grands chantiers",
+    "metric": "projects_delivered",
+    "target": 3,
+    "sectors": []
   }
 ]

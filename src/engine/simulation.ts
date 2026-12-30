@@ -63,6 +63,7 @@ import { judgeChallenge } from "./challenges";
 import { growCompany } from "./progress";
 import { moveRival, publishNews } from "./life";
 import { chargePremisesRent, OWNER_DRAW_LABEL, OWNER_PAY_LABEL, payPrivateLife, receiveOwnerIncome } from "./personal";
+import { offerProjects, runProjects } from "./projects";
 import { livePeople, rollStories } from "./stories";
 import { performSubcontractWork, receiveSubcontractorInvoices } from "./subcontracting";
 import { rollWeather } from "./weather";
@@ -88,6 +89,7 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   performSubcontractWork,
   performContractWork,
   receiveSubcontractorInvoices,
+  runProjects,
   issueInvoices,
   applyChurn,
   updateFuelPrice,
@@ -118,6 +120,7 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   closeMonth,
   moveRival,
   publishNews,
+  offerProjects,
   trackCareer,
   reviewCareer,
   growCompany,

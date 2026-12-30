@@ -36,7 +36,9 @@ function challengeValue(state: GameState, { metric }: Challenge, config: EngineC
   const borrowed = sumCents(state.loans.map(({ outstanding }) => outstanding)) + state.life.personal.injected;
   // La réserve ne couvre que l'État : les fournisseurs à payer se déduisent ici.
   const suppliers = sumCents(state.liabilities.filter(({ kind, status }) => kind === "supplier" && status !== "paid").map(({ amount }) => amount));
-  return value - Math.round((borrowed + suppliers) / 100);
+  // L'acompte d'un grand chantier n'est pas encore gagné.
+  const advances = sumCents(state.contracts.filter(({ billing, status }) => billing === "milestones" && (status === "planned" || status === "active")).map(({ depositInvoiced }) => depositInvoiced));
+  return value - Math.round((borrowed + suppliers + advances) / 100);
 }
 
 export interface ChallengeView {

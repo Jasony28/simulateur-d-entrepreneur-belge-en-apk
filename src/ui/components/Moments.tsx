@@ -20,6 +20,8 @@ function describeStop({ reason, label }: NonNullable<PeriodSummary["stop"]>): st
       return "Arrêt : risque de découvert dans les prochaines semaines.";
     case "challenge":
       return "Arrêt : le défi est terminé.";
+    case "project":
+      return "Arrêt : on vous propose un grand chantier.";
     case "level_up":
       return "Arrêt : nouveau niveau.";
     case "new_request":

@@ -91,7 +91,7 @@ export function possibleTargets(
     case "running_mission":
     case "running_contract":
       return state.contracts
-        .filter(({ status, billing }) => status === "active" && (requirement === "running_contract" || billing === "one_off"))
+        .filter(({ status, billing }) => status === "active" && (billing === "one_off" || (requirement === "running_contract" && billing === "monthly_recurring")))
         .map(({ id, customerId }) => ({
           id,
           name: state.customers.find((customer) => customer.id === customerId)?.name ?? "Client",

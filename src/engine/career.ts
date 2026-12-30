@@ -109,6 +109,8 @@ export function metricValue(state: GameState, metric: Metric, config: EngineConf
       return stats.zenSince === null ? 0 : daysBetween(stats.zenSince, currentDate);
     case "premises":
       return personal.ownedItemIds.includes("premises") ? 1 : 0;
+    case "projects_delivered":
+      return state.projects.delivered.length;
     default:
       return cleaningMetric(state, metric, config);
   }

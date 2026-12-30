@@ -11,6 +11,7 @@
 
 import type { CleaningConfig, CleaningEffect, CleaningState } from "./cleaning";
 import type { Progress } from "./progress";
+import type { Projects } from "./projects";
 
 // ---------------------------------------------------------------------------
 // Primitives
@@ -1056,7 +1057,9 @@ export type EventKind =
   | "rival"
   | "owner_health"
   | "goal_reached"
-  | "badge_earned";
+  | "badge_earned"
+  /** Étape ou réception d'un grand chantier. */
+  | "project";
 
 /** Ce à quoi se mesure un montant : un petit indépendant ne paie pas la facture d'une PME. */
 export type AmountBasis =
@@ -1108,6 +1111,8 @@ export type EventEffect =
   | { readonly kind: "undeclared_sanction" }
   | { readonly kind: "law_fine"; readonly fine: LawFine; readonly label: string }
   | { readonly kind: "qualified_opportunity" }
+  /** Grand chantier visé : prix et travail en part, date en jours. */
+  | { readonly kind: "project_change"; readonly price: Rate; readonly hours: Rate; readonly days: number }
   | { readonly kind: "rival_form"; readonly delta: number }
   | { readonly kind: "recruit" }
   | { readonly kind: "perk"; readonly monthly: Euros }
@@ -1350,6 +1355,7 @@ export type Metric =
   | "vat_clean_days"
   | "zen_days"
   | "premises"
+  | "projects_delivered"
   | "public_contracts"
   | "sink_free_months"
   | "in_house_laundry"
@@ -1479,6 +1485,8 @@ export type Weather = "clear" | "rain" | "storm" | "frost" | "snow" | "heatwave"
 
 export interface GameState {
   readonly progress: Progress;
+  /** Grands chantiers : offre, avancement et réalisations. */
+  readonly projects: Projects;
   readonly currentDate: IsoDate;
   readonly dayNumber: number;
   /** État du générateur pseudo-aléatoire : même graine, mêmes choix, même partie. */

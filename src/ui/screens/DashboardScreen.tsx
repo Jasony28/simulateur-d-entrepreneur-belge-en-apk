@@ -17,6 +17,7 @@ import { OwnerSection } from "../components/OwnerSection";
 import { Empty, Row, Section } from "../components/layout";
 import { Moments } from "../components/Moments";
 import { ChallengeCard } from "../progress/Challenges";
+import { ProjectSection } from "../projects/Projects";
 import { SceneCard } from "../scene/SceneCard";
 import { SectorPanel } from "../components/SectorPanel";
 import { formatDate, formatMoney, formatNumber } from "../format";
@@ -41,6 +42,7 @@ export function DashboardScreen() {
       <Moments />
       <AdviceCard />
       <ChallengeCard />
+      <ProjectSection isCompact />
       <LocalNews />
       <CareerSection />
       <Alerts />

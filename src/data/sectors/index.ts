@@ -3,6 +3,7 @@ import type { RandomEventTemplate, SectorConfig, SectorId, StoryTemplate } from 
 import { stories } from "../life";
 import type { Widen } from "../widen";
 import commonEventsJson from "../commonEvents.json";
+import projectEventsJson from "../projectEvents.json";
 import cleaningEventsJson from "../cleaningEvents.json";
 import cleaningStoriesJson from "../cleaningStories.json";
 import cleaningDeepJson from "./cleaningDeep.json";
@@ -27,6 +28,10 @@ const checked: Readonly<Record<SectorId, Widen<SectorFile>>> = {
 const checkedEvents: readonly Widen<RandomEventTemplate>[] = commonEventsJson;
 const commonEvents = checkedEvents as readonly RandomEventTemplate[];
 
+/** Imprévus des grands chantiers, déclenchés par projects.ts. */
+const checkedProjectEvents: readonly Widen<RandomEventTemplate>[] = projectEventsJson;
+const projectEvents = checkedProjectEvents as readonly RandomEventTemplate[];
+
 /** Simulation détaillée du nettoyage : aucun autre secteur ne la reçoit. */
 const checkedDeep: Widen<CleaningConfig> = cleaningDeepJson;
 const checkedCleaningEvents: readonly Widen<RandomEventTemplate>[] = cleaningEventsJson;
@@ -44,7 +49,7 @@ const withDeepCleaning = (sector: SectorConfig): SectorConfig => {
 
 const withCommonEvents = (sector: SectorFile): SectorConfig => {
   const own = stories.filter(({ story }) => story === null || story.sectors.length === 0 || story.sectors.includes(sector.id));
-  return { ...sector, stories: own, events: [...sector.events, ...commonEvents, ...own] };
+  return { ...sector, stories: own, events: [...sector.events, ...commonEvents, ...own, ...projectEvents] };
 };
 
 const own = checked as Readonly<Record<SectorId, SectorFile>>;

@@ -1,0 +1,340 @@
+[
+  {
+    "id": "project_change",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "« Tant que vous y êtes »",
+    "body": "{cible} : une petite idée en plus. Elle tient sur une serviette en papier et change la moitié du plan.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "amend",
+        "label": "Faire un avenant : prix +6 %, travail +5 %",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0.06,
+            "hours": 0.05,
+            "days": 10
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "Refuser, le plan est signé",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "id": "gift",
+        "label": "Offrir, pour l'ambiance : travail +5 %",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0,
+            "hours": 0.05,
+            "days": 0
+          },
+          {
+            "kind": "reputation",
+            "delta": 4
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "project_surprise",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Mauvaise surprise",
+    "body": "{cible} : rien de tout cela ne figurait dans le dossier. Il faisait pourtant 212 pages.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "negotiate",
+        "label": "Partager : prix +3 %, travail +6 %, 15 jours de plus",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0.03,
+            "hours": 0.06,
+            "days": 15
+          }
+        ]
+      },
+      {
+        "id": "absorb",
+        "label": "Encaisser sans rien dire : travail +6 %",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0,
+            "hours": 0.06,
+            "days": 0
+          },
+          {
+            "kind": "reputation",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "id": "expert",
+        "label": "Payer un expert qui débloque tout",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Expertise de chantier",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.02,
+              "min": 400,
+              "max": 4000
+            },
+            "hasVat": true
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "project_deadline",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le ministre passe en visite",
+    "body": "{cible} : on aimerait finir trois semaines plus tôt. Un ruban est déjà commandé.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "hold",
+        "label": "Garder la date prévue",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "accept",
+        "label": "Accepter : prix +5 %, délai −21 jours",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0.05,
+            "hours": 0,
+            "days": -21
+          },
+          {
+            "kind": "energy",
+            "delta": -6
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "project_supplier",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Le fournisseur ne livre plus",
+    "body": "{cible} : la commande de matériel est « quelque part entre Anvers et demain ».",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "wait",
+        "label": "Attendre : 12 jours de délai en plus, client prévenu",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0,
+            "hours": 0,
+            "days": 12
+          },
+          {
+            "kind": "reputation",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "elsewhere",
+        "label": "Acheter ailleurs, plus cher",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Achat en urgence",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.025,
+              "min": 500,
+              "max": 5000
+            },
+            "hasVat": true
+          }
+        ]
+      },
+      {
+        "id": "improvise",
+        "label": "Improviser avec ce qui reste : travail +4 %",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0,
+            "hours": 0.04,
+            "days": 0
+          },
+          {
+            "kind": "morale",
+            "delta": -3,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "project_crew",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Un an, c'est long",
+    "body": "Vos équipes voient ce chantier plus souvent que leur famille. La motivation baisse, le café aussi.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "party",
+        "label": "Payer un barbecue de chantier",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Barbecue de chantier",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.004,
+              "min": 150,
+              "max": 900
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "morale",
+            "delta": 8,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "speech",
+        "label": "Faire un discours",
+        "effects": [
+          {
+            "kind": "energy",
+            "delta": -4
+          },
+          {
+            "kind": "morale",
+            "delta": 2,
+            "scope": "team"
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "Ne rien faire",
+        "effects": [
+          {
+            "kind": "morale",
+            "delta": -6,
+            "scope": "team"
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  },
+  {
+    "id": "project_neighbours",
+    "kind": "dilemma",
+    "severity": "critical",
+    "title": "Pétition des voisins",
+    "body": "Quarante-trois signatures contre le chantier. Trois viennent du même stylo.",
+    "dailyProbability": 0,
+    "cooldownDays": 0,
+    "requires": null,
+    "onRaise": [],
+    "choices": [
+      {
+        "id": "hours",
+        "label": "Réduire les horaires : 10 jours de délai en plus",
+        "effects": [
+          {
+            "kind": "project_change",
+            "price": 0,
+            "hours": 0,
+            "days": 10
+          },
+          {
+            "kind": "reputation",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "id": "gift",
+        "label": "Offrir des croissants à la rue",
+        "effects": [
+          {
+            "kind": "cost",
+            "label": "Croissants pour la rue",
+            "amount": {
+              "basis": "contract_value",
+              "share": 0.002,
+              "min": 100,
+              "max": 500
+            },
+            "hasVat": true
+          },
+          {
+            "kind": "reputation",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "Continuer comme prévu",
+        "effects": [
+          {
+            "kind": "reputation",
+            "delta": -4
+          }
+        ]
+      }
+    ],
+    "voicemailTriggerId": null
+  }
+]

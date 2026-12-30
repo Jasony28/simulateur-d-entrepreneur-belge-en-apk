@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { acquireAsset, acquisitionCost, missingAssets } from "../../engine/assets";
+import { acquisitionCost, missingAssets } from "../../engine/assets";
 import { assessCredit, assetCreditAmount, creditTerms } from "../../engine/banking";
 import { lateChargesFor, nextCollectionStep, nextStepAllowedOn, type CollectionStep } from "../../engine/collections";
 import {
@@ -8,7 +8,7 @@ import {
   openOpportunities,
   serviceOf,
 } from "../../engine/contracts";
-import { acquirePermit, acquisitionCostOf, directCosts, exceedsFinancialCapacity, missingPermits, permitObstacle } from "../../engine/mechanics";
+import { acquisitionCostOf, directCosts, exceedsFinancialCapacity, missingPermits } from "../../engine/mechanics";
 import { toCents } from "../../engine/money";
 import {
   acceptanceProbability,
@@ -25,7 +25,7 @@ import {
 import { grossAmount, isReceivable } from "../../engine/state";
 import { subcontractOf, subcontractPrice } from "../../engine/subcontracting";
 import { useGameStore } from "../../store/gameStore";
-import type { AssetTemplate, BillingModel, ClientContract, Invoice, Quote, ServiceTemplate, VatTreatment } from "../../types/game";
+import type { AssetTemplate, BillingModel, ClientContract, Invoice, Quote, VatTreatment } from "../../types/game";
 import { haggling } from "../../data/progress";
 import { callObstacle, startCall } from "../../engine/haggling";
 import { talentValue } from "../../engine/talents";
@@ -36,6 +36,8 @@ import { TenderList } from "../cleaning/TendersSheet";
 import { CreditCriteria } from "../components/CreditSection";
 import { AmountInput, Button, Segmented, Toggle } from "../components/controls";
 import { Empty, Row, Section, Sheet, Tag } from "../components/layout";
+import { MissingGear } from "../components/MissingGear";
+import { ProjectSection } from "../projects/Projects";
 import { Permits } from "../components/SectorPanel";
 import { countryLabel, formatDate, formatMoney, formatNumber, formatPercent, vatLabels } from "../format";
 import { useGame } from "../useGame";
@@ -87,6 +89,7 @@ export function ContractsScreen() {
       ) : (
         <Opportunities />
       )}
+      <ProjectSection />
       <Contracts />
       <Invoices />
       <Equipment />
@@ -145,43 +148,6 @@ function Opportunities() {
       })}
       {selected !== undefined && <QuoteSheet quote={selected} onClose={() => setSelectedId(null)} />}
     </Section>
-  );
-}
-
-/** Ce qui manque pour répondre à la demande, à prendre sans quitter le devis. */
-function MissingGear({ service }: { readonly service: ServiceTemplate }) {
-  const { game, config } = useGame();
-  const { act } = useGameStore.getState();
-  return (
-    <div className="grid gap-2">
-      <p className="text-[15px]">Pour répondre à cette demande, il vous manque :</p>
-      {missingAssets(game, service, config).map((template) => {
-        const isLeased = template.monthlyLeasePrice !== null;
-        const cost = acquisitionCost(game, template, config);
-        return (
-          <Button
-            key={template.id}
-            variant="secondary"
-            disabled={exceedsFinancialCapacity(game, template, config) || (!isLeased && !cost.isAffordable)}
-            onClick={() => act((state, engine) => acquireAsset(state, template.id, isLeased ? "leased" : "owned", engine))}
-          >
-            {template.label}, {isLeased ? `leasing ${formatMoney(toCents(template.monthlyLeasePrice ?? 0))}/mois` : `achat ${formatMoney(cost.total)}`}
-          </Button>
-        );
-      })}
-      {missingPermits(game, service, config).map((template) => (
-        <Button
-          key={template.id}
-          variant="secondary"
-          disabled={permitObstacle(game, template, config) !== null}
-          onClick={() => act((state, engine) => acquirePermit(state, template.id, engine))}
-        >
-          {template.label}, {formatMoney(toCents(template.cost))}
-          {template.monthlyCost > 0 && `, puis ${formatMoney(toCents(template.monthlyCost))}/mois`}
-          {permitObstacle(game, template, config) !== null && <span className="block text-sm font-normal">Pas encore possible</span>}
-        </Button>
-      ))}
-    </div>
   );
 }
 
@@ -357,7 +323,8 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
 function Contracts() {
   const { game, config } = useGame();
   const [subcontractingId, setSubcontractingId] = useState<string | null>(null);
-  const contracts = ongoingContracts(game);
+  // Le grand chantier a sa propre section.
+  const contracts = ongoingContracts(game).filter(({ billing }) => billing !== "milestones");
   const selected = contracts.find(({ id }) => id === subcontractingId);
   return (
     <Section title="Contrats en cours" aside={contracts.length > 0 ? `${contracts.length}` : undefined}>

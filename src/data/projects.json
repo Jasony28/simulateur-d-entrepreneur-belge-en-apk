@@ -1,0 +1,617 @@
+[
+  {
+    "id": "co_house",
+    "sectorId": "construction",
+    "serviceId": "extension",
+    "title": "Maison passive à Gembloux",
+    "customerName": "Famille Delvaux",
+    "customerKind": "private",
+    "pitch": "Un terrain, un architecte et une famille qui a déjà choisi la couleur des coussins.",
+    "months": 9,
+    "hours": 900,
+    "minimumReputation": 45,
+    "minimumDelivered": 0,
+    "priceFactor": 1.14,
+    "phases": [
+      {
+        "label": "Fondations",
+        "share": 0.15,
+        "isOutdoor": true
+      },
+      {
+        "label": "Gros œuvre",
+        "share": 0.3,
+        "isOutdoor": true
+      },
+      {
+        "label": "Toiture et châssis",
+        "share": 0.2,
+        "isOutdoor": true
+      },
+      {
+        "label": "Techniques",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Finitions",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "co_school",
+    "sectorId": "construction",
+    "serviceId": "extension",
+    "title": "Nouvelle aile de l'école communale",
+    "customerName": "Commune de Ramillies",
+    "customerKind": "association",
+    "pitch": "Les élèves apprennent dans des conteneurs depuis 2009. Provisoire, disait l'affiche.",
+    "months": 12,
+    "hours": 1700,
+    "minimumReputation": 55,
+    "minimumDelivered": 0,
+    "priceFactor": 1.14,
+    "phases": [
+      {
+        "label": "Terrassement",
+        "share": 0.15,
+        "isOutdoor": true
+      },
+      {
+        "label": "Gros œuvre",
+        "share": 0.3,
+        "isOutdoor": true
+      },
+      {
+        "label": "Toiture et façades",
+        "share": 0.2,
+        "isOutdoor": true
+      },
+      {
+        "label": "Techniques",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Classes et finitions",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "co_flats",
+    "sectorId": "construction",
+    "serviceId": "extension",
+    "title": "Immeuble de huit appartements",
+    "customerName": "Promo Meuse",
+    "customerKind": "business",
+    "pitch": "Tout est vendu sur plan. Il ne manque que l'immeuble.",
+    "months": 16,
+    "hours": 3200,
+    "minimumReputation": 65,
+    "minimumDelivered": 1,
+    "priceFactor": 1.14,
+    "phases": [
+      {
+        "label": "Fouilles et radier",
+        "share": 0.15,
+        "isOutdoor": true
+      },
+      {
+        "label": "Gros œuvre",
+        "share": 0.3,
+        "isOutdoor": true
+      },
+      {
+        "label": "Toiture et façades",
+        "share": 0.2,
+        "isOutdoor": true
+      },
+      {
+        "label": "Techniques",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Finitions et abords",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "la_garden",
+    "sectorId": "landscaping",
+    "serviceId": "garden_design",
+    "title": "Le jardin du notaire",
+    "customerName": "Étude Van Acker",
+    "customerKind": "private",
+    "pitch": "Un étang, trois terrasses et un avis très arrêté sur les hortensias.",
+    "months": 8,
+    "hours": 700,
+    "minimumReputation": 45,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Plans et piquetage",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Terrassement",
+        "share": 0.25,
+        "isOutdoor": true
+      },
+      {
+        "label": "Allées et terrasses",
+        "share": 0.25,
+        "isOutdoor": true
+      },
+      {
+        "label": "Plantations",
+        "share": 0.2,
+        "isOutdoor": true
+      },
+      {
+        "label": "Finitions",
+        "share": 0.15,
+        "isOutdoor": true
+      }
+    ]
+  },
+  {
+    "id": "la_park",
+    "sectorId": "landscaping",
+    "serviceId": "garden_design",
+    "title": "Parc communal des Trois-Tilleuls",
+    "customerName": "Commune de Tervuren",
+    "customerKind": "association",
+    "pitch": "Trois tilleuls, dont deux morts. La commune veut que ça ne se voie plus.",
+    "months": 12,
+    "hours": 1500,
+    "minimumReputation": 55,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Abattage et nettoyage",
+        "share": 0.15,
+        "isOutdoor": true
+      },
+      {
+        "label": "Terrassement",
+        "share": 0.25,
+        "isOutdoor": true
+      },
+      {
+        "label": "Chemins et plaine de jeux",
+        "share": 0.25,
+        "isOutdoor": true
+      },
+      {
+        "label": "Plantations",
+        "share": 0.2,
+        "isOutdoor": true
+      },
+      {
+        "label": "Réception des plantations",
+        "share": 0.15,
+        "isOutdoor": true
+      }
+    ]
+  },
+  {
+    "id": "la_castle",
+    "sectorId": "landscaping",
+    "serviceId": "garden_design",
+    "title": "Domaine du château de Bellecour",
+    "customerName": "Fondation Bellecour",
+    "customerKind": "association",
+    "pitch": "Le comte veut Versailles. La fondation a le budget d'un rond-point.",
+    "months": 15,
+    "hours": 2600,
+    "minimumReputation": 65,
+    "minimumDelivered": 1,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Relevés et études",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Grands terrassements",
+        "share": 0.25,
+        "isOutdoor": true
+      },
+      {
+        "label": "Allées et bassins",
+        "share": 0.25,
+        "isOutdoor": true
+      },
+      {
+        "label": "Haies et vergers",
+        "share": 0.2,
+        "isOutdoor": true
+      },
+      {
+        "label": "Remise en eau",
+        "share": 0.15,
+        "isOutdoor": true
+      }
+    ]
+  },
+  {
+    "id": "tr_archives",
+    "sectorId": "transport",
+    "serviceId": "express",
+    "title": "Les archives du ministère",
+    "customerName": "Régie des archives",
+    "customerKind": "business",
+    "pitch": "Onze kilomètres de dossiers à déplacer. Personne ne sait ce qu'il y a dedans.",
+    "months": 8,
+    "hours": 700,
+    "minimumReputation": 45,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Inventaire",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Première aile",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Deuxième aile",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Sous-sols",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Clôture",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "tr_site",
+    "sectorId": "transport",
+    "serviceId": "express",
+    "title": "Logistique d'un chantier de tram",
+    "customerName": "Tram Liège Extension",
+    "customerKind": "business",
+    "pitch": "Des rails, du sable et des riverains. Livraison avant 7 h, sans réveiller personne.",
+    "months": 12,
+    "hours": 1400,
+    "minimumReputation": 55,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Base logistique",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Tronçon nord",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Tronçon centre",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Tronçon sud",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Repli du matériel",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "tr_hospital",
+    "sectorId": "transport",
+    "serviceId": "express",
+    "title": "Déménagement de l'hôpital Saint-Luc-des-Prés",
+    "customerName": "Saint-Luc-des-Prés",
+    "customerKind": "business",
+    "pitch": "400 lits, deux scanners et une machine à café que tout le personnel surveille.",
+    "months": 15,
+    "hours": 2500,
+    "minimumReputation": 65,
+    "minimumDelivered": 1,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Plan de transfert",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Services administratifs",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Laboratoires",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Services de soins",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Dernier convoi",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "te_town",
+    "sectorId": "tech",
+    "serviceId": "custom_app",
+    "title": "Guichet numérique de la commune",
+    "customerName": "Commune de Silly",
+    "customerKind": "association",
+    "pitch": "Remplacer un formulaire en trois exemplaires. Le carbone est resté, par nostalgie.",
+    "months": 8,
+    "hours": 700,
+    "minimumReputation": 45,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Analyse",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Prototype",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Développement",
+        "share": 0.3,
+        "isOutdoor": false
+      },
+      {
+        "label": "Tests avec les agents",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Mise en ligne",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "te_brewery",
+    "sectorId": "tech",
+    "serviceId": "custom_app",
+    "title": "Logiciel complet pour une brasserie",
+    "customerName": "Brasserie du Vieux Fût",
+    "customerKind": "business",
+    "pitch": "Stock, commandes, accises. Aujourd'hui, tout tient sur un sous-bock.",
+    "months": 12,
+    "hours": 1500,
+    "minimumReputation": 55,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Analyse des ateliers",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Socle technique",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Modules métier",
+        "share": 0.3,
+        "isOutdoor": false
+      },
+      {
+        "label": "Reprise des données",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Bascule",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "te_hospital",
+    "sectorId": "tech",
+    "serviceId": "custom_app",
+    "title": "Dossier patient de trois hôpitaux",
+    "customerName": "Réseau Santé Meuse",
+    "customerKind": "business",
+    "pitch": "Trois hôpitaux, trois logiciels, et un fax qui fait tourner l'ensemble.",
+    "months": 16,
+    "hours": 2800,
+    "minimumReputation": 65,
+    "minimumDelivered": 1,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Cahier des charges",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Architecture",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Développement",
+        "share": 0.35,
+        "isOutdoor": false
+      },
+      {
+        "label": "Pilote",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Déploiement",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "cl_mill",
+    "sectorId": "cleaning",
+    "serviceId": "post_construction",
+    "title": "Le moulin devenu lofts",
+    "customerName": "Lofts du Moulin",
+    "customerKind": "business",
+    "pitch": "Deux siècles de farine, puis un an de plâtre. Les acheteurs veulent du blanc.",
+    "months": 8,
+    "hours": 650,
+    "minimumReputation": 45,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Dépoussiérage",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Rez et cour",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Étages",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Vitrages",
+        "share": 0.15,
+        "isOutdoor": false
+      },
+      {
+        "label": "Remise des clés",
+        "share": 0.2,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "cl_station",
+    "sectorId": "cleaning",
+    "serviceId": "post_construction",
+    "title": "La gare rénovée",
+    "customerName": "Gares et Quais",
+    "customerKind": "business",
+    "pitch": "Six ans de travaux, dix-huit mois de retard. La poussière, elle, est à l'heure.",
+    "months": 12,
+    "hours": 1400,
+    "minimumReputation": 55,
+    "minimumDelivered": 0,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Hall et guichets",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Quais",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Verrière",
+        "share": 0.25,
+        "isOutdoor": false
+      },
+      {
+        "label": "Souterrains",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Inauguration",
+        "share": 0.15,
+        "isOutdoor": false
+      }
+    ]
+  },
+  {
+    "id": "cl_expo",
+    "sectorId": "cleaning",
+    "serviceId": "post_construction",
+    "title": "Le palais des expositions",
+    "customerName": "Brabant Expo",
+    "customerKind": "business",
+    "pitch": "Quatre halls à remettre en état, entre un salon du bébé et une foire au boudin.",
+    "months": 15,
+    "hours": 2400,
+    "minimumReputation": 65,
+    "minimumDelivered": 1,
+    "priceFactor": 1,
+    "phases": [
+      {
+        "label": "Hall 1",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Hall 2",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Hall 3",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Hall 4",
+        "share": 0.2,
+        "isOutdoor": false
+      },
+      {
+        "label": "Grande ouverture",
+        "share": 0.2,
+        "isOutdoor": false
+      }
+    ]
+  }
+]

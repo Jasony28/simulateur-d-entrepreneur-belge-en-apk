@@ -14,6 +14,11 @@
     "0.12.0": [
       "Les 15 messages vocaux ont enfin une voix : banquier, comptable, inspecteur, ouvrier, clients.",
       "Neuf vrais bruitages, dont ceux des niveaux et des défis."
+    ],
+    "0.13.0": [
+      "Les grands chantiers : 15 projets de 8 à 16 mois, facturés étape par étape.",
+      "Choisissez le délai à la signature et le rythme du chantier, puis gérez ses imprévus.",
+      "Pénalités si vous livrez en retard, prime si vous livrez en avance."
     ]
   }
 }

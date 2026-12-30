@@ -42,6 +42,7 @@ import { countMission } from "./career";
 import { boostFactor, isOwnerOff } from "./life";
 import { errorFactor, personalProductivity, teamDemand } from "./team";
 import { contractLostSeverity } from "./pacing";
+import { projectHoursToday, workRank, worksOutdoors } from "./projects";
 import { createDice, type Dice } from "./random";
 import { isAtWork, marketGross, wageCategoryOf } from "./staffing";
 import {
@@ -282,7 +283,7 @@ export function cutContractPrice(state: GameState, contractId: string, share: Ra
 export const roundPrice = (amount: number): Cents => Math.round(amount / 500) * 500;
 
 /** Coût de revient si le travail est fait par un salarié de base, sans réduction ONSS, coûts directs compris. */
-function estimatedCost(
+export function estimatedCost(
   state: GameState,
   service: ServiceTemplate,
   labourHours: number,
@@ -571,9 +572,9 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
   const worked = new Map<string, ClientContract>();
   const running = state.contracts
     .filter((contract) => isOngoing(contract) && contract.startsOn <= currentDate)
-    .sort((a, b) => (a.endsOn ?? "").localeCompare(b.endsOn ?? ""));
+    .sort((a, b) => workRank(state, a).localeCompare(workRank(state, b)));
   for (const contract of running) {
-    const isOutdoor = serviceOf(contract.serviceTemplateId, config)?.isOutdoor === true;
+    const isOutdoor = worksOutdoors(state, contract, config);
     const vehicle = vehicleFor(contract, config);
     const vehicleHours = vehicle === undefined ? undefined : fleetHours.get(vehicle);
     const isSubcontracted = subcontractOf(state, contract.id) !== undefined;
@@ -583,7 +584,9 @@ export function performContractWork(state: GameState, config: EngineConfig): Gam
           isOutdoor ? Math.min(capacity, outdoorCapacity) : capacity,
           // Un véhicule en panne bloque sa part du travail qui en dépend.
           vehicleHours ?? fullCapacity * availableShare(state, vehicle),
-          hoursNeededToday(contract, currentDate, config),
+          contract.billing === "milestones"
+            ? projectHoursToday(state, contract, hoursLeft(contract), config)
+            : hoursNeededToday(contract, currentDate, config),
         );
     capacity -= hours;
     hoursByContract.set(contract.id, hours);
@@ -643,7 +646,8 @@ function reportDefect(state: GameState, contract: ClientContract, config: Engine
 /** Facture les missions terminées et, en fin de mois, les heures prestées des contrats récurrents. */
 export function issueInvoices(state: GameState, config: EngineConfig): GameState {
   const { currentDate } = state;
-  return state.contracts.filter(isOngoing).reduce((current, contract) => {
+  // Un grand chantier facture ses étapes dans projects.ts.
+  return state.contracts.filter((contract) => isOngoing(contract) && contract.billing !== "milestones").reduce((current, contract) => {
     if (contract.nextInvoiceOn !== null && contract.nextInvoiceOn <= currentDate) {
       const invoiced = invoiceContract(current, contract, config);
       return contract.billing === "monthly_recurring"
@@ -751,7 +755,7 @@ function correctVat(state: GameState, invoice: Invoice, shortfall: Cents, law: L
   });
 }
 
-const replaceContract = (state: GameState, contract: ClientContract): GameState => ({
+export const replaceContract = (state: GameState, contract: ClientContract): GameState => ({
   ...state,
   contracts: state.contracts.map((existing) => (existing.id === contract.id ? contract : existing)),
 });

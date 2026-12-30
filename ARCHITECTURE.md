@@ -91,6 +91,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── progress.ts, talents.ts ✔   niveaux, talents, classement local, bulletin mensuel
     │   ├── haggling.ts             ✔   négociation au téléphone
     │   ├── challenges.ts           ✔   défis : départ imposé, but, étoiles (données : data/challenges.json)
+    │   ├── projects.ts             ✔   grands chantiers : offre, étapes, rythme, imprévus, réception (données : data/projects.json, projectEvents.json)
     │   ├── saveCode.ts             ✔   partie copiée ou reprise sous forme de code
     │   ├── advisor.ts              ✔   conseil « à faire maintenant »
     │   ├── progress.test.ts        ✔   tests de l'étape 9
@@ -112,6 +113,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── screens/                ✔   accueil, tableau de bord, contrats, équipe, banque, réglages
     │   ├── scene/                  ✔   entreprise dessinée, visages
     │   ├── progress/               ✔   bulletin, talents, classement, appel
+    │   ├── projects/               ✔   grand chantier : offre, suivi, dessin
     │   ├── cleaning/               ✔   audit, planning, pointage, stock, renforts, spécialités, marchés publics
     │   └── charts/                 ✔   Recharts, chargé à la première ouverture de Banque
     ├── main.tsx, App.tsx           ✔
@@ -153,6 +155,8 @@ simulateur-d-entrepreneur-belge-en-apk/
 - L'argent caché ne passe jamais par la banque : `life.concealed` le garde en mémoire pour un contrôle.
 - Une facture décidée après la clôture du mois est datée du lendemain.
 - Un objectif ne donne jamais d'argent ; un objectif répétable devient plus ambitieux à chaque fois.
+
+- Un grand chantier est un contrat `milestones` : `projects.ts` le facture, jamais `issueInvoices`. Ses tirages lui sont propres.
 
 ## Commandes
 

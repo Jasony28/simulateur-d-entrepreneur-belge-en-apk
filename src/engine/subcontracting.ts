@@ -15,7 +15,7 @@ export const subcontractOf = (state: GameState, contractId: string): Subcontract
 export function subcontractPrice(state: GameState, contract: ClientContract, { sector }: EngineConfig): number | null {
   const rule = mechanicOf(sector, "subcontracting");
   const isOpen = contract.status === "planned" || contract.status === "active";
-  if (rule === undefined || contract.billing === "monthly_recurring" || !isOpen) return null;
+  if (rule === undefined || contract.billing !== "one_off" || !isOpen) return null;
   if (subcontractOf(state, contract.id) !== undefined) return null;
   const remaining = 1 - contract.completedHours / contract.requiredHours;
   // Le client paie aussi des matériaux, que l'entreprise continue de fournir.
