@@ -312,9 +312,9 @@ function deliver(state: GameState, run: ProjectRun, contract: ClientContract, { 
   const billed = Math.max(0, net - contract.depositInvoiced - penalty + bonus);
   const invoiced = invoicePhase(state, contract, net, billed, phases.at(-1)?.share ?? 0, config);
   const closed = replaceContract(countMission(changeReputation(invoiced, isOnTime ? 8 : -4)), {
+    // La date promise reste : l'avis du client en dépend.
     ...contract,
     status: "completed",
-    endsOn: currentDate,
     nextInvoiceOn: null,
   });
   const delivered = closeRun(

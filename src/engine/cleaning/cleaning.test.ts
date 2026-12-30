@@ -499,6 +499,12 @@ describe("marchés publics", () => {
     expect(tenderRequirements(ready, tender, config).every(({ isMet }) => isMet)).toBe(true);
   });
 
+  it("reconnaît les formations du dirigeant, qu'il soit au bureau ou sur le terrain", () => {
+    for (const role of ["office", "mixed", "field"] as const) {
+      expect(isEligible(setOwnerRole(ready, role), tender, config)).toBe(true);
+    }
+  });
+
   it("classe les offres avec la pondération annoncée", () => {
     const weights = { price: 50, quality: 30, reactivity: 20 };
     const bid = (name: string, monthlyPrice: number, quality: number): TenderBid => ({ name, isOwn: name === "Nous", monthlyPrice, quality, reactivity: 0.5 });

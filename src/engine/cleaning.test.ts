@@ -82,6 +82,10 @@ describe("équipe et Dimona", () => {
   it("sanctionne l'oubli de Dimona, puis régularise", () => {
     const hired = advanceDays(hireEmployee(start(1), { ...agent, fileDimona: false }, config), 2, config).state;
     const fined = inspectCompany(hired, inspection, 0, config);
+    // La cotisation réclamée est une charge ; l'amende, non déductible, n'en est pas une.
+    const contribution = fined.liabilities.find(({ kind }) => kind === "social_security")?.amount ?? 0;
+    expect(contribution).toBeGreaterThan(0);
+    expect(fined.finances.monthExpenses - hired.finances.monthExpenses).toBe(contribution);
     expect(fined.events.at(-1)).toMatchObject({ kind: "dimona_missing", amount: 667_409, severity: "critical" });
     expect(fined.liabilities.filter(({ kind }) => kind === "fine").map(({ amount }) => amount)).toEqual([300_000]);
     expect(inspectCompany(fined, inspection, 0, config).events.at(-1)?.kind).toBe("social_inspection");

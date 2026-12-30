@@ -43,11 +43,11 @@ const holds = (state: GameState, workerId: string, id: CertificationId): boolean
 
 const isOwnerInField = (state: GameState): boolean => state.cleaning !== null && state.cleaning.ownerRole !== "office";
 
-/** Formations détenues par au moins une personne de terrain. */
+/** Formations détenues dans l'entreprise. Celles du dirigeant comptent même s'il reste au bureau : l'écran les dit acquises. */
 export const heldCertifications = (state: GameState): ReadonlySet<CertificationId> =>
   new Set([
     ...presentStaff(state).flatMap(({ id }) => profileOf(state, id).certificationIds),
-    ...(isOwnerInField(state) ? profileOf(state, OWNER_ID).certificationIds : []),
+    ...profileOf(state, OWNER_ID).certificationIds,
   ]);
 
 /** Formations qui manquent sur un chantier : dans l'équipe affectée, ou dans toute l'entreprise sans affectation. */

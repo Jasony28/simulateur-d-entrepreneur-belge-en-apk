@@ -105,6 +105,12 @@ describe("grands chantiers", () => {
     expect(done.company.reputation).toBeGreaterThan(state.company.reputation);
   });
 
+  it("garde la date promise après la livraison, pour que l'avis tienne compte du retard", () => {
+    const { state, config } = signed("tech", "te_town");
+    const { endsOn } = siteOf(state);
+    expect(siteOf(finish(state, config, addDays(endsOn ?? "", 10))).endsOn).toBe(endsOn);
+  });
+
   it("déduit une pénalité en cas de retard et ajoute une prime en cas d'avance", () => {
     const { state, config } = signed("tech", "te_town");
     const { endsOn, netPrice } = siteOf(state);

@@ -12,7 +12,7 @@ import { isHazardPostponed } from "./pacing";
 import { createDice } from "./random";
 import { isAtWork } from "./staffing";
 import { departureRisk, errorFactor } from "./team";
-import { addLiability, isReceivable, refreshCashPosition, type EngineConfig } from "./state";
+import { addLiability, isReceivable, recordExpense, refreshCashPosition, type EngineConfig } from "./state";
 
 const BUSINESS_DAYS_PER_MONTH = 21;
 const FINE_DUE_DAYS = 30;
@@ -256,12 +256,9 @@ export function inspectCompany(
   const dueOn = addDays(currentDate, FINE_DUE_DAYS);
   const names = state.employees.filter(({ id }) => undeclaredEmployeeIds.includes(id)).map(({ name }) => name);
   const fined = addLiability(state, "fine", "Amende Dimona", sanction.fine, dueOn);
-  const charged = addLiability(
-    fined,
-    "social_security",
-    "Cotisation ONSS travailleur non déclaré",
+  const charged = recordExpense(
+    addLiability(fined, "social_security", "Cotisation ONSS travailleur non déclaré", sanction.solidarityContribution, dueOn),
     sanction.solidarityContribution,
-    dueOn,
   );
   const regularised: GameState = {
     ...charged,

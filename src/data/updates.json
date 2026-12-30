@@ -31,7 +31,9 @@
       "Rappelez vos anciens clients contents : ils reviennent, et signent plus facilement."
     ],
     "0.15.1": [
-      "La mise à jour depuis le jeu n'échoue plus quand une version plus récente est sortie entre-temps."
+      "La mise à jour depuis le jeu n'échoue plus quand une version plus récente est sortie entre-temps.",
+      "Vos propres formations comptent aussi quand vous restez au bureau : les appels d'offres les reconnaissent.",
+      "Un grand chantier livré en retard ne reçoit plus un avis de client servi à l'heure."
     ]
   }
 }
