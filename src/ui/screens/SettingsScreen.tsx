@@ -3,6 +3,7 @@ import { FAST_FORWARD_CHOICES } from "../../engine/fastForward";
 import { useGameStore } from "../../store/gameStore";
 import { AudioInventory } from "../components/AudioInventory";
 import { Button, Segmented } from "../components/controls";
+import { ExportSheet } from "../components/SaveCode";
 import { UpdateSettings } from "../components/UpdatePanel";
 import { Section, Sheet } from "../components/layout";
 import { formatPercent } from "../format";
@@ -11,6 +12,7 @@ export function SettingsScreen() {
   const { audio, hapticsEnabled, fastForwardDays } = useGameStore((state) => state.settings);
   const saveStatus = useGameStore((state) => state.saveStatus);
   const { updateAudio, setHaptics, setFastForwardDays, testSfx, saveNow, leaveToLaunch, resetGame } = useGameStore.getState();
+  const [isExporting, setIsExporting] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
 
   return (
@@ -43,6 +45,9 @@ export function SettingsScreen() {
         </p>
         <div className="grid gap-2 pb-2">
           <Button onClick={() => void saveNow()}>Sauvegarder maintenant</Button>
+          <Button variant="secondary" onClick={() => setIsExporting(true)}>
+            Copier ma partie
+          </Button>
           <Button variant="secondary" onClick={leaveToLaunch}>
             Retour à l'écran d'accueil
           </Button>
@@ -60,6 +65,7 @@ export function SettingsScreen() {
         </p>
       </Section>
 
+      {isExporting && <ExportSheet onClose={() => setIsExporting(false)} />}
       {isResetting && (
         <Sheet
           title="Effacer la partie ?"

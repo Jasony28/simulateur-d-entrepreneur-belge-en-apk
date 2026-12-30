@@ -7,11 +7,13 @@ import { Row, Sheet, Tag } from "../components/layout";
 import { formatMoney, formatMonth } from "../format";
 import { useGame } from "../useGame";
 import { useTween } from "../useTween";
+import { ChallengeResultSheet } from "./Challenges";
 import { LeagueRows } from "./CompanySheet";
 
 /** Bulletin du mois puis choix du talent, une fois le temps arrêté et les événements lus. */
 export function Prompts() {
   const prompt = useGameStore((state) => (state.passage === null && state.openEventIds.length === 0 ? state.prompts[0] : undefined));
+  if (prompt === "challenge") return <ChallengeResultSheet />;
   if (prompt === "bulletin") return <BulletinSheet />;
   return prompt === "talent" ? <TalentSheet /> : null;
 }

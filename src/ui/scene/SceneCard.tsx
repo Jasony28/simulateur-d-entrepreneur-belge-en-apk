@@ -4,7 +4,8 @@ import { isOwnerOff } from "../../engine/life";
 import { companyStage, levelView, ownRank } from "../../engine/progress";
 import { currentStaff, isAtWork } from "../../engine/staffing";
 import { Meter } from "../components/layout";
-import { formatNumber } from "../format";
+import { useGameStore } from "../../store/gameStore";
+import { formatMoney, formatNumber } from "../format";
 import { CompanySheet } from "../progress/CompanySheet";
 import { useGame } from "../useGame";
 import { BusinessScene } from "./BusinessScene";
@@ -13,10 +14,13 @@ import { BusinessScene } from "./BusinessScene";
 export function SceneCard() {
   const { game } = useGame();
   const [isOpen, setIsOpen] = useState(false);
+  const passage = useGameStore((state) => state.passage);
+  const summary = useGameStore((state) => state.summary);
+  const earned = (summary?.moments ?? []).reduce((total, { kind, amount }) => total + (kind === "cash" ? (amount ?? 0) : 0), 0);
   const level = levelView(game);
   const present = currentStaff(game).filter((employee) => isAtWork(employee, game.currentDate));
   return (
-    <section className="-mt-3 border-b border-line bg-card">
+    <section className="relative -mt-3 border-b border-line bg-card">
       <BusinessScene
         companyName={game.company.name}
         region={game.company.region}
@@ -26,8 +30,14 @@ export function SceneCard() {
         stage={companyStage(game)}
         staffNames={present.map(({ name }) => name)}
         vehicles={game.assets.filter(({ kind }) => kind === "vehicle").length}
+        passing={passage?.duration ?? 0}
         isResting={isOwnerOff(game, game.currentDate)}
       />
+      {passage === null && earned > 0 && (
+        <p key={game.currentDate} aria-hidden="true" className="scene-gain pointer-events-none absolute top-3 right-4 rounded-md bg-accent px-2.5 py-1 text-lg font-bold text-white">
+          +{formatMoney(earned)}
+        </p>
+      )}
       <button type="button" aria-label={`Niveau ${level.number}, ${level.title}, ${ownRank(game)}e de la zone`} onClick={() => setIsOpen(true)} className="block min-h-12 w-full px-4 pt-2.5 pb-3 text-left active:bg-paper">
         <span className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 text-[15px] leading-snug font-bold">

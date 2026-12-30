@@ -18,6 +18,8 @@ function describeStop({ reason, label }: NonNullable<PeriodSummary["stop"]>): st
       return `Arrêt : ${label ?? "une échéance"} à payer demain.`;
     case "cash_alert":
       return "Arrêt : risque de découvert dans les prochaines semaines.";
+    case "challenge":
+      return "Arrêt : le défi est terminé.";
     case "level_up":
       return "Arrêt : nouveau niveau.";
     case "new_request":

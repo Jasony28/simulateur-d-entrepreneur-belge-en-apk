@@ -29,7 +29,7 @@ const STOPPING_KINDS: readonly EventKind[] = [
   "quote_counter_offer",
 ];
 
-export type StopReason = "event" | "tax_deadline" | "cash_alert" | "level_up" | "new_request" | "month_end" | "limit" | "blocked";
+export type StopReason = "event" | "tax_deadline" | "cash_alert" | "challenge" | "level_up" | "new_request" | "month_end" | "limit" | "blocked";
 
 export interface FastForwardResult {
   readonly state: GameState;
@@ -64,6 +64,9 @@ export function advanceToNextEvent(state: GameState, maxDays: number, config: En
     current = advanceDay(current, config);
     const days = elapsed + 1;
     const next = current;
+    if (next.progress.challenge?.result !== before.progress.challenge?.result) {
+      return { state: current, daysElapsed: days, reason: "challenge", label: null };
+    }
     const event = next.events.find((item) => !known.has(item.id) && isStopping(item, next));
     if (event !== undefined) return { state: current, daysElapsed: days, reason: "event", label: event.title };
     const deadline = deadlineTomorrow(current);

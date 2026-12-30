@@ -1,6 +1,6 @@
 # Ajouter les voix et les bruitages
 
-Le jeu fonctionne sans ces fichiers : il affiche alors le texte des messages. Les MP3 sont lus depuis l'APK, sans réseau
+Le jeu fonctionne sans ces fichiers : il fabrique lui-même les bruitages, et une sonnerie annonce le texte des messages. Un MP3 ajouté remplace le son fabriqué. Les MP3 sont lus depuis l'APK, sans réseau
 et sans appel à ElevenLabs.
 
 ## Format

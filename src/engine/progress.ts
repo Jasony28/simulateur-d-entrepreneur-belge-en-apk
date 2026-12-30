@@ -37,6 +37,7 @@ export const createProgress = (seed: number, { sectorId }: Pick<Company, "sector
   bulletin: null,
   call: null,
   calledQuoteIds: [],
+  challenge: null,
 });
 
 /** Points d'expérience : ils ne font que monter. */

@@ -16,6 +16,7 @@ import { LocalNews } from "../components/LocalNews";
 import { OwnerSection } from "../components/OwnerSection";
 import { Empty, Row, Section } from "../components/layout";
 import { Moments } from "../components/Moments";
+import { ChallengeCard } from "../progress/Challenges";
 import { SceneCard } from "../scene/SceneCard";
 import { SectorPanel } from "../components/SectorPanel";
 import { formatDate, formatMoney, formatNumber } from "../format";
@@ -39,6 +40,7 @@ export function DashboardScreen() {
       <BankruptcyReport />
       <Moments />
       <AdviceCard />
+      <ChallengeCard />
       <LocalNews />
       <CareerSection />
       <Alerts />

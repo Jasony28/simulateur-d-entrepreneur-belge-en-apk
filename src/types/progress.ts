@@ -1,5 +1,5 @@
 /** Progression du joueur : niveaux, talents, classement local et négociation au téléphone. */
-import type { Cents, Rate, SectorId, VatTreatment, YearMonth } from "./game";
+import type { Cents, Euros, IsoDate, LegalForm, Metric, Rate, Region, SectorId, VatTreatment, YearMonth } from "./game";
 
 export type TalentEffectKind =
   | "acceptance" | "patience" | "read_ceiling" | "read_reliability" | "demand" | "productivity" | "sickness"
@@ -98,6 +98,31 @@ export interface Bulletin {
   readonly previousRank: number | null;
 }
 
+export interface Challenge {
+  readonly id: string;
+  readonly title: string;
+  readonly pitch: string;
+  readonly sectorId: SectorId;
+  readonly legalForm: LegalForm;
+  readonly region: Region;
+  readonly companyName: string;
+  readonly startingEquity: Euros;
+  readonly reputation: number;
+  readonly debts: readonly { readonly label: string; readonly amount: Euros; readonly dueInDays: number }[];
+  readonly goal: string;
+  readonly metric: Metric;
+  readonly target: number;
+  /** Mois pour trois étoiles, deux étoiles et une étoile. */
+  readonly months: { readonly gold: number; readonly silver: number; readonly limit: number };
+}
+
+/** Défi de la partie ; `result` reste après la fin, et la partie peut continuer. */
+export interface ChallengeRun {
+  readonly id: string;
+  readonly startedOn: IsoDate;
+  readonly result: { readonly stars: number; readonly on: IsoDate } | null;
+}
+
 export interface Progress {
   /** Tirages séparés de ceux de l'économie et des histoires. */
   readonly rngState: number;
@@ -113,4 +138,6 @@ export interface Progress {
   readonly call: PhoneCall | null;
   /** Demandes déjà appelées : un seul coup de fil par client. */
   readonly calledQuoteIds: readonly string[];
+  /** null en partie libre. */
+  readonly challenge: ChallengeRun | null;
 }

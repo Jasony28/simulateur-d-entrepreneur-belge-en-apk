@@ -7,6 +7,7 @@ import { requestCredit, type CreditRequest } from "../engine/banking";
 import { daysBetween, nextBusinessDay } from "../engine/calendar";
 import { refillGoals } from "../engine/career";
 import { pursueInvoice } from "../engine/collections";
+import { challengeOf, startChallenge } from "../engine/challenges";
 import { openForBusiness } from "../engine/contracts";
 import { negotiatePaymentPlan } from "../engine/debts";
 import { acceptCustomerOffer, declineOpportunity, sendQuote, type QuoteTerms } from "../engine/quotes";
@@ -18,10 +19,12 @@ import { acquirePermit, setPolicy } from "../engine/mechanics";
 import { createNewGame, type NewGameOptions } from "../engine/newGame";
 import { advanceDays } from "../engine/simulation";
 import { dismissEmployee, fileDimona, hireEmployee, type DismissalMode, type HireOptions } from "../engine/staffing";
+import { decodeGame } from "../engine/saveCode";
 import { setOwnerDraw, type EngineConfig } from "../engine/state";
 import { createAutosave, createSaveFile, DEFAULT_SETTINGS, loadSave } from "../engine/storage";
 import { hireSubcontractor } from "../engine/subcontracting";
 import { voicemailFor } from "../engine/voicemail";
+import { createSynth } from "../platform/synth";
 import { vibrate, type HapticCue } from "../platform/haptics";
 import type { AppSettings, Asset, AudioSettings, Cents, GameState, IsoDate, Policies, VatTreatment } from "../types/game";
 import { engineConfigFor } from "./engineConfig";
@@ -38,7 +41,7 @@ interface GameStore {
   /** Temps en train de passer ; null à l'arrêt. */
   readonly passage: { readonly from: IsoDate; readonly duration: number } | null;
   /** Panneaux de progression à montrer, après les événements. */
-  readonly prompts: readonly ("bulletin" | "talent")[];
+  readonly prompts: readonly ("bulletin" | "talent" | "challenge")[];
   /** Événements à montrer, dans l'ordre ; le premier est affiché. */
   readonly openEventIds: readonly string[];
   readonly playingVoice: VoiceId | null;
@@ -47,6 +50,9 @@ interface GameStore {
 
   readonly start: () => Promise<void>;
   readonly newGame: (options: Omit<NewGameOptions, "seed" | "startDate">) => void;
+  readonly startChallenge: (challengeId: string) => void;
+  /** Remplace la partie par celle du code ; faux si le code est inutilisable. */
+  readonly importGame: (code: string) => Promise<boolean>;
   readonly resume: () => void;
   readonly leaveToLaunch: () => void;
   readonly resetGame: () => Promise<void>;
@@ -104,6 +110,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
   });
 
   const audio: AudioEngine = createAudioEngine({
+    synth: createSynth(),
     settings: DEFAULT_SETTINGS.audio,
     onSettingsChange: (audioSettings) => set({ settings: { ...get().settings, audio: audioSettings } }),
     onVoiceChange: (playingVoice) => set({ playingVoice }),
@@ -112,6 +119,31 @@ export const useGameStore = create<GameStore>()((set, get) => {
   const cue = (sfx: SfxId, haptic: HapticCue): void => {
     void audio.playSfx(sfx);
     void vibrate(haptic, get().settings.hapticsEnabled);
+  };
+
+  /** Un seul son par moment : la fin d'un défi, puis le niveau, puis le reste. */
+  const announceChange = (before: GameState, after: GameState): boolean => {
+    const result = after.progress.challenge?.result ?? null;
+    if (result !== null && before.progress.challenge?.result === null) {
+      audio.playTone(result.stars > 0 ? "win" : "lose");
+      void vibrate(result.stars > 0 ? "quote_signed" : "error", get().settings.hapticsEnabled);
+      return true;
+    }
+    const feedback = feedbackFor(before, after);
+    if (after.progress.level > before.progress.level && feedback?.sfx !== "sfx_bank_alert") {
+      audio.playTone("level");
+      void vibrate("quote_signed", get().settings.hapticsEnabled);
+      return true;
+    }
+    if (feedback !== null) cue(feedback.sfx, feedback.haptic);
+    return feedback !== null;
+  };
+
+  /** Ouvre une partie toute neuve ou reprise d'un code. */
+  const enter = (game: GameState): void => {
+    endPassage();
+    set({ game, phase: "playing", tab: "dashboard", openEventIds: [], summary: null, loadProblem: null });
+    cue("sfx_click", "tap");
   };
 
   const announceFirstEvent = (): void => {
@@ -135,10 +167,14 @@ export const useGameStore = create<GameStore>()((set, get) => {
     if (next.progress.bulletin !== game.progress.bulletin) set({ prompts: [...get().prompts, "bulletin"] });
     // Un seul panneau, même après plusieurs niveaux : il propose les talents l'un après l'autre.
     if (next.progress.level > game.progress.level && !get().prompts.includes("talent")) set({ prompts: [...get().prompts, "talent"] });
+    const run = next.progress.challenge;
+    if (run?.result != null && game.progress.challenge?.result === null) {
+      const { settings } = get();
+      const stars = Math.max(run.result.stars, settings.challengeStars[run.id] ?? 0);
+      set({ prompts: ["challenge", ...get().prompts], settings: { ...settings, challengeStars: { ...settings.challengeStars, [run.id]: stars } } });
+    }
     if (get().passage !== null) return;
-    const feedback = feedbackFor(game, next);
-    if (feedback !== null) cue(feedback.sfx, feedback.haptic);
-    else if (tapFeedback) cue("sfx_click", "tap");
+    if (!announceChange(game, next) && tapFeedback) cue("sfx_click", "tap");
     if (openEventIds.length === 0 && shown.length > 0) announceFirstEvent();
   };
 
@@ -157,8 +193,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
     void vibrate("tap", get().settings.hapticsEnabled);
     passageTimer = setTimeout(() => {
       set({ passage: null });
-      const feedback = feedbackFor(before, after);
-      if (feedback !== null) cue(feedback.sfx, feedback.haptic);
+      announceChange(before, after);
       if (get().openEventIds.length > 0) announceFirstEvent();
     }, duration);
   };
@@ -208,9 +243,24 @@ export const useGameStore = create<GameStore>()((set, get) => {
       if (config === null) return;
       const startDate = nextBusinessDay(config.law.meta.asOf, config.law);
       const created = createNewGame({ ...options, startDate, seed: Date.now() % 2 ** 32 }, config.law);
-      endPassage();
-      set({ game: refillGoals(openForBusiness(created, config), config), phase: "playing", tab: "dashboard", openEventIds: [], summary: null });
-      cue("sfx_click", "tap");
+      enter(refillGoals(openForBusiness(created, config), config));
+    },
+    startChallenge: (challengeId) => {
+      const challenge = challengeOf(challengeId);
+      const config = challenge === undefined ? null : engineConfigFor(challenge.sectorId);
+      if (challenge === undefined || config === null) return;
+      const startDate = nextBusinessDay(config.law.meta.asOf, config.law);
+      enter(refillGoals(startChallenge(challenge, startDate, Date.now() % 2 ** 32, config), config));
+    },
+    importGame: async (code) => {
+      try {
+        const game = await decodeGame(code, get().settings);
+        if (engineConfigFor(game.company.sectorId) === null) return false;
+        enter(game);
+        return true;
+      } catch {
+        return false;
+      }
     },
     resume: () => {
       if (get().game === null) return;

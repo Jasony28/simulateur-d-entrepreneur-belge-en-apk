@@ -59,6 +59,7 @@ import { liveCleaningDay } from "./cleaning";
 import { closeCleaningMonth } from "./cleaning/audit";
 import { endContracts } from "./cleaning/tenders";
 import { reviewCareer, trackCareer } from "./career";
+import { judgeChallenge } from "./challenges";
 import { growCompany } from "./progress";
 import { moveRival, publishNews } from "./life";
 import { chargePremisesRent, OWNER_DRAW_LABEL, OWNER_PAY_LABEL, payPrivateLife, receiveOwnerIncome } from "./personal";
@@ -120,6 +121,7 @@ export const DAY_PIPELINE: readonly DayStep[] = [
   trackCareer,
   reviewCareer,
   growCompany,
+  judgeChallenge,
   refreshCashPosition,
   archiveOldRecords,
 ];

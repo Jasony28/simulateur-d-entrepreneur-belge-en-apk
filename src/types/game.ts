@@ -1269,6 +1269,8 @@ export interface AppSettings {
   readonly hapticsEnabled: boolean;
   /** Nombre maximal de jours passés par « Avancer jusqu'au prochain événement ». */
   readonly fastForwardDays: number;
+  /** Meilleur nombre d'étoiles par défi ; gardé d'une partie à l'autre. */
+  readonly challengeStars: Readonly<Record<string, number>>;
 }
 
 // ---------------------------------------------------------------------------

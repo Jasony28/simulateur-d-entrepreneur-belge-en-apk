@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { belgianLaw } from "../../data/laws";
+import { challenges } from "../../data/challenges";
 import { sectorChoices, sectors } from "../../data/sectors";
 import { toCents } from "../../engine/money";
 import { incorporationCost } from "../../engine/newGame";
@@ -10,6 +11,8 @@ import { useGameStore } from "../../store/gameStore";
 import type { LegalForm, Region, SectorId } from "../../types/game";
 import { AmountInput, Button, Segmented } from "../components/controls";
 import { formatDateWithYear, formatMoney } from "../format";
+import { ImportSheet } from "../components/SaveCode";
+import { ChallengesSheet } from "../progress/Challenges";
 import { UpdateOffer } from "../components/UpdatePanel";
 import { Sheet } from "../components/layout";
 import { BusinessScene } from "../scene/BusinessScene";
@@ -18,6 +21,8 @@ export function LaunchScreen() {
   const game = useGameStore((state) => state.game);
   const loadProblem = useGameStore((state) => state.loadProblem);
   const resume = useGameStore((state) => state.resume);
+  const stars = useGameStore((state) => challenges.reduce((sum, { id }) => sum + (state.settings.challengeStars[id] ?? 0), 0));
+  const [sheet, setSheet] = useState<"challenges" | "import" | null>(null);
   const [isCreating, setIsCreating] = useState(false);
 
   return (
@@ -69,9 +74,22 @@ export function LaunchScreen() {
           >
             Nouvelle partie
           </button>
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => setSheet("challenges")} className="flex min-h-14 items-center justify-between gap-2 rounded-md border border-[#6a7b84] px-4 text-left font-bold active:bg-[#33424b]">
+              Défis
+              <span className="text-sm font-semibold text-on-slate">
+                {stars}/{challenges.length * 3} étoiles
+              </span>
+            </button>
+            <button type="button" onClick={() => setSheet("import")} className="min-h-14 rounded-md border border-[#6a7b84] px-4 text-left text-[15px] leading-tight font-bold active:bg-[#33424b]">
+              Reprendre avec un code
+            </button>
+          </div>
           <p className="text-sm text-on-slate">Version {__APP_VERSION__}</p>
         </div>
       </div>
+      {sheet === "challenges" && <ChallengesSheet onClose={() => setSheet(null)} />}
+      {sheet === "import" && <ImportSheet onClose={() => setSheet(null)} />}
       {isCreating && <NewGameSheet replacesSave={game !== null} onClose={() => setIsCreating(false)} />}
     </div>
   );

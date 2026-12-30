@@ -132,6 +132,47 @@
     opacity: 0.4;
   }
 }
+/* Un seul jour qui baisse et revient : pas de clignotement. */
+@keyframes scene-night {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes scene-drive {
+  45% {
+    transform: translateX(230px);
+    animation-timing-function: step-end;
+  }
+  55% {
+    transform: translateX(-370px);
+  }
+}
+@keyframes scene-gain {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.scene-night {
+  opacity: 0;
+  animation: scene-night 1s ease-in-out;
+}
+.scene-drive {
+  animation: scene-drive 1s ease-in-out;
+}
+.scene-gain {
+  opacity: 0;
+  animation: scene-gain 2.4s ease-out;
+}
 .scene-clouds {
   animation: scene-drift 26s ease-in-out infinite alternate;
 }
@@ -156,6 +197,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-clouds,
+  .scene-gain,
   .scene-person,
   .scene-rain,
   .scene-snow,

@@ -1,0 +1,113 @@
+[
+  {
+    "id": "broom",
+    "title": "Un seau et du courage",
+    "pitch": "6 000 € et pas un client. Il faut tenir avant de grandir.",
+    "sectorId": "cleaning",
+    "legalForm": "sole_proprietor",
+    "region": "wallonia",
+    "companyName": "Net & Clair",
+    "startingEquity": 6000,
+    "reputation": 40,
+    "debts": [],
+    "goal": "Avoir 9 000 € vraiment à vous",
+    "metric": "available_cash",
+    "target": 9000,
+    "months": {
+      "gold": 7,
+      "silver": 11,
+      "limit": 18
+    }
+  },
+  {
+    "id": "reputation",
+    "title": "Le nom qui fâche",
+    "pitch": "L'ancien patron a rasé la mauvaise haie. Tout le quartier s'en souvient.",
+    "sectorId": "landscaping",
+    "legalForm": "sole_proprietor",
+    "region": "flanders",
+    "companyName": "Tonte & Co",
+    "startingEquity": 32000,
+    "reputation": 15,
+    "debts": [],
+    "goal": "Remonter la réputation à 60",
+    "metric": "reputation",
+    "target": 60,
+    "months": {
+      "gold": 5,
+      "silver": 8,
+      "limit": 14
+    }
+  },
+  {
+    "id": "legacy",
+    "title": "L'héritage empoisonné",
+    "pitch": "Tonton vous laisse son camion. Et ses factures.",
+    "sectorId": "transport",
+    "legalForm": "srl",
+    "region": "brussels",
+    "companyName": "Colis Tonton",
+    "startingEquity": 23000,
+    "reputation": 45,
+    "debts": [
+      {
+        "label": "Garage de Tonton",
+        "amount": 4000,
+        "dueInDays": 60
+      },
+      {
+        "label": "Carburant de Tonton",
+        "amount": 4000,
+        "dueInDays": 150
+      }
+    ],
+    "goal": "Avoir 15 000 € vraiment à vous, dettes payées",
+    "metric": "available_cash",
+    "target": 15000,
+    "months": {
+      "gold": 12,
+      "silver": 17,
+      "limit": 24
+    }
+  },
+  {
+    "id": "boom",
+    "title": "Voir grand, vite",
+    "pitch": "Le marché est chaud. Votre découvert aussi.",
+    "sectorId": "construction",
+    "legalForm": "srl",
+    "region": "wallonia",
+    "companyName": "Brique par Brique",
+    "startingEquity": 32000,
+    "reputation": 50,
+    "debts": [],
+    "goal": "Facturer 250 000 € au total",
+    "metric": "total_revenue",
+    "target": 250000,
+    "months": {
+      "gold": 9,
+      "silver": 12,
+      "limit": 16
+    }
+  },
+  {
+    "id": "startup",
+    "title": "La start-up du garage",
+    "pitch": "Un kicker, une vision et presque pas de clients.",
+    "sectorId": "tech",
+    "legalForm": "srl",
+    "region": "brussels",
+    "companyName": "Bug & Fils",
+    "startingEquity": 20000,
+    "reputation": 50,
+    "debts": [],
+    "goal": "Employer 3 personnes",
+    "metric": "staff",
+    "target": 3,
+    "months": {
+      "gold": 7,
+      "silver": 11,
+      "limit": 18
+    }
+  }
+]

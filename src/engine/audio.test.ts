@@ -8,13 +8,18 @@ interface FakeClip extends AudioClip {
   isPlaying: boolean;
 }
 
-function setup(isMissing = false) {
+function setup(isMissing = false, hasSynth = true) {
+  const tones: string[] = [];
   const clips: FakeClip[] = [];
   const saved: AudioSettings[] = [];
   const tapTarget = new EventTarget();
   const audio = createAudioEngine({
     settings: { voiceVolume: 0.8, sfxVolume: 0.4, muted: false },
     onSettingsChange: (settings) => saved.push(settings),
+    synth: (id, volume) => {
+      if (hasSynth) tones.push(`${id} ${volume}`);
+      return hasSynth;
+    },
     createClip: (path) => {
       const clip: FakeClip = {
         path,
@@ -35,10 +40,26 @@ function setup(isMissing = false) {
     },
   });
   audio.unlockOnFirstTap(tapTarget);
-  return { audio, clips, saved, tap: () => tapTarget.dispatchEvent(new Event("pointerdown")) };
+  return { audio, clips, saved, tones, tap: () => tapTarget.dispatchEvent(new Event("pointerdown")) };
 }
 
 describe("moteur audio", () => {
+  it("fabrique le bruitage et la sonnerie quand le MP3 manque, sans rechercher deux fois le fichier", async () => {
+    const { audio, clips, tones, tap } = setup(true);
+    expect(audio.playTone("level")).toBe(false);
+    tap();
+    expect(await audio.playSfx("sfx_click")).toBe(true);
+    expect(await audio.playSfx("sfx_click")).toBe(true);
+    expect(await audio.playVoice("voice_worker_sick_01")).toBe(false);
+    expect(await audio.playVoice("voice_worker_sick_01")).toBe(false);
+    expect(tones).toEqual(["sfx_click 0.4", "sfx_click 0.4", "ring 0.8", "ring 0.8"]);
+    expect(clips).toHaveLength(2);
+    audio.updateSettings({ muted: true });
+    expect(await audio.playSfx("sfx_click")).toBe(false);
+    expect(audio.playTone("win")).toBe(false);
+    expect(tones).toHaveLength(4);
+  });
+
   it("attend le premier tap, puis joue la dernière voix demandée", async () => {
     const { audio, clips, tap } = setup();
     expect(await audio.playSfx("sfx_click")).toBe(false);
@@ -60,8 +81,8 @@ describe("moteur audio", () => {
     expect(audio.getPlayingVoice()).toBeNull();
   });
 
-  it("reste silencieux si un MP3 manque", async () => {
-    const { audio, tap } = setup(true);
+  it("reste silencieux si un MP3 manque et que l'appareil ne sait pas fabriquer de son", async () => {
+    const { audio, tap } = setup(true, false);
     tap();
     expect(await audio.playSfx("sfx_error")).toBe(false);
     expect(await audio.playVoice("voice_worker_sick_01")).toBe(false);

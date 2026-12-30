@@ -4,6 +4,12 @@
     "0.10.0": [
       "Les mises à jour s'installent depuis le jeu, sans retélécharger l'APK.",
       "Le jeu prévient à l'ouverture quand une nouvelle version existe."
+    ],
+    "0.11.0": [
+      "Cinq défis avec des étoiles à décrocher, depuis l'écran d'accueil.",
+      "Le jeu a enfin du son : encaissements, signatures, alertes, niveaux.",
+      "Copiez votre partie sous forme de code pour ne plus la perdre ou changer d'appareil.",
+      "La nuit tombe et les camionnettes partent quand le temps passe."
     ]
   }
 }

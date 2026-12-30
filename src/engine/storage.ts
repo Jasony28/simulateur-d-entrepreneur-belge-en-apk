@@ -19,13 +19,13 @@ import { drawTraits, STARTING_MORALE } from "./team";
 
 
 
-export const CURRENT_SCHEMA_VERSION = 7;
+export const CURRENT_SCHEMA_VERSION = 8;
 
 type RawSave = Readonly<Record<string, unknown>>;
 export type Migration = (save: RawSave) => RawSave;
 
 /** Clé = version de départ ; la fonction rend une sauvegarde à la version suivante. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis, 3: addBalancing, 4: addLife, 5: addCleaning, 6: addProgress };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis, 3: addBalancing, 4: addLife, 5: addCleaning, 6: addProgress, 7: addChallenges };
 
 const SAVE_KEY = "patron-be.save";
 const UNREADABLE_SAVE_KEY = "patron-be.save.unreadable";
@@ -52,6 +52,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   audio: { voiceVolume: 1, sfxVolume: 0.7, muted: false },
   hapticsEnabled: true,
   fastForwardDays: DEFAULT_FAST_FORWARD_DAYS,
+  challengeStars: {},
 };
 
 export const createSaveFile = (settings: AppSettings, game: GameState | null): SaveFile => ({
@@ -205,6 +206,14 @@ function addCleaning(save: RawSave): RawSave {
 function addProgress(save: RawSave): RawSave {
   const { game } = save;
   return isRecord(game) ? { ...save, game: adoptProgress(game as unknown as GameState) as unknown as RawSave } : save;
+}
+
+/** Étape 9 vers 11 : défis et étoiles. */
+function addChallenges(save: RawSave): RawSave {
+  const settings = isRecord(save["settings"]) ? { challengeStars: {}, ...save["settings"] } : save["settings"];
+  const { game } = save;
+  if (!isRecord(game) || !isRecord(game["progress"])) return { ...save, settings };
+  return { ...save, settings, game: { ...game, progress: { ...game["progress"], challenge: null } } };
 }
 
 /** Applique les migrations une version à la fois. Lève une erreur si la sauvegarde est inutilisable. */

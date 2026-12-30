@@ -90,6 +90,8 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── career.ts               ✔   compteurs, objectifs, badges
     │   ├── progress.ts, talents.ts ✔   niveaux, talents, classement local, bulletin mensuel
     │   ├── haggling.ts             ✔   négociation au téléphone
+    │   ├── challenges.ts           ✔   défis : départ imposé, but, étoiles (données : data/challenges.json)
+    │   ├── saveCode.ts             ✔   partie copiée ou reprise sous forme de code
     │   ├── advisor.ts              ✔   conseil « à faire maintenant »
     │   ├── progress.test.ts        ✔   tests de l'étape 9
     │   ├── fastForward.ts          ✔   avance jusqu'au prochain événement
@@ -98,6 +100,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   └── crisis.test.ts          ✔   tests de l'étape 5
     ├── platform/
     │   ├── update.ts               ✔   mise à jour depuis le jeu (GitHub, empreinte, retour arrière)
+    │   ├── synth.ts                ✔   bruitages fabriqués par le téléphone, sans MP3
     │   ├── haptics.ts              ✔
     │   └── backButton.ts           ✔   pile de modales
     ├── store/

@@ -13,6 +13,8 @@ export interface SceneProps {
   readonly staffNames: readonly string[];
   readonly vehicles: number;
   readonly isResting?: boolean;
+  /** Le temps passe : la nuit tombe et les véhicules partent travailler. Durée en millisecondes, 0 à l'arrêt. */
+  readonly passing?: number;
 }
 
 const GROUND_Y = 122;
@@ -34,7 +36,7 @@ const leavesOf = (month: number): string | null => {
 };
 
 /** L'entreprise vue de la rue : elle grandit avec l'équipe et change avec la saison. */
-export function BusinessScene({ companyName, region, sectorId, month, weather, stage, staffNames, vehicles, isResting = false }: SceneProps) {
+export function BusinessScene({ companyName, region, sectorId, month, weather, stage, staffNames, vehicles, isResting = false, passing = 0 }: SceneProps) {
   const isWhite = weather === "snow";
   const leaves = leavesOf(month);
   const people = staffNames.slice(0, MAX_PEOPLE);
@@ -58,15 +60,18 @@ export function BusinessScene({ companyName, region, sectorId, month, weather, s
       </g>
       <Building stage={stage} name={companyName} isWhite={isWhite} />
       <Prop sectorId={sectorId} />
-      {Array.from({ length: parked }, (_, index) => (
-        <Van key={index} x={206 + index * 50} isTruck={sectorId === "transport" && index > 0} />
-      ))}
+      <g className={passing > 0 ? "scene-drive" : undefined} style={{ animationDuration: `${passing}ms` }}>
+        {Array.from({ length: parked }, (_, index) => (
+          <Van key={index} x={206 + index * 50} isTruck={sectorId === "transport" && index > 0} />
+        ))}
+      </g>
       {!isResting && <Person name={companyName} x={104} isOwner />}
       {people.map((name, index) => (
         <Person key={`${name}-${index}`} name={name} x={120 + index * 15} />
       ))}
       {(weather === "rain" || weather === "storm") && <Rain />}
       {isWhite && <Snow />}
+      {passing > 0 && <rect width="360" height="160" fill="#14202b" className="scene-night" style={{ animationDuration: `${passing}ms` }} />}
     </svg>
   );
 }
