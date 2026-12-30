@@ -30,7 +30,7 @@ const STOPPING_KINDS: readonly EventKind[] = [
   "project",
 ];
 
-export type StopReason = "event" | "tax_deadline" | "cash_alert" | "challenge" | "project" | "level_up" | "new_request" | "month_end" | "limit" | "blocked";
+export type StopReason = "event" | "tax_deadline" | "cash_alert" | "challenge" | "project" | "candidates" | "level_up" | "new_request" | "month_end" | "limit" | "blocked";
 
 export interface FastForwardResult {
   readonly state: GameState;
@@ -76,6 +76,9 @@ export function advanceToNextEvent(state: GameState, maxDays: number, config: En
     if (isAtRisk && !wasAtRisk) return { state: current, daysElapsed: days, reason: "cash_alert", label: null };
     wasAtRisk = isAtRisk;
     if (current.projects.offer !== null && before.projects.offer === null) return { state: current, daysElapsed: days, reason: "project", label: null };
+    if (current.people.candidates.length > 0 && before.people.search !== null && current.people.search === null) {
+      return { state: current, daysElapsed: days, reason: "candidates", label: null };
+    }
     if (current.progress.pendingTalents > before.progress.pendingTalents) return { state: current, daysElapsed: days, reason: "level_up", label: null };
     if (current.progress.bulletin !== before.progress.bulletin) return { state: current, daysElapsed: days, reason: "month_end", label: null };
     const hasNewRequest =

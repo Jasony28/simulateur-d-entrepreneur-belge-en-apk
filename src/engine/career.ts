@@ -8,8 +8,11 @@ import { applyEffects } from "./eventTemplates";
 import { updateLife, ZEN_ENERGY } from "./life";
 import { sumCents } from "./money";
 import { raiseEvent, type EngineConfig } from "./state";
+import { currentStaff } from "./staffing";
 import { averageMorale } from "./team";
 
+/** Métier à partir duquel une personne compte pour les badges d'équipe. */
+const SKILLED = 70;
 export const ACTIVE_GOALS = 3;
 /** Un objectif hors d'atteinte laisse sa place. */
 const GOAL_LIFETIME_DAYS = 200;
@@ -109,6 +112,8 @@ export function metricValue(state: GameState, metric: Metric, config: EngineConf
       return stats.zenSince === null ? 0 : daysBetween(stats.zenSince, currentDate);
     case "premises":
       return personal.ownedItemIds.includes("premises") ? 1 : 0;
+    case "skilled_staff":
+      return currentStaff(state).filter(({ skill }) => skill >= SKILLED).length;
     case "projects_delivered":
       return state.projects.delivered.length;
     default:

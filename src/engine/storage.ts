@@ -14,19 +14,20 @@ import { WEEKS_PER_MONTH } from "./cleaning/core";
 import { DEFAULT_FAST_FORWARD_DAYS } from "./fastForward";
 import { createLife } from "./life";
 import { createDice } from "./random";
+import { createPeople } from "./people";
 import { createProjects } from "./projects";
 import { adoptProgress } from "./progress";
 import { drawTraits, STARTING_MORALE } from "./team";
 
 
 
-export const CURRENT_SCHEMA_VERSION = 9;
+export const CURRENT_SCHEMA_VERSION = 10;
 
 type RawSave = Readonly<Record<string, unknown>>;
 export type Migration = (save: RawSave) => RawSave;
 
 /** Clé = version de départ ; la fonction rend une sauvegarde à la version suivante. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis, 3: addBalancing, 4: addLife, 5: addCleaning, 6: addProgress, 7: addChallenges, 8: addProjects };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addSectorOperations, 2: addCreditAndCrisis, 3: addBalancing, 4: addLife, 5: addCleaning, 6: addProgress, 7: addChallenges, 8: addProjects, 9: addPeople };
 
 const SAVE_KEY = "patron-be.save";
 const UNREADABLE_SAVE_KEY = "patron-be.save.unreadable";
@@ -223,6 +224,13 @@ function addProjects(save: RawSave): RawSave {
   if (!isRecord(game)) return save;
   const { rngState, company, currentDate } = game as unknown as GameState;
   return { ...save, game: { ...game, projects: createProjects(rngState, company.foundedOn, currentDate) } };
+}
+
+/** 0.13.0 vers 0.14.0 : candidats et attentions pour l'équipe. */
+function addPeople(save: RawSave): RawSave {
+  const { game } = save;
+  if (!isRecord(game)) return save;
+  return { ...save, game: { ...game, people: createPeople(Number(game["rngState"]) || 0) } };
 }
 
 /** Applique les migrations une version à la fois. Lève une erreur si la sauvegarde est inutilisable. */

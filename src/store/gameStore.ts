@@ -41,7 +41,7 @@ interface GameStore {
   /** Temps en train de passer ; null à l'arrêt. */
   readonly passage: { readonly from: IsoDate; readonly duration: number } | null;
   /** Panneaux de progression à montrer, après les événements. */
-  readonly prompts: readonly ("bulletin" | "talent" | "challenge")[];
+  readonly prompts: readonly ("bulletin" | "year" | "talent" | "challenge")[];
   /** Événements à montrer, dans l'ordre ; le premier est affiché. */
   readonly openEventIds: readonly string[];
   readonly playingVoice: VoiceId | null;
@@ -164,7 +164,10 @@ export const useGameStore = create<GameStore>()((set, get) => {
 
     const shown = eventsToShow(game, next).map(({ id }) => id);
     set({ game: next, openEventIds: [...openEventIds, ...shown] });
-    if (next.progress.bulletin !== game.progress.bulletin) set({ prompts: [...get().prompts, "bulletin"] });
+    if (next.progress.bulletin !== game.progress.bulletin) {
+      const isYearEnd = next.progress.bulletin?.month.endsWith("-12") === true;
+      set({ prompts: [...get().prompts, "bulletin", ...(isYearEnd ? (["year"] as const) : [])] });
+    }
     // Un seul panneau, même après plusieurs niveaux : il propose les talents l'un après l'autre.
     if (next.progress.level > game.progress.level && !get().prompts.includes("talent")) set({ prompts: [...get().prompts, "talent"] });
     const run = next.progress.challenge;

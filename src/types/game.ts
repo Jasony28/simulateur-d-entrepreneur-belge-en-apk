@@ -11,6 +11,7 @@
 
 import type { CleaningConfig, CleaningEffect, CleaningState } from "./cleaning";
 import type { Progress } from "./progress";
+import type { People } from "./people";
 import type { Projects } from "./projects";
 
 // ---------------------------------------------------------------------------
@@ -619,6 +620,7 @@ export interface Employee {
   readonly dimonaFiledOn: IsoDate | null;
   /** Rang pour la réduction « premiers engagements » ; null si aucun droit. */
   readonly firstHireRank: number | null;
+  /** 0 à 100 ; 50 = rendement ordinaire de la fonction. */
   readonly skill: number;
   /** 0 à 100. */
   readonly morale: number;
@@ -628,7 +630,7 @@ export interface Employee {
   /** Acompte déjà versé, retenu sur la prochaine paie. */
   readonly wageAdvance: Cents;
   readonly absence: {
-    readonly kind: "sickness" | "holiday" | "weather_unemployment";
+    readonly kind: "sickness" | "holiday" | "weather_unemployment" | "training";
     readonly from: IsoDate;
     readonly until: IsoDate;
   } | null;
@@ -1356,6 +1358,7 @@ export type Metric =
   | "zen_days"
   | "premises"
   | "projects_delivered"
+  | "skilled_staff"
   | "public_contracts"
   | "sink_free_months"
   | "in_house_laundry"
@@ -1487,6 +1490,8 @@ export interface GameState {
   readonly progress: Progress;
   /** Grands chantiers : offre, avancement et réalisations. */
   readonly projects: Projects;
+  /** Candidats, formations et attentions pour l'équipe. */
+  readonly people: People;
   readonly currentDate: IsoDate;
   readonly dayNumber: number;
   /** État du générateur pseudo-aléatoire : même graine, mêmes choix, même partie. */

@@ -13,6 +13,10 @@ import { buyOnCredit, raiseEvent, type EngineConfig } from "./state";
 export const STARTING_MORALE = 55;
 /** Moral habituel d'une équipe correctement traitée : il ne change pas le rendement. */
 export const NEUTRAL_MORALE = 62;
+/** Métier ordinaire : il ne change pas le rendement. */
+export const STANDARD_SKILL = 50;
+/** Écart de métier qui changerait le rendement de 100 %. */
+const SKILL_PER_UNIT = 250;
 const SECOND_TRAIT_SHARE = 0.35;
 /** Écart de moral qui change le rendement de 10 %. */
 const MORALE_PER_TENTH = 50;
@@ -38,7 +42,8 @@ export function drawTraits(dice: Dice): readonly TraitId[] {
 export const personalProductivity = (employee: Employee): number =>
   1 +
   traitsOf(employee).reduce((total, { productivity }) => total + productivity, 0) +
-  (employee.morale - NEUTRAL_MORALE) / (MORALE_PER_TENTH * 10);
+  (employee.morale - NEUTRAL_MORALE) / (MORALE_PER_TENTH * 10) +
+  (employee.skill - STANDARD_SKILL) / SKILL_PER_UNIT;
 
 /** Tentation d'accepter une offre ailleurs ; 1 = normale. */
 export const departureRisk = (employee: Employee): number =>

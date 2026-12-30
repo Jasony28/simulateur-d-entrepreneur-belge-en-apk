@@ -1,5 +1,6 @@
 import { talents } from "../../data/progress";
 import { chooseTalent, levelView } from "../../engine/progress";
+import { reviewedYears } from "../../engine/yearReview";
 import { useGameStore } from "../../store/gameStore";
 import type { MonthVerdict } from "../../types/progress";
 import { Button } from "../components/controls";
@@ -9,13 +10,22 @@ import { useGame } from "../useGame";
 import { useTween } from "../useTween";
 import { ChallengeResultSheet } from "./Challenges";
 import { LeagueRows } from "./CompanySheet";
+import { YearSheet } from "./YearSheet";
 
 /** Bulletin du mois puis choix du talent, une fois le temps arrêté et les événements lus. */
 export function Prompts() {
   const prompt = useGameStore((state) => (state.passage === null && state.openEventIds.length === 0 ? state.prompts[0] : undefined));
   if (prompt === "challenge") return <ChallengeResultSheet />;
   if (prompt === "bulletin") return <BulletinSheet />;
+  if (prompt === "year") return <LastYearPrompt />;
   return prompt === "talent" ? <TalentSheet /> : null;
+}
+
+function LastYearPrompt() {
+  const { game } = useGame();
+  const closePrompt = useGameStore((state) => state.closePrompt);
+  const [year] = reviewedYears(game);
+  return year === undefined ? null : <YearSheet year={year} onClose={closePrompt} />;
 }
 
 const VERDICTS: Readonly<Record<MonthVerdict, { readonly label: string; readonly className: string }>> = {

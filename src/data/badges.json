@@ -160,5 +160,21 @@
     "metric": "projects_delivered",
     "target": 3,
     "sectors": []
+  },
+  {
+    "id": "skilled_one",
+    "title": "Bon flair",
+    "description": "Avoir une personne à 70 de métier ou plus",
+    "metric": "skilled_staff",
+    "target": 1,
+    "sectors": []
+  },
+  {
+    "id": "skilled_team",
+    "title": "Équipe de rêve",
+    "description": "Avoir quatre personnes à 70 de métier ou plus",
+    "metric": "skilled_staff",
+    "target": 4,
+    "sectors": []
   }
 ]

@@ -1,0 +1,39 @@
+{
+  "channels": [
+    { "id": "public", "cost": 0, "days": 5, "candidates": 3, "skill": { "min": 30, "max": 68 } },
+    { "id": "agency", "cost": 420, "days": 2, "candidates": 4, "skill": { "min": 45, "max": 82 } }
+  ],
+  "publicOffices": { "brussels": "Actiris", "flanders": "VDAB", "wallonia": "Le Forem" },
+  "names": [
+    "Amina Z.", "Bart C.", "Céline O.", "David H.", "Elif A.", "Francis J.", "Giulia R.", "Hamza T.", "Ilse D.", "Jonas P.",
+    "Karim L.", "Laetitia W.", "Mehdi B.", "Nele K.", "Olivier S.", "Priscilla M.", "Quentin F.", "Rachida E.", "Stijn V.", "Tatiana G.",
+    "Ugo N.", "Valérie C.", "Willem A.", "Xavier L.", "Yasmina H.", "Zoé D.", "Adrien K.", "Bilal O.", "Caroline J.", "Dorin P.",
+    "Eva T.", "Fabrice M.", "Greta S.", "Hugo B.", "Irina F.", "Jamal R.", "Katrien E.", "Loïc V.", "Monique A.", "Noah G."
+  ],
+  "pitches": {
+    "junior": [
+      "« J'apprends vite. Mon dernier patron disait surtout que j'apprenais. »",
+      "« Je n'ai pas encore fait ce métier, mais j'ai regardé toutes les vidéos. »",
+      "« Disponible tout de suite. Vraiment tout de suite. »",
+      "« Ma mère m'a déposé. Elle attend dans la voiture. »"
+    ],
+    "regular": [
+      "« Trois employeurs, trois bonnes références, un seul procès. Je l'ai gagné. »",
+      "« Je fais mon travail correctement et je rentre chez moi. »",
+      "« Je cherche une équipe où le café est bu chaud. »",
+      "« Mon ancien patron a fait faillite. Ce n'était pas moi. »"
+    ],
+    "senior": [
+      "« J'ai formé la moitié de vos concurrents. L'autre moitié n'écoutait pas. »",
+      "« Je connais le métier. Montrez-moi plutôt vos comptes. »",
+      "« Je ne cours plus, mais je finis avant ceux qui courent. »",
+      "« J'ai trois offres sur la table. La vôtre a la table la plus propre. »"
+    ]
+  },
+  "care": {
+    "coffee": { "energy": 3, "morale": 6, "everyDays": 30 },
+    "outing": { "costPerPerson": 48, "morale": 9, "everyDays": 90 },
+    "raise": { "rate": 0.03, "morale": 10, "everyDays": 180 },
+    "course": { "cost": 540, "days": 2, "morale": 4, "everyDays": 180 }
+  }
+}

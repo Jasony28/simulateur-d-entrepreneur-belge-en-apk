@@ -19,6 +19,11 @@
       "Les grands chantiers : 15 projets de 8 à 16 mois, facturés étape par étape.",
       "Choisissez le délai à la signature et le rythme du chantier, puis gérez ses imprévus.",
       "Pénalités si vous livrez en retard, prime si vous livrez en avance."
+    ],
+    "0.14.0": [
+      "Recrutez pour de vrai : annonce, candidats, entretien et salaire négocié.",
+      "Faites grandir l'équipe : formations, café, repas, augmentations. Le métier acquis se voit dans le rendement.",
+      "Un bilan complet chaque fin d'année, avec sa cote, son meilleur client et la personne de l'année."
     ]
   }
 }

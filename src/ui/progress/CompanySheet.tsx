@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { progressConfig, talents } from "../../data/progress";
 import { leagueTable } from "../../engine/progress";
+import { reviewedYears } from "../../engine/yearReview";
 import { useGameStore } from "../../store/gameStore";
 import { Button } from "../components/controls";
 import { Empty, Row, Sheet } from "../components/layout";
 import { formatMoney, formatNumber } from "../format";
 import { useGame } from "../useGame";
+import { YearSheet } from "./YearSheet";
 
 const { points, levels } = progressConfig;
 
@@ -12,12 +15,27 @@ export function CompanySheet({ onClose }: { readonly onClose: () => void }) {
   const { game } = useGame();
   const openTalents = useGameStore((state) => state.openTalents);
   const { talentIds, pendingTalents, level } = game.progress;
+  const [year, setYear] = useState<number | null>(null);
+  const years = reviewedYears(game);
   const owned = talents.filter(({ id }) => talentIds.includes(id));
+  if (year !== null) return <YearSheet year={year} onClose={() => setYear(null)} />;
   return (
     <Sheet title={levels[level]?.title ?? ""} subtitle={`Niveau ${level + 1} sur ${levels.length}`} onClose={onClose}>
       <h3 className="text-[15px] font-bold">La zone d'activité</h3>
       <p className="mb-1 text-sm text-muted">Chiffre d'affaires mensuel, moyenne de trois mois</p>
       <LeagueRows />
+      {years.length > 0 && (
+        <>
+          <h3 className="mt-5 mb-2 text-[15px] font-bold">Vos bilans annuels</h3>
+          <div className="grid grid-cols-3 gap-2">
+            {years.map((item) => (
+              <Button key={item} variant="secondary" onClick={() => setYear(item)}>
+                {item}
+              </Button>
+            ))}
+          </div>
+        </>
+      )}
       <h3 className="mt-5 text-[15px] font-bold">Vos talents</h3>
       {owned.length === 0 && <Empty>Un talent à choisir à chaque nouveau niveau.</Empty>}
       {owned.map(({ id, title, description }) => (

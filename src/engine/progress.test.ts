@@ -243,12 +243,12 @@ describe("suivre le conseil", () => {
 describe("migration", () => {
   it("donne une progression à une partie de la version 0.8.0", () => {
     const played = playBot(start, "2027-12-31", config);
-    const { progress: _progress, projects: _projects, ...game } = played;
+    const { progress: _progress, projects: _projects, people: _people, ...game } = played;
     const old = JSON.parse(JSON.stringify({ ...createSaveFile(DEFAULT_SETTINGS, null), schemaVersion: 6, game })) as unknown;
     const migrated = migrateSave(old);
     expect(migrated["schemaVersion"]).toBe(CURRENT_SCHEMA_VERSION);
     const adopted = migrated["game"] as GameState;
-    expect(adopted).toEqual({ ...adoptProgress(played), projects: adopted.projects });
+    expect(adopted).toEqual({ ...adoptProgress(played), projects: adopted.projects, people: adopted.people });
     expect(adopted.progress.pendingTalents).toBeLessThanOrEqual(3);
     expect(adopted.finances).toEqual(played.finances);
   });

@@ -13,7 +13,7 @@ import { addDays, nextBusinessDay } from "./calendar";
 import { seniorityStart } from "./cleaning/workforce";
 import { toCents } from "./money";
 import { createDice } from "./random";
-import { drawTraits, STARTING_MORALE } from "./team";
+import { drawTraits, STANDARD_SKILL, STARTING_MORALE } from "./team";
 import { addAccruals, addLiability, recordExpense, refreshCashPosition, type EngineConfig } from "./state";
 
 const DAYS_PER_WEEK = 7;
@@ -43,7 +43,13 @@ function availableFirstHireRank(state: GameState, { law }: EngineConfig): number
   return rule?.rank ?? null;
 }
 
-function buildEmployee(state: GameState, options: HireOptions, config: EngineConfig): Employee | null {
+/** `profile` : une personne choisie parmi les candidats ; sinon le hasard décide. */
+export function buildEmployee(
+  state: GameState,
+  options: HireOptions,
+  config: EngineConfig,
+  profile: Partial<Pick<Employee, "name" | "skill" | "traits" | "grossRate">> = {},
+): Employee | null {
   const { jointCommittee, market } = config.sector;
   const category = jointCommittee.wageCategories.find(({ code }) => code === options.wageCategoryCode);
   if (category === undefined || options.workShare < jointCommittee.minimumPartTimeShare || options.workShare > 1) {
@@ -63,7 +69,7 @@ function buildEmployee(state: GameState, options: HireOptions, config: EngineCon
     endsOn: null,
     dimonaFiledOn: options.fileDimona ? state.currentDate : null,
     firstHireRank: availableFirstHireRank(state, config),
-    skill: 50,
+    skill: STANDARD_SKILL,
     morale: STARTING_MORALE,
     traits: drawTraits(createDice(state.life.rngState)),
     monthlyPerk: 0,
@@ -72,10 +78,12 @@ function buildEmployee(state: GameState, options: HireOptions, config: EngineCon
     weatherDays: [],
     holidayDaysLeft: Math.round(config.law.holidays.annualDaysFullTime.value * options.workShare),
     lastIndexedOn: null,
+    ...profile,
   };
 }
 
 export interface HirePreview {
+  readonly employee: Employee;
   readonly startsOn: IsoDate;
   readonly hourlyRate: number;
   readonly cost: UsualMonthlyCost;
@@ -88,6 +96,7 @@ export function previewHire(state: GameState, options: HireOptions, config: Engi
   if (employee === null) return null;
   return {
     startsOn: employee.startsOn,
+    employee,
     hourlyRate: employee.grossRate,
     cost: usualMonthlyCost(employee, employee.startsOn, config.sector.jointCommittee, config.law),
     undeclaredRisk: dimonaExposure([{ ...employee, dimonaFiledOn: null }], employee.startsOn, config.law),
