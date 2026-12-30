@@ -17,6 +17,18 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Clé de test gardée par GitHub (.github/workflows/build-apk.yml) ; ailleurs, la clé de test habituelle du SDK.
+    def testKeystore = rootProject.file("../cle/test.keystore")
+    if (testKeystore.exists()) {
+        signingConfigs {
+            debug {
+                storeFile testKeystore
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

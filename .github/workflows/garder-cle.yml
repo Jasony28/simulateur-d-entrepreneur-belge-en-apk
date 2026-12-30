@@ -1,0 +1,21 @@
+name: Garder la clé de test
+
+# GitHub efface un cache inutilisé pendant 7 jours : on le relit régulièrement.
+on:
+  schedule:
+    - cron: "23 4 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache/restore@v6
+        with:
+          path: cle/test.keystore
+          key: cle-de-test-v1
+          fail-on-cache-miss: true

@@ -51,19 +51,48 @@ jobs:
       - name: Copier le jeu dans le projet Android
         run: npx cap sync android
 
-      # Même clé de test d'une construction à l'autre : sinon Android refuse la mise à jour
+      # Même clé d'une construction à l'autre : sinon Android refuse la mise à jour
       # et il faut désinstaller le jeu, donc perdre la partie.
-      - name: Conserver la clé de test
-        uses: actions/cache@v6
+      - name: Retrouver la clé de test
+        id: cle
+        uses: actions/cache/restore@v6
         with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+          path: cle/test.keystore
+          key: cle-de-test-v1
+
+      # Une seule fois : dès que l'empreinte est dans le dépôt, une clé perdue ne se remplace plus en silence.
+      - name: Créer la clé de test
+        id: creation
+        if: steps.cle.outputs.cache-hit != 'true' && hashFiles('android/signature.sha256') == ''
+        run: |
+          mkdir -p cle
+          keytool -genkeypair -keystore cle/test.keystore -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Simulateur d'entrepreneur"
+
+      - name: Garder la clé de test
+        if: steps.creation.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: cle/test.keystore
+          key: cle-de-test-v1
 
       - name: Compiler l'APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Contrôler la signature
+        id: signature
+        run: |
+          outil=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          empreinte=$("$outil" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -oE '[0-9a-f]{64}' | head -1)
+          echo "Empreinte : $empreinte"
+          if [ ! -f android/signature.sha256 ] || [ "$empreinte" = "$(cat android/signature.sha256)" ]; then
+            echo "conforme=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Clé de test perdue : l'APK n'est pas publié, il ne s'installerait pas par-dessus l'ancien. Le jeu se met toujours à jour seul."
+          fi
 
       - name: Publier l'APK
         uses: actions/upload-artifact@v7
@@ -77,10 +106,13 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          CONFORME: ${{ steps.signature.outputs.conforme }}
         run: |
           gh release view apk >/dev/null 2>&1 || gh release create apk --target "$GITHUB_SHA" \
             --title "APK de test" --notes "Dernière version de test, remplacée à chaque construction."
-          gh release upload apk android/app/build/outputs/apk/debug/app-debug.apk --clobber
+          if [ "$CONFORME" = oui ]; then
+            gh release upload apk android/app/build/outputs/apk/debug/app-debug.apk --clobber
+          fi
           # La description en dernier : elle annonce des fichiers déjà en place.
           gh release upload apk release/jeu.zip --clobber
           gh release upload apk release/mise-a-jour.json --clobber

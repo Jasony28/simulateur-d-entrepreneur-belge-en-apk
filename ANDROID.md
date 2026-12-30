@@ -21,8 +21,9 @@ l'installation (`src/platform/update.ts`). Une version qui ne démarre pas est r
 
 ## Clé de test
 
-La clé de test est gardée dans le cache GitHub, effacé après 7 jours sans construction. Une nouvelle
-clé oblige à désinstaller l'ancienne version, ce qui efface la partie.
+La clé de test est dans le cache GitHub, relu tous les trois jours pour ne pas être effacé (`garder-cle.yml`). Son empreinte
+est dans `android/signature.sha256` : un APK signé autrement n'est jamais publié, car il obligerait à désinstaller le jeu et
+effacerait la partie. Les mises à jour depuis le jeu ne dépendent pas de cette clé.
 
 ## Sur un ordinateur
 
