@@ -5,6 +5,7 @@ import { lifestyle } from "../data/life";
 import { ownerRoleEnergy } from "./cleaning/workforce";
 import { addDays, daysBetween, isBusinessDay, isMonthEnd, monthOf } from "./calendar";
 import { toCents } from "./money";
+import { fittingValue } from "./fittings";
 import { isInCrisis } from "./pacing";
 import { createDice } from "./random";
 import type { EngineConfig } from "./state";
@@ -97,11 +98,11 @@ export function createLife(seed: number, company: Pick<Company, "sectorId" | "re
 // ---------------------------------------------------------------------------
 
 /** Multiplicateur des élans en cours ; 1 sans élan. */
-export const boostFactor = ({ life, currentDate, progress }: GameState, kind: BoostKind): number =>
+export const boostFactor = ({ life, currentDate, progress, workplace }: GameState, kind: BoostKind): number =>
   Math.max(
     0.2,
     1 + life.boosts.filter((boost) => boost.kind === kind && boost.until >= currentDate).reduce((total, { rate }) => total + rate, 0) +
-      (kind === "materials" ? 0 : talentValue({ progress }, kind)),
+      (kind === "materials" ? 0 : talentValue({ progress }, kind) + fittingValue({ workplace }, kind)),
   );
 
 /** Un élan du même nom remplace le précédent : ils ne s'empilent pas. */

@@ -89,6 +89,13 @@ export function raiseEvent(state: GameState, event: NewEvent): GameState {
 export const canPay = (state: GameState, amount: Cents): boolean =>
   state.finances.bankBalance - amount >= -state.finances.overdraftLimit;
 
+/** Achats du joueur aujourd'hui : décidés, mais débités en fin de journée. */
+export const spentToday = ({ liabilities, currentDate }: GameState): Cents =>
+  sumCents(liabilities.filter(({ kind, status, dueOn }) => kind === "supplier" && status !== "paid" && dueOn === currentDate).map(({ amount }) => amount));
+
+/** Pour un achat décidé par le joueur : le même euro ne sert pas deux fois le même jour. */
+export const canAfford = (state: GameState, amount: Cents): boolean => canPay(state, amount + spentToday(state));
+
 export const isReceivable = (invoice: Invoice): boolean => invoice.status === "open" || invoice.status === "overdue";
 
 /** À recevoir, TVA comprise, avec les intérêts réclamés et les remises. */

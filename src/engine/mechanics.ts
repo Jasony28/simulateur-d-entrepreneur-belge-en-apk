@@ -16,6 +16,7 @@ import type {
   SectorMechanic,
   ServiceTemplate,
 } from "../types/game";
+import { equipmentValue } from "./fittings";
 import { depositsHeld } from "./cleaning/tenders";
 import { boostFactor } from "./life";
 import { doubleHolidayPay, isEmployedOn, type PayrollRun } from "./belgianPayroll";
@@ -24,7 +25,7 @@ import { applyRate, sumCents, toCents } from "./money";
 import { createDice } from "./random";
 import {
   buyOnCredit,
-  canPay,
+  canAfford,
   grossAmount,
   isReceivable,
   raiseEvent,
@@ -82,13 +83,13 @@ export interface BalanceSheet {
 
 /** Bilan simplifié : ce que l'entreprise possède et ce qu'elle doit, crédits compris. */
 export function balanceSheet(state: GameState): BalanceSheet {
-  const { finances, invoices, assets, liabilities, loans } = state;
+  const { finances, invoices, liabilities, loans } = state;
   const { bankBalance, overdraftInterest } = finances;
   const { deductibleVat, ...owed } = finances.accruals;
   const unpaid = liabilities.filter(({ status }) => status !== "paid").map(({ amount }) => amount);
   const refunds = -sumCents(unpaid.filter((amount) => amount < 0));
   const receivables = sumCents(invoices.filter(isReceivable).map(grossAmount));
-  const bookValue = sumCents(assets.map((asset) => (asset.financing === "owned" ? asset.bookValue : 0)));
+  const bookValue = equipmentValue(state);
   return {
     assets: Math.max(0, bankBalance) + receivables + bookValue + deductibleVat + refunds + depositsHeld(state),
     debts:
@@ -146,7 +147,7 @@ export function permitObstacle(
     return "financial_capacity";
   }
   const net = toCents(template.cost);
-  return canPay(state, net + (template.hasVat ? vatOn(net, "standard_21", law) : 0)) ? null : "cash";
+  return canAfford(state, net + (template.hasVat ? vatOn(net, "standard_21", law) : 0)) ? null : "cash";
 }
 
 /** Action du joueur : obtient une licence, une assurance ou une inscription. */

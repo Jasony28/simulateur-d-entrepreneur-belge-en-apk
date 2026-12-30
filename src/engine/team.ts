@@ -1,4 +1,5 @@
 /** Caractère et moral des travailleurs : effets discrets sur le rendement, les erreurs et les départs. */
+import { fittingValue } from "./fittings";
 import { traits } from "../data/life";
 import type { Employee, GameState, Trait, TraitId } from "../types/game";
 import { isEmployedOn } from "./belgianPayroll";
@@ -89,7 +90,7 @@ export function reviewTeam(state: GameState, isOverloaded: boolean, config: Engi
       buyOnCredit(current, { label: `Avantage ${name}`, net: monthlyPerk, hasVat: true, dueOn: state.currentDate }, config.law),
     state,
   );
-  const climate = (isOverloaded ? OVERLOAD_MORALE : 0) + (isInCrisis(state) ? CRISIS_MORALE : 0) + benefitMorale(state, config) + planningMorale(state, config);
+  const climate = (isOverloaded ? OVERLOAD_MORALE : 0) + (isInCrisis(state) ? CRISIS_MORALE : 0) + benefitMorale(state, config) + planningMorale(state, config) + fittingValue(state, "morale");
   const reviewed: GameState = {
     ...charged,
     employees: charged.employees.map((employee) => {

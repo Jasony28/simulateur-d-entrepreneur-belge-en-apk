@@ -8,7 +8,7 @@ import { addOpportunityFrom, serviceOf } from "./contracts";
 import { changeEnergy } from "./life";
 import { applyRate, toCents } from "./money";
 import { createDice, type Dice } from "./random";
-import { buyOnCredit, canPay, changeReputation, refreshCashPosition, type EngineConfig } from "./state";
+import { buyOnCredit, canAfford, changeReputation, refreshCashPosition, type EngineConfig } from "./state";
 
 const REVIEW_SHARE: Rate = 0.65;
 const REVIEW_LIMIT = 30;
@@ -112,7 +112,7 @@ export const gestureCost = ({ price }: Review): Cents =>
 export function canReply(state: GameState, review: Review, id: ReplyId): boolean {
   if (review.reply !== null || review.stars >= HAPPY_STARS) return false;
   if (id === "tact") return state.life.energy >= TACT_ENERGY;
-  return id !== "gesture" || canPay(state, gestureCost(review));
+  return id !== "gesture" || canAfford(state, gestureCost(review));
 }
 
 /** Action du joueur : une seule réponse par avis. */

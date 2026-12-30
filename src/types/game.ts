@@ -12,6 +12,7 @@
 import type { CleaningConfig, CleaningEffect, CleaningState } from "./cleaning";
 import type { Progress } from "./progress";
 import type { Clientele } from "./clientele";
+import type { Workplace } from "./workplace";
 import type { People } from "./people";
 import type { Projects } from "./projects";
 
@@ -1362,6 +1363,8 @@ export type Metric =
   | "skilled_staff"
   | "running_ads"
   | "comebacks"
+  | "fittings"
+  | "dog_pets"
   | "public_contracts"
   | "sink_free_months"
   | "in_house_laundry"
@@ -1497,6 +1500,7 @@ export interface GameState {
   readonly people: People;
   /** Publicité, avis en ligne et anciens clients. */
   readonly clientele: Clientele;
+  readonly workplace: Workplace;
   readonly currentDate: IsoDate;
   readonly dayNumber: number;
   /** État du générateur pseudo-aléatoire : même graine, mêmes choix, même partie. */

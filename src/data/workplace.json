@@ -1,0 +1,29 @@
+{
+  "depreciationMonths": 60,
+  "expensedBelow": 1000,
+  "stageTitles": ["Chez vous", "L'atelier", "Le hall", "Le siège"],
+  "fittings": [
+    { "id": "coffee", "title": "Vraie machine à café", "description": "L'ancienne faisait surtout du bruit.", "price": 690, "monthly": 25, "stage": 0, "effects": [{ "kind": "morale", "value": 3 }] },
+    { "id": "flowers", "title": "Bacs à fleurs", "description": "Quelqu'un devra les arroser. Ce sera vous.", "price": 320, "monthly": 0, "stage": 0, "effects": [{ "kind": "reputation", "value": 2 }] },
+    { "id": "sign", "title": "Enseigne lumineuse", "description": "On vous voit depuis le rond-point.", "price": 1450, "monthly": 0, "stage": 0, "effects": [{ "kind": "demand", "value": 0.04 }] },
+    { "id": "racks", "title": "Rayonnages", "description": "Chaque chose a sa place. Reste à l'y remettre.", "price": 1200, "monthly": 0, "stage": 0, "effects": [{ "kind": "productivity", "value": 0.015 }] },
+    { "id": "kicker", "title": "Kicker", "description": "Interdit pendant les heures. En théorie.", "price": 750, "monthly": 0, "stage": 0, "effects": [{ "kind": "morale", "value": 3 }] },
+    { "id": "dog", "title": "Un chien", "description": "Il dort, il juge, il ne facture pas.", "price": 280, "monthly": 45, "stage": 0, "effects": [{ "kind": "morale", "value": 4 }] },
+    { "id": "lockers", "title": "Vestiaires et douche", "description": "Rentrer propre et sec change une journée.", "price": 3800, "monthly": 0, "stage": 1, "effects": [{ "kind": "sickness", "value": -0.15 }, { "kind": "morale", "value": 2 }] },
+    { "id": "workshop", "title": "Atelier de réparation", "description": "Un établi, un cric et une radio bloquée sur la même chaîne.", "price": 4200, "monthly": 0, "stage": 1, "effects": [{ "kind": "maintenance", "value": -0.2 }, { "kind": "breakdown", "value": -0.3 }] },
+    { "id": "meeting", "title": "Salle de réunion", "description": "Pour recevoir les clients ailleurs que dans la camionnette.", "price": 2900, "monthly": 0, "stage": 2, "effects": [{ "kind": "acceptance", "value": 0.03 }] }
+  ],
+  "dog": {
+    "names": ["Gaufre", "Praline", "Facture", "Chicon"],
+    "energy": 3,
+    "everyDays": 7,
+    "moments": [
+      "se couche sur vos déclarations trimestrielles. Vous n'insistez pas.",
+      "a mangé un bon de livraison. Le chiffre était faux de toute façon.",
+      "vous suit jusqu'à la camionnette et s'installe côté passager.",
+      "aboie sur l'huissier du voisin. Bon réflexe.",
+      "pose sa tête sur votre genou au milieu d'un appel difficile.",
+      "a retrouvé la clé de 13. Personne ne demande où."
+    ]
+  }
+}

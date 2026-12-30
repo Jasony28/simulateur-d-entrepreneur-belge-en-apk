@@ -1,9 +1,10 @@
 /** Matériel : achat, leasing, amortissement et entretien. */
 import type { Asset, AssetTemplate, Cents, GameState, ServiceTemplate } from "../types/game";
+import { maintenanceCost } from "./fittings";
 import { addMonths, isMonthEnd } from "./calendar";
 import { exceedsFinancialCapacity } from "./mechanics";
 import { toCents } from "./money";
-import { buyOnCredit, canPay, recordExpense, refreshCashPosition, type EngineConfig } from "./state";
+import { buyOnCredit, canAfford, recordExpense, refreshCashPosition, type EngineConfig } from "./state";
 import { vatOn } from "./belgianTax";
 
 const MONTHS_PER_YEAR = 12;
@@ -30,7 +31,7 @@ export interface AcquisitionCost {
 export function acquisitionCost(state: GameState, template: AssetTemplate, { law }: EngineConfig): AcquisitionCost {
   const net = toCents(template.purchasePrice);
   const total = net + vatOn(net, "standard_21", law);
-  return { total, isAffordable: canPay(state, total) };
+  return { total, isAffordable: canAfford(state, total) };
 }
 
 /** Action du joueur. Sans effet si le leasing n'existe pas ou si la banque ne suit pas. */
@@ -90,7 +91,7 @@ export function updateAssets(state: GameState, { law }: EngineConfig): GameState
   const charged = state.assets.reduce((current, asset) => {
     const running = buyOnCredit(
       current,
-      { label: `Entretien ${asset.label}`, net: asset.monthlyRunningCost, hasVat: true, dueOn },
+      { label: `Entretien ${asset.label}`, net: maintenanceCost(state, asset), hasVat: true, dueOn },
       law,
     );
     return asset.financing === "leased"

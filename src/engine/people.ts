@@ -10,7 +10,7 @@ import { mechanicOf } from "./mechanics";
 import { toCents } from "./money";
 import { createDice, type Dice } from "./random";
 import { buildEmployee, currentStaff, isAtWork, marketGross, wageCategoryOf } from "./staffing";
-import { buyOnCredit, canPay, raiseEvent, refreshCashPosition, type EngineConfig } from "./state";
+import { buyOnCredit, canAfford, raiseEvent, refreshCashPosition, type EngineConfig } from "./state";
 import { changeMorale, drawTraits, STANDARD_SKILL } from "./team";
 
 const CANDIDATE_VALIDITY_DAYS = 14;
@@ -57,7 +57,7 @@ export const channelOf = (id: SearchChannel) => channels.find((channel) => chann
 export function canStartSearch(state: GameState, channel: SearchChannel, config: EngineConfig): boolean {
   if (state.people.search !== null || state.company.status !== "active") return false;
   const net = toCents(channelOf(channel).cost);
-  return net === 0 || canPay(state, net + vatOn(net, "standard_21", config.law));
+  return net === 0 || canAfford(state, net + vatOn(net, "standard_21", config.law));
 }
 
 /** Action du joueur : publie une annonce. Les candidats précédents ne sont plus disponibles. */
@@ -207,7 +207,7 @@ export function careObstacle(state: GameState, id: CareId, employeeId: string | 
   const last = people.caredOn[careKey(id, employeeId)];
   const until = last === undefined ? null : addDays(last, care[id].everyDays);
   if (until !== null && until > currentDate) return { kind: "wait", until };
-  if (id === "outing") return currentStaff(state).length > 0 && canPay(state, outingCost(state)) ? null : { kind: "cash" };
+  if (id === "outing") return currentStaff(state).length > 0 && canAfford(state, outingCost(state)) ? null : { kind: "cash" };
   if (employee === undefined || !isEmployedOn(employee, currentDate) || employee.endsOn !== null) return { kind: "absent" };
   if (id === "raise") return null;
   if (!isAtWork(employee, currentDate)) return { kind: "absent" };
@@ -216,7 +216,7 @@ export function careObstacle(state: GameState, id: CareId, employeeId: string | 
   // La fiche de paie ne retient qu'une absence par mois : une formation n'efface pas une maladie.
   if (employee.absence !== null && employee.absence.until >= `${yearMonthOf(currentDate)}-01`) return { kind: "absent" };
   const net = toCents(care.course.cost);
-  return canPay(state, net + vatOn(net, "standard_21", config.law)) ? null : { kind: "cash" };
+  return canAfford(state, net + vatOn(net, "standard_21", config.law)) ? null : { kind: "cash" };
 }
 
 /** Action du joueur : un café, un repas d'équipe, une augmentation ou une formation. */

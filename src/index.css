@@ -176,6 +176,9 @@
 .scene-clouds {
   animation: scene-drift 26s ease-in-out infinite alternate;
 }
+.scene-steam {
+  animation: scene-bob 2.4s ease-in-out infinite;
+}
 .scene-person {
   animation: scene-bob 1.8s ease-in-out infinite;
 }
@@ -199,6 +202,7 @@
   .scene-clouds,
   .scene-gain,
   .scene-person,
+  .scene-steam,
   .scene-rain,
   .scene-snow,
   .scene-flag,

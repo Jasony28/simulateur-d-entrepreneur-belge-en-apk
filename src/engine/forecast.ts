@@ -6,6 +6,8 @@ import { computeVatReturn, peppolMonthlyCharge } from "./belgianTax";
 import { addDays, addMonths, monthEndOf, monthOf } from "./calendar";
 import { activityIn, serviceOf } from "./contracts";
 import { nextDoubleHolidayPay, researchExemption } from "./mechanics";
+import { maintenanceCost } from "./fittings";
+import { workplaceMonthlyCost } from "./workplace";
 import { sumCents, toCents } from "./money";
 import { ownerQuarterlyContribution } from "./simulation";
 import { grossAmount, isReceivable, type EngineConfig } from "./state";
@@ -198,12 +200,13 @@ export function winterCushion(state: GameState, config: EngineConfig): WinterCus
 function monthlyCharges(state: GameState, config: EngineConfig): Cents {
   const { law, sector } = config;
   const assets = state.assets.map(
-    (asset) => asset.monthlyRunningCost + (asset.financing === "leased" ? asset.monthlyPayment : 0),
+    (asset) => maintenanceCost(state, asset) + (asset.financing === "leased" ? asset.monthlyPayment : 0),
   );
   return (
     currentMonthPayroll(state, config).employerCost +
     state.company.ownerMonthlyDraw +
     sumCents(assets) +
+    workplaceMonthlyCost(state) +
     toCents(sector.market.fixedCosts.reduce((total, { monthlyNet }) => total + monthlyNet, 0)) +
     Math.round(ownerQuarterlyContribution(state, state.currentDate, law) / 3) +
     sumCents(state.loans.map((loan) => loanSchedule(loan)[0]?.payment ?? 0))

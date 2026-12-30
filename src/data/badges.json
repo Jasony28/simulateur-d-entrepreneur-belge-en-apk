@@ -192,5 +192,21 @@
     "metric": "comebacks",
     "target": 5,
     "sectors": []
+  },
+  {
+    "id": "five_fittings",
+    "title": "Comme à la maison",
+    "description": "Installer cinq aménagements dans vos locaux",
+    "metric": "fittings",
+    "target": 5,
+    "sectors": []
+  },
+  {
+    "id": "dog_pets",
+    "title": "Le meilleur collègue",
+    "description": "Passer dix pauses avec le chien",
+    "metric": "dog_pets",
+    "target": 10,
+    "sectors": []
   }
 ]

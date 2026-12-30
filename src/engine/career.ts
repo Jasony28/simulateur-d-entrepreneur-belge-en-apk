@@ -118,6 +118,10 @@ export function metricValue(state: GameState, metric: Metric, config: EngineConf
       return state.clientele.ads.length;
     case "comebacks":
       return state.clientele.comebacks;
+    case "fittings":
+      return state.workplace.fittings.length;
+    case "dog_pets":
+      return state.workplace.dog?.pets ?? 0;
     case "projects_delivered":
       return state.projects.delivered.length;
     default:

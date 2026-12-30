@@ -90,11 +90,11 @@ describe("code de partie", () => {
 
 it("ajoute défis et étoiles à une partie de la version 0.10.0", () => {
   const game = updateProgress(startGame("transport", { seed: 1 }), { level: 2 });
-  const { projects: _projects, people: _people, clientele: _clientele, ...rest } = game;
+  const { projects: _projects, people: _people, clientele: _clientele, workplace: _workplace, ...rest } = game;
   const { challenge: _challenge, ...progress } = game.progress;
   const { challengeStars: _stars, ...settings } = DEFAULT_SETTINGS;
   const old = JSON.parse(JSON.stringify({ schemaVersion: 7, settings, game: { ...rest, progress } })) as unknown;
   const migrated = migrateSave(old);
-  const { projects, people, clientele } = migrated["game"] as GameState;
-  expect(migrated).toEqual(JSON.parse(JSON.stringify(createSaveFile(DEFAULT_SETTINGS, { ...game, projects, people, clientele }))));
+  const { projects, people, clientele, workplace } = migrated["game"] as GameState;
+  expect(migrated).toEqual(JSON.parse(JSON.stringify(createSaveFile(DEFAULT_SETTINGS, { ...game, projects, people, clientele, workplace }))));
 });

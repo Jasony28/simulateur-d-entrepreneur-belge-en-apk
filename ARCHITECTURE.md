@@ -93,6 +93,8 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── challenges.ts           ✔   défis : départ imposé, but, étoiles (données : data/challenges.json)
     │   ├── advertising.ts          ✔   publicités et effet des avis sur les demandes (données : data/clientele.json)
     │   ├── clientele.ts            ✔   avis, réponses et rappel des anciens clients
+    │   ├── fittings.ts             ✔   effet des aménagements installés, valeur comptable
+    │   ├── workplace.ts            ✔   achat et amortissement des aménagements, chien (données : data/workplace.json)
     │   ├── people.ts               ✔   annonce, candidats, entretien, salaire négocié, formations, attentions (données : data/recruitment.json)
     │   ├── yearReview.ts           ✔   bilan annuel, déduit de l'état
     │   ├── projects.ts             ✔   grands chantiers : offre, étapes, rythme, imprévus, réception (données : data/projects.json, projectEvents.json)
@@ -117,6 +119,7 @@ simulateur-d-entrepreneur-belge-en-apk/
     │   ├── screens/                ✔   accueil, tableau de bord, contrats, équipe, banque, réglages
     │   ├── scene/                  ✔   entreprise dessinée, visages
     │   ├── progress/               ✔   bulletin, talents, classement, appel
+    │   ├── workplace/              ✔   locaux vus en coupe et aménagements
     │   ├── clientele/              ✔   publicité, avis, anciens clients
     │   ├── team/                   ✔   recrutement et soin de l'équipe
     │   ├── projects/               ✔   grand chantier : offre, suivi, dessin

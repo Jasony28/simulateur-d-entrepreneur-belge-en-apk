@@ -5,7 +5,7 @@ import type { AdId, AdTemplate, Clientele, RunningAd } from "../types/clientele"
 import { vatOn } from "./belgianTax";
 import { addDays, isMonthEnd } from "./calendar";
 import { toCents } from "./money";
-import { buyOnCredit, canPay, changeReputation, refreshCashPosition, type EngineConfig } from "./state";
+import { buyOnCredit, canAfford, changeReputation, refreshCashPosition, type EngineConfig } from "./state";
 
 const RATED_REVIEWS = 12;
 const MINIMUM_REVIEWS = 3;
@@ -49,7 +49,7 @@ export function adObstacle(state: GameState, ad: AdTemplate, config: EngineConfi
   if (runningAd(state, ad.id) !== undefined) return "running";
   if (ad.needsVehicle && !state.assets.some(({ kind }) => kind === "vehicle")) return "vehicle";
   const net = toCents(ad.setup + ad.monthly);
-  return canPay(state, net + vatOn(net, "standard_21", config.law)) ? null : "cash";
+  return canAfford(state, net + vatOn(net, "standard_21", config.law)) ? null : "cash";
 }
 
 /** Action du joueur : lance une publicité ; la mise en place se paie aujourd'hui. */

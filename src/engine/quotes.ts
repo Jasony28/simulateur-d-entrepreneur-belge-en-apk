@@ -1,6 +1,7 @@
 /** Devis : prix, conditions, chance d'accord et négociation avec le client. */
 import type { BillingModel, Cents, GameState, Quote, Rate, SectorConfig, VatTreatment } from "../types/game";
 import { advertisingTrust } from "./advertising";
+import { fittingValue } from "./fittings";
 import { vatRate } from "./belgianTax";
 import { addDays, nextBusinessDay } from "./calendar";
 import { canFollowFuel, customerName, isFeasible, replaceQuote, roundPrice, serviceOf, winContract } from "./contracts";
@@ -101,7 +102,8 @@ export function acceptanceProbability(state: GameState, quote: Quote, terms: Quo
     clauseEffect(state, quote, terms, config) +
     talentValue(state, "acceptance") +
     (isLoyalCustomer(state, quote.customerId) ? LOYALTY_BONUS : 0) +
-    advertisingTrust(state) -
+    advertisingTrust(state) +
+    fittingValue(state, "acceptance") -
     (isExhausted(state) ? EXHAUSTION_PENALTY : 0);
   return Math.min(0.98, Math.max(0.02, probability));
 }
