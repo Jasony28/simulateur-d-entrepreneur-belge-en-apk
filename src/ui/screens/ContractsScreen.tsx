@@ -41,6 +41,7 @@ import { MissingGear } from "../components/MissingGear";
 import { ClienteleSection } from "../clientele/Clientele";
 import { ProjectSection } from "../projects/Projects";
 import { Permits } from "../components/SectorPanel";
+import { WorkloadIfSignedRow, WorkloadRow } from "../components/WorkloadRow";
 import { countryLabel, formatDate, formatMoney, formatNumber, formatPercent, vatLabels } from "../format";
 import { useGame } from "../useGame";
 
@@ -110,6 +111,7 @@ function Opportunities() {
 
   return (
     <Section title="Demandes de devis" aside="Prix HTVA">
+      <WorkloadRow />
       {quotes.length === 0 && <Empty>Aucune demande ouverte. De nouvelles arrivent selon la saison, votre réputation et votre publicité.</Empty>}
       {quotes.map((quote) => {
         const service = serviceOf(quote.serviceTemplateId, config);
@@ -124,7 +126,7 @@ function Opportunities() {
             type="button"
             disabled={isSent}
             onClick={() => (counterOffer === undefined ? setSelectedId(quote.id) : openEvent(counterOffer.id))}
-            className="flex w-full items-start gap-3 border-t border-line py-3 text-left first:border-t-0 enabled:active:bg-paper"
+            className="flex w-full items-start gap-3 border-t border-line py-3 text-left enabled:active:bg-paper"
           >
             <Avatar name={customerName(game, quote.customerId)} />
             <span className="min-w-0 flex-1">
@@ -219,6 +221,10 @@ function QuoteSheet({ quote, onClose }: { readonly quote: Quote; readonly onClos
         )
       }
     >
+      <div className="mb-4">
+        <WorkloadRow />
+        <WorkloadIfSignedRow offer={quote} />
+      </div>
       <TechnicalQuoteDetails quote={quote} netPrice={toCents(price)} onReprice={(marketPrice) => setPrice(Math.round(marketPrice / 100))} />
       <Row label="Travail" value={`${formatNumber(quote.labourHours)} h${unit}`} />
       <Row label="Budget annoncé par le client" value={budget === null ? "Non précisé" : `${formatMoney(budget)}${unit}`} />

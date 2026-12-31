@@ -7,6 +7,7 @@ import { talentValue } from "../../engine/talents";
 import { useGameStore } from "../../store/gameStore";
 import { Button } from "../components/controls";
 import { Sheet } from "../components/layout";
+import { WorkloadIfSignedRow } from "../components/WorkloadRow";
 import { formatMoney, formatPercent } from "../format";
 import { Avatar, type Mood } from "../scene/Avatar";
 import { useGame } from "../useGame";
@@ -88,6 +89,7 @@ export function CallSheet() {
         <p className="mt-1 text-sm text-muted">Votre sixième sens dit : il peut aller jusqu'à {formatMoney(ceiling)}.</p>
       )}
       </div>
+      {!isOver && <WorkloadIfSignedRow offer={quote} />}
       <div className="mt-3 grid gap-2" aria-live="polite">
         {lines.map(({ isOwn, text }, index) => (
           <p

@@ -40,6 +40,9 @@
       "La mise à jour depuis le jeu n'échoue plus quand une version plus récente est sortie entre-temps.",
       "Vos propres formations comptent aussi quand vous restez au bureau : les appels d'offres les reconnaissent.",
       "Un grand chantier livré en retard ne reçoit plus un avis de client servi à l'heure."
+    ],
+    "0.16.2": [
+      "Vos heures vendues et disponibles s'affichent aussi dans les demandes de devis, les appels d'offres et au téléphone, avec le total si vous signez."
     ]
   }
 }

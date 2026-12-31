@@ -22,6 +22,7 @@ import { SceneCard } from "../scene/SceneCard";
 import { ComplaintNotice } from "../clientele/Clientele";
 import { CandidatesNotice } from "../team/Recruitment";
 import { SectorPanel } from "../components/SectorPanel";
+import { WorkloadRow } from "../components/WorkloadRow";
 import { formatDate, formatMoney, formatNumber } from "../format";
 import { useGame } from "../useGame";
 
@@ -31,7 +32,6 @@ const MAX_ALERTS = 6;
 export function DashboardScreen() {
   const { game, config } = useGame();
   const { weeklyCapacityHours, weeklyCommittedHours, peakWeeklyHours } = workload(game, config);
-  const isOverloaded = weeklyCommittedHours > weeklyCapacityHours;
   const nextDeadline = upcomingDeadlines(game, config)[0];
   const forecast = forecastCash(game, config);
   const cushion = winterCushion(game, config);
@@ -58,17 +58,7 @@ export function DashboardScreen() {
           label="Demandes de devis à traiter"
           value={openOpportunities(game).filter(({ status }) => status === "draft").length}
         />
-        <Row
-          label="Heures vendues par semaine"
-          detail={
-            isOverloaded
-              ? "Vous manquez de bras : des heures ne seront pas prestées."
-              : "Vous et votre équipe présente."
-          }
-          value={`${formatNumber(weeklyCommittedHours)} h`}
-          valueDetail={`sur ${formatNumber(weeklyCapacityHours)} h`}
-          tone={isOverloaded ? "danger" : "normal"}
-        />
+        <WorkloadRow />
         {peakWeeklyHours > weeklyCommittedHours + 2 && (
           <Row
             label="En haute saison"

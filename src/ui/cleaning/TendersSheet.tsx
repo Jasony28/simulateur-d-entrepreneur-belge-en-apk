@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { contextOf } from "../../engine/cleaning/core";
-import { technicalQuote } from "../../engine/cleaning/quote";
+import { siteHours, technicalQuote } from "../../engine/cleaning/quote";
 import { buyerOf, depositFor, depositsHeld, isEligible, openTenders, ownScores, priceBounds, publicReceivables, submitBid, tenderRequirements } from "../../engine/cleaning/tenders";
 import { toCents } from "../../engine/money";
 import { useGameStore } from "../../store/gameStore";
 import type { PublicTender } from "../../types/cleaning";
 import { AmountInput, Button } from "../components/controls";
 import { Empty, Row, Sheet, Tag } from "../components/layout";
+import { WorkloadIfSignedRow, WorkloadRow } from "../components/WorkloadRow";
 import { formatDate, formatDateWithYear, formatExactMoney, formatMoney, formatNumber, formatPercent } from "../format";
 import type { PanelProps } from "./CleaningHub";
 import { describePremises, describeRound, Heading, Note, useCleaning } from "./parts";
@@ -31,11 +32,12 @@ export function TenderList() {
   const deposits = depositsHeld(game);
   return (
     <>
+      <WorkloadRow />
       {open.length === 0 && <Empty>Aucun marché ouvert. Les communes, écoles et CPAS en publient régulièrement.</Empty>}
       {[...open, ...closed].map((tender) => {
         const own = tender.ranking?.findIndex(({ isOwn }) => isOwn) ?? -1;
         return (
-          <button key={tender.id} type="button" onClick={() => setSelectedId(tender.id)} className="block w-full border-t border-line text-left first:border-t-0 active:bg-paper">
+          <button key={tender.id} type="button" onClick={() => setSelectedId(tender.id)} className="block w-full border-t border-line text-left active:bg-paper">
             <Row
               label={<span className="font-semibold">{tender.customerName}</span>}
               detail={
@@ -133,6 +135,9 @@ function TenderSheet({ tender, onClose }: { readonly tender: PublicTender; reado
       <Row label="Réactivité" detail={isOpen ? `Votre dossier vaut ${formatPercent(scores.reactivity)}` : undefined} value={isOpen ? `${formatNumber(weights.reactivity * scores.reactivity)} / ${weights.reactivity}` : `${weights.reactivity} pts`} />
       {isOpen && (
         <>
+          <Heading>Votre charge de travail</Heading>
+          <WorkloadRow />
+          <WorkloadIfSignedRow offer={{ serviceTemplateId: tender.site.serviceId, labourHours: siteHours(game, tender.site, deep) }} />
           <Heading>Conditions</Heading>
           {tenderRequirements(game, tender, config).map(({ label, isMet }) => (
             <Row key={label} label={label} value={isMet ? "Rempli" : "Manque"} tone={isMet ? "accent" : "danger"} />

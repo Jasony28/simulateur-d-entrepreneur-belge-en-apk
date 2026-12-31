@@ -519,6 +519,22 @@ export function workload(state: GameState, config: EngineConfig): Workload {
   };
 }
 
+/** Heures par semaine qu'une demande ajouterait à la charge si elle était signée aujourd'hui. */
+export function weeklyHoursIfSigned(
+  state: GameState,
+  { serviceTemplateId, labourHours }: Pick<Quote, "serviceTemplateId" | "labourHours">,
+  config: EngineConfig,
+): number {
+  const service = serviceOf(serviceTemplateId, config);
+  if (service === undefined) return 0;
+  if (service.billing === "monthly_recurring") {
+    return (labourHours * (service.monthlyActivity?.[monthOf(state.currentDate) - 1] ?? 1)) / WEEKS_PER_MONTH;
+  }
+  // Le début exact se tire à la signature : on compte le délai moyen.
+  const { min, max } = config.sector.market.startDelayDays;
+  return labourHours / Math.max(1, ((min + max) / 2 + (service.durationDays ?? 0)) / 7);
+}
+
 /** Coefficient saisonnier d'un contrat récurrent : presque rien à tondre en janvier. */
 export const activityIn = (contract: ClientContract, month: number, config: EngineConfig): number =>
   serviceOf(contract.serviceTemplateId, config)?.monthlyActivity?.[month - 1] ?? 1;

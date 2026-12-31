@@ -13,6 +13,7 @@ import {
   openOpportunities,
   performContractWork,
   serviceOf,
+  weeklyHoursIfSigned,
   winContract,
   workload,
 } from "./contracts";
@@ -549,4 +550,22 @@ describe("agence web", () => {
 
 it("garde un fichier audio déclaré pour chaque message vocal", () => {
   expect(voicemailTriggers.flatMap(({ audioIds }) => audioIds).every((id) => id in voiceManifest)).toBe(true);
+});
+
+describe("charge annoncée avant signature", () => {
+  it.each(ALL_IDS)("%s : proche de la charge réelle une fois le contrat signé", (sectorId) => {
+    const config = configFor(sectorId);
+    const before = rich(sectorId);
+    for (const service of config.sector.services) {
+      const { state, contract } = sign(before, sectorId, service.id);
+      const announced = weeklyHoursIfSigned(before, { serviceTemplateId: service.id, labourHours: contract.requiredHours }, config);
+      const real = workload(state, config).weeklyCommittedHours - workload(before, config).weeklyCommittedHours;
+      if (service.billing === "monthly_recurring") expect(announced).toBeCloseTo(real, 5);
+      else {
+        // Seul le début, tiré au hasard, fait varier la charge d'une mission.
+        expect(announced).toBeGreaterThan(real * 0.5);
+        expect(announced).toBeLessThan(real * 2);
+      }
+    }
+  });
 });
